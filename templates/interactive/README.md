@@ -16,6 +16,13 @@ F0 is the reference implementation: copy its patterns (`site/content/f0/`, `site
 
 Register each page in `site/content/pages.json` under the module code and week, then run `python3 tools/build_catalog.py`.
 
+Focus fields in `pages.json` (the learner finds the course hard to take in all at once, so these are required):
+- `question` on every lesson: the one question the lesson answers, in plain words. It heads the lesson summary.
+- `done` on every lesson: `{"<section id>": "done when …"}` for every section, a concrete finish line the learner can check ("the runner has run and you got 18.1 km"), not "you understand X".
+- `optional: true` on anything outside the 10 h core (missions). Optional pages are skipped by "Do this now".
+
+`site/assets/focus.js` uses them: "Do this now" on the home page, focus mode (one part of about 25 min at a time, post ideas and extras folded under "More"), step boxes on sections of 45 min or more, and a 5-minute check-in at the end of each lesson. Keep sections short (5–25 min) so parts stay small; a lab may be longer if its steps are a numbered list.
+
 ## Lesson pages: required parts
 
 - Header: kicker (`Session n of 4 · … · h`), title that states the idea, lede, prerequisites, deliverable, 3–4 objectives, and one **interactive figure** (`<div class="fig" data-w="name">`).
