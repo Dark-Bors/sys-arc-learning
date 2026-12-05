@@ -1,0 +1,77 @@
+{
+ "id": "f0-w01-s3",
+ "title": "Studio 1: a public repo a stranger can rerun in 15 minutes",
+ "hours": 3.5,
+ "mode": "AI-native: an agent may scaffold the repo, you own the baseline",
+ "summary": "Create the public drone-network repository you will work in for 52 weeks, move the hospital lab into it as a tested package, run it on your anchor region, and baseline it with tag v0.1-wk01. Anyone must be able to clone it and reproduce your hospital numbers in under 15 minutes.",
+ "figure": "gitgraph",
+ "repo_path": "",
+ "scenario": [
+  "The repo is public. It becomes your portfolio, your evidence file for the M.Sc. and for an expert profile, and in T1 the open-source release. Treat it like a product baseline, not a scratch folder.",
+  "This week you also lock the anchor region. You can change it later, but it costs rework in every module: an early lesson in upstream decisions (C1, week 7).",
+  "Never in the repo: secrets, large re-downloadable data, and anything from your employer."
+ ],
+ "inputs": [
+  {"title": "From S1 and S2", "list": ["Your 3-region shortlist and weighted scoring, including which weight flips the decision.", "hospitals.py, tests/, 01-hospitals.ipynb and 00-notebook-template.ipynb from course/modules/F0-ai-native-toolkit/week-01-python-jupyter-git/lab/.", "Your 10-hospital cross-check."]},
+  {"title": "Licences", "text": "Suggested: MIT for your code. Data you derive from OpenStreetMap stays under ODbL with the attribution \"© OpenStreetMap contributors\"; say so in data/README.md."}
+ ],
+ "schema_title": "Repository layout",
+ "schema": "drone-network/\n  README.md            # purpose, region and why, quick start, folder map, licences\n  requirements.txt\n  pyproject.toml       # [tool.pytest.ini_options] pythonpath = [\"src\"]\n  .gitignore           # .venv/ .env __pycache__/ .ipynb_checkpoints/\n  src/dronenet/__init__.py\n  src/dronenet/hospitals.py\n  tests/test_hospitals.py\n  tests/fixtures/overpass_sample.json\n  notebooks/00-notebook-template.ipynb\n  notebooks/01-hospitals.ipynb\n  data/README.md       # every dataset: source, licence, query, download date, size\n  data/raw/hospitals_overpass.json\n  docs/ai-use-log.md   # or keep it private in the course's progress/\n  sim/  tools/  models/sysml/  models/modelica/  docs/figures/  thesis/   # .gitkeep for now",
+ "tasks": [
+  "Create the repo on GitHub (public, README, Python .gitignore, MIT licence) and clone it.",
+  "Create the folder layout above. Empty folders need a .gitkeep.",
+  "Move hospitals.py to src/dronenet/hospitals.py, fix the imports in the tests and notebook (from dronenet import hospitals as h), add pyproject.toml, and run pytest until green.",
+  "Add at least one test of your own that encodes something true about your region's data.",
+  "Run the notebook on your region with OFFLINE = False. Commit the cached raw JSON if it is under about 5 MB, and record source, licence, query and download date in data/README.md.",
+  "Write the README: purpose, the anchor region and why (3 to 5 lines from your scoring), exact quick-start commands, folder map, licences, and the line \"No employer information. Simulated data is labelled.\"",
+  "Start the AI-use log with at least one entry: date, tool, task, what the AI produced, how you verified it, what you changed.",
+  "Record the region in anchor/ANCHOR.md and progress/progress.json (anchor_region) in the course project.",
+  "Commit in small steps with \"area: what — why\" messages, push, then tag: git tag -a v0.1-wk01 -m \"F0 wk01 baseline\" and git push origin v0.1-wk01.",
+  "Clean-clone test: in a new folder clone, create a venv, install, run pytest and restart-and-run-all the notebook. Fix anything that only worked on your machine."
+ ],
+ "acceptance": [
+  "Public repo; a clean clone passes pytest and runs the notebook top to bottom.",
+  "README lets a stranger run it in under 15 minutes.",
+  "Region chosen with a written, weighted justification, including the weight that would flip it.",
+  "data/README.md has source, licence, query and date for every dataset.",
+  "Notebook shows raw and cleaned counts, an assumptions table and the 10-hospital cross-check.",
+  "No secrets, no employer data, no virtual environments or caches tracked.",
+  "At least one AI-use log entry with a verification method.",
+  "Tag v0.1-wk01 pushed."
+ ],
+ "ai": {
+  "encouraged": ["Let Claude Code scaffold the folders, pyproject.toml and .gitignore from the layout above", "Ask the AI to review your README as a stranger trying to run it", "Ask the AI to explain any git error before you fix it"],
+  "required": ["You run the clean-clone test yourself and paste its real output", "Every AI-made file change is reviewed in git diff before you commit it", "One AI-use log entry"],
+  "forbidden": ["Committing anything you have not looked at in git diff --staged", "Any employer data, documents or product names", "Letting an agent push or force-push without you reading what it pushes"]
+ },
+ "prompts": [
+  {"title": "Scaffold, then stop", "text": "In this empty repo, create the folder layout below with .gitkeep files, a pyproject.toml that puts src/ on the pytest path, and a Python .gitignore that also ignores .env and .ipynb_checkpoints/. Do not move or write any Python code. When done, show me git status and stop; I will review and commit.\n\n[paste layout]"},
+  {"title": "README stranger test", "text": "Act as an engineer who has never seen this project and has 15 minutes. Read this README (below) and list, in order, every place you would get stuck or have to guess: missing commands, unstated versions, unclear data steps. Do not rewrite it.\n\n[paste README]"}
+ ],
+ "deliverables": [
+  {"file": "README.md", "what": "The repo README."},
+  {"file": ".gitignore", "what": "Your ignore rules."},
+  {"file": "requirements.txt", "what": "Dependencies."},
+  {"file": "pyproject.toml", "what": "With the pytest pythonpath setting."},
+  {"file": "test_hospitals.py", "what": "Your tests, including at least one of your own."},
+  {"file": "data-README.md", "what": "A copy of data/README.md, renamed so it does not clash with the main README."},
+  {"file": "ai-use-log.md", "what": "At least one entry."},
+  {"file": "git-log.txt", "what": "Output of: git log --oneline --decorate -n 30; git tag -n; git ls-files"},
+  {"file": "clean-clone.txt", "what": "Terminal output of the clean-clone test: clone, pip install, pytest."}
+ ],
+ "checker": "repo",
+ "hints": [
+  {"title": "pytest says ModuleNotFoundError: No module named 'dronenet'", "tiers": ["pytest does not know that your package lives in src/.", "pytest 7+ reads pythonpath from pyproject.toml.", "Add [tool.pytest.ini_options] with pythonpath = [\"src\"] to pyproject.toml, and make sure src/dronenet/__init__.py exists (it can be empty)."]},
+  {"title": "I committed .venv or a secret by mistake", "tiers": ["Adding it to .gitignore now does not remove it from history.", "git rm -r --cached .venv removes it from the next commit. A secret is different: once pushed to a public repo, treat it as leaked.", "Rotate the key at the provider first. Then remove the file from history (git filter-repo, or start the repo again if it is a day old) and add .env to .gitignore. Note it in your AI-use or change log."]},
+  {"title": "My push was rejected", "tiers": ["Read the hint line: does it say fetch first, or non-fast-forward?", "GitHub has a commit your laptop does not, often the README or licence you created on the website.", "git pull (set git config pull.rebase false once if git asks how to reconcile), resolve if needed, then git push. Never --force on main. Practise it in the S1 Git simulator."]},
+  {"title": "The tag is not on GitHub", "tiers": ["git push sends branches, not tags.", "git push origin v0.1-wk01 (or git push --tags)."]}
+ ],
+ "rubric": [
+  ["Clean clone works first time; checks pass", "Only runs on the author's machine"],
+  ["README, data notes, log and tag all agree with the repo", "Missing pieces or contradictions"],
+  ["Region choice argued with weights and the flip point; assumptions explicit", "Region asserted, no alternatives"],
+  ["A stranger can run it in 15 minutes", "Needs the author to explain"],
+  ["AI use logged with a real verification; diffs reviewed", "AI changes committed unread"]
+ ],
+ "skills": ["repro", "cm", "data", "decide", "aieval"]
+}

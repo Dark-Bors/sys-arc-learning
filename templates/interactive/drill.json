@@ -1,0 +1,64 @@
+{
+ "id": "<code>-wNN-drill",
+ "title": "Drill DN: {{incident}}, {{time}}",
+ "minutes": 30,
+ "per_inject_min": 3,
+ "skills": [
+  "risk",
+  "lead"
+ ],
+ "brief": "{{situation, synthetic}}",
+ "roles": [
+  {
+   "id": "…",
+   "name": "…",
+   "who": "…"
+  }
+ ],
+ "injects": [
+  {
+   "at": "07:41",
+   "from": "…",
+   "text": "…",
+   "allowed_facts": "what the AI may reveal when it replies"
+  },
+  {
+   "at": "07:43",
+   "from": "…",
+   "reply_from": "…",
+   "text": "…",
+   "allowed_facts": "…"
+  }
+ ],
+ "report_prompt": "{{what the written report must cover}}",
+ "model": [
+  "{{what a strong response does}}"
+ ],
+ "rubric": [
+  [
+   "Safety first",
+   "Protects people on the ground at every step and stops further flights",
+   "Safety acknowledged but traded against schedule"
+  ],
+  [
+   "Decisions under uncertainty",
+   "Acts on what is known, names what is not, keeps options open",
+   "Waits for certainty or guesses"
+  ],
+  [
+   "Communication",
+   "Right message to each person: honest, brief, owns it, gives next update time",
+   "Vague, defensive or speculative"
+  ],
+  [
+   "Regulatory obligations",
+   "Correct reporting rule, deadline and evidence preservation for the region",
+   "Reporting missing or wrong"
+  ],
+  [
+   "Learning and system fix",
+   "Report separates facts from hypotheses and proposes architectural and operational fixes",
+   "Blames the weather or the pilot and stops there"
+  ]
+ ]
+}

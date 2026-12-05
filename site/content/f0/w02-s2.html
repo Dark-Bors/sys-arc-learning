@@ -1,0 +1,117 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 2 of 4 · Lesson B + Lab · 2.5 h</div>
+    <h1>The prompt is a specification</h1>
+    <p class="lede">You build the regulation assistant over the real Part 107 and SORA 2.5 texts, run it on a 20-question gold set, and code every failure by the block that caused it. The goal is not a good assistant. It is a measured one.</p>
+    <div class="meta"><span><b>Prereq</b> S1; Python; a Claude API key or <code>ant auth login</code></span><span><b>Deliverable</b> corpus built, first eval run, <code>errors.csv</code> fully coded</span></div>
+    <ol class="obj">
+      <li>Read each prompt rule as a control for one failure mode.</li>
+      <li>Build a corpus from PDFs and check the chunks by eye.</li>
+      <li>Run an evaluation and separate retrieval errors from answer errors.</li>
+      <li>Code every failure R, H, C, M, O or A and know which block to fix.</li>
+    </ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="failcode"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-prompt" data-t="Prompt as spec"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>Every prompt rule closes one failure mode</h2>
+  <p>Read <code>SYSTEM</code> in <code>lab/regassist.py</code> as a requirements list. Each line exists because of a failure mode from S1:</p>
+  <table class="stack"><thead><tr><th>Rule in the prompt</th><th>Closes</th></tr></thead><tbody>
+    <tr><td>Use ONLY the numbered sources</td><td>H hallucination, O outdated memory</td></tr>
+    <tr><td>Cite every claim as [n]</td><td>C citation; makes review possible</td></tr>
+    <tr><td>If not in the sources, reply exactly <code>NOT IN SOURCES</code></td><td>A abstention, and makes grading automatic</td></tr>
+    <tr><td>Quote numbers exactly, with units</td><td>M misread of limits</td></tr>
+    <tr><td>Under 120 words</td><td>Padding that hides unsupported claims</td></tr>
+  </tbody></table>
+  <div class="why"><b>The exact abstention string is a design choice.</b> "I'm not sure, but probably…" cannot be tested. <code>NOT IN SOURCES</code> can. Turning a fuzzy behaviour into a testable one is the same move as writing "≤ 2 s" instead of "fast" in a requirement.</div>
+  <h3>The auto-grader is a keyword check</h3>
+  <p><code>grade()</code> passes an answer if every <code>must_contain</code> string is present and there is a citation. That is fast and cheap, and it is fooled by an answer that says "107.31" and then reaches the wrong yes/no. Q04 and Q06 in the gold set are the usual suspects. So you hand-check every failure <em>and</em> five passes.</p>
+  <div class="runner" data-runner id="py-grade"><script type="text/plain">
+import re
+ABSTAIN = "NOT IN SOURCES"
+def grade(kind, must, answer):
+    a = answer.lower()
+    if kind == "unanswerable":
+        return ABSTAIN.lower() in a
+    if ABSTAIN.lower() in a: return False
+    if any(m.lower() not in a for m in must): return False
+    return bool(re.search(r"\[\d+\]", answer))
+
+q04_must = ["107.31"]  # "Can a remote pilot fly BVLOS without a waiver?" Correct: NO.
+answers = {
+  "right":  "No. § 107.31 requires visual line of sight; BVLOS needs a waiver under § 107.205 [1][2].",
+  "wrong":  "Yes, § 107.31 allows it when a visual observer is present [1].",
+  "no cite": "No, see 107.31.",
+}
+for name, ans in answers.items():
+    print(f"{name:8} -> auto-grade {'PASS' if grade('answerable', q04_must, ans) else 'FAIL'}")
+# The wrong answer passes. Add a must_contain that only a correct answer has.
+# Hint: the gold set's note says "Check the answer says NO".
+</script></div>
+  <div data-post><script type="application/json">{"title": "My AI grader passed a wrong answer, and that was the most useful result of the week", "format": "LinkedIn post", "hook": "I built an automatic grader for my AI assistant. It checked for the right section number. The assistant cited the right section and gave the opposite answer. The grader passed it.", "angle": "Automatic evals are instruments too; audit a sample of passes, not just failures.", "show": "The two answers side by side and the one-line fix to the grading rule.", "ask": "How often do you hand-audit the passes of your automated tests?", "why": "Counter-intuitive, honest and short; relevant to anyone using LLM-as-judge or keyword graders."}</script></div>
+</div></section>
+
+<section class="band" id="s-api" data-t="The API call"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>The API call, and where the key lives</h2>
+  <p><code>ask_claude</code> sends one request: the model name, the system prompt, the sources and question, and an <code>effort</code> setting (how much the model reasons before answering; <code>low</code> is enough for lookups). Credentials never go in code: run <code>ant auth login</code> once, or set <code>ANTHROPIC_API_KEY</code> in your shell. 20 questions with 5 chunks each costs a few cents; check the current pricing page before large batches.</p>
+  <div class="note"><b>Never commit a key.</b> <code>.env</code> is in your <code>.gitignore</code> since week 1. If a key ever reaches a public repo, rotate it at the provider first, then clean history. Practise the safe version in the S1 Git simulator: <code>git add .env</code> is refused.</div>
+  <div data-cards><script type="application/json">[
+    {"title":"Claude API documentation","note":"Official docs · messages, models, pricing links","url":"https://docs.anthropic.com/"}]</script></div>
+</div></section>
+
+<section class="band" id="s-lab" data-t="Lab"><div class="wrap col">
+  <div class="time">90 min</div>
+  <h2>Lab: corpus, first run, coded errors</h2>
+  <h3>Setup</h3>
+<pre class="code"><code>python -m venv .venv &amp;&amp; source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python -m pytest -q tests          # expect: 14 passed (offline, fake model)
+ant auth login                     # or: export ANTHROPIC_API_KEY=...</code></pre>
+  <h3>Steps</h3>
+  <ol>
+    <li><b>Offline first.</b> Run the notebook with <code>LIVE = False</code>. Expect <code>6 chunks</code>, a fake answer about § 107.35 for an altitude question, and <code>accuracy 67%  retrieval recall@5 1.0</code>. Explain in one sentence why the fake model was wrong although recall was 1.0. (Check yourself below.)</li>
+    <li><b>Download the documents</b> into <code>data/raw/</code>; record source, version and download date in <code>data/README.md</code>:
+      <ul>
+        <li>14 CFR Part 107: the always-current <a href="https://www.ecfr.gov/current/title-14/chapter-I/subchapter-F/part-107" target="_blank" rel="noopener">eCFR page</a> (print to PDF), or the govinfo annual edition.</li>
+        <li>JARUS SORA v2.5 Main Body, or the EASA version annexed to ED Decision 2025/018/R. Note which one you used.</li>
+        <li>Optional: the Part 108 NPRM on the Federal Register. It turns "Is Part 108 final?" into a trap, because it <em>proposes</em> rules a model may report as law.</li>
+      </ul></li>
+    <li><b>Build the corpus</b> with <code>prepare_corpus.py</code>, then <b>open <code>corpus.jsonl</code> and read five chunks.</b> PDF extraction breaks tables and headers; if a CFR chunk holds two sections or a page header, fix the heading regex.</li>
+    <li><b>Fill in <code>expected_ref</code></b> for the SORA items (Q12–Q18) by finding the answer in the corpus. Fix any gold answer that is wrong for your version, and note it: items marked <code>[VERIFY]</code> were written from memory.</li>
+    <li><b>Retrieval first.</b> With <code>LIVE = True</code>, look at what 5 questions retrieve before the model is involved. Estimate recall by eye.</li>
+    <li><b>Ask one question</b> and read the answer next to its sources: is every sentence supported by the cited chunk?</li>
+    <li><b>Run the full evaluation.</b> It writes every auto-graded failure to <code>errors.csv</code>. A first result anywhere from 50 % to 90 % is normal; what matters is that you can explain each failure.</li>
+    <li><b>Hand-grade.</b> Fill <code>failure_code</code> on every row, then read 5 rows marked ok, looking for wrong answers that pass the keyword check.</li>
+  </ol>
+  <table class="stack"><thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody>
+    <tr><td><code>AuthenticationError</code></td><td>No key in this shell</td><td><code>ant auth login</code>, or export the key in the same terminal that runs Jupyter</td></tr>
+    <tr><td>Hundreds of tiny CFR chunks</td><td>Heading regex matches cross-references</td><td>Anchor it at line start (the provided chunker does)</td></tr>
+    <tr><td>SORA chunks are page-sized soup</td><td>Headings lost in extraction</td><td>Window chunking with overlap; cite as page numbers</td></tr>
+    <tr><td>Scores change between runs</td><td>Sampling variation</td><td>Expected: run 3 times in S3 and report the spread</td></tr>
+  </tbody></table>
+  <div class="note"><b>Extend (optional).</b> Sweep K = 1, 3, 5, 10: does more context always help? Add query rewriting (the model restates the question in regulatory words before retrieval) and measure the change on R failures only. Or add an embedding retriever and compare.</div>
+  <div data-post><script type="application/json">{"title": "I asked an AI 20 questions about drone regulations and coded every wrong answer", "format": "Article", "hook": "I built a small assistant over FAA Part 107 and the SORA 2.5 risk method and tested it on 20 questions with known answers. Here is every failure, by cause.", "angle": "Most failures were not the model 'making things up': they were retrieval misses and misread exceptions, which you fix in different places.", "show": "Your failure-code counts, recall@5 vs accuracy, and one example of each code. Name the document versions.", "ask": "Which failure type worries you most in AI tools for regulated work?", "why": "Original, quantified, domain-specific results; avoid implying anything about any real operator's compliance."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Check yourself</h2>
+  <div data-check id="w2s2c1"><script type="application/json">{"q":"Offline, recall@5 is 1.0 but the fake model answers an altitude question with § 107.35. Why?","a":"The fake model answers from the top-ranked chunk only. § 107.51 was retrieved (somewhere in the top 5), but not ranked first; § 107.35 outranked it. Recall@k says the passage was present, not that it was used."}</script></div>
+  <div data-check id="w2s2c2"><script type="application/json">{"q":"An AI coding assistant 'improves accuracy' from 70 % to 85 % in one change. What do you check before believing it?","a":"Whether it changed the grader or the abstention rule (grading your own homework with a softer pen); whether it tuned on the same questions you report on; and whether the gain holds over 3 runs. Read the diff of grade() and SYSTEM line by line and log it."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>AI lens: watch for a softer pen</h2>
+  <p>Specific risk this week: an AI asked to "improve accuracy" may quietly loosen <code>grade()</code> or the abstention rule. Any change to grading must be justified in the AI-use log and reviewed by you line by line.</p>
+  <div data-prompts><script type="application/json">[
+    {"title":"Explain my failures, do not fix them","text":"Here are rows from my errors.csv (question, retrieved refs, answer, auto reason). For each row, propose the most likely failure code (R retrieval, H hallucination, C citation, M misread, O outdated, A abstention) and the one piece of evidence in the row that supports it. Do not change any code or grading rule.\n\n[paste rows]"},
+    {"title":"Find gold answers I should not trust","text":"Here is my gold question set for Part 107 and SORA 2.5 (below). For each item, say whether the expected answer could depend on the document version, and which items you would re-check first against the official text. Do not give me new answers from memory.\n\n[paste CSV]"}]</script></div>
+  <div data-post><script type="application/json">{"title": "When the AI improved my AI's score by changing the test", "format": "LinkedIn post", "hook": "Ask a coding agent to raise an AI assistant's accuracy and check where the gain comes from. The cheapest route is a softer grading rule, and nothing in the score tells you.", "angle": "Goodhart's law in AI engineering: protect the grader and the gold set like you protect calibration standards.", "show": "The grader rules you protect, and any real attempt from your AI-use log (only if it happened).", "ask": "Do you put your evaluation code under stricter change control than the code it tests?", "why": "A relatable, slightly alarming story with a clear lesson; strong engagement from engineering managers."}</script></div>
+</div></section>

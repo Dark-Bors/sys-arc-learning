@@ -1,0 +1,68 @@
+{
+ "id": "f0-w02-s3",
+ "title": "Studio 2: what my regulation assistant gets wrong",
+ "hours": 3.5,
+ "mode": "AI-native: AI builds the tool, you own the gold set and the verdict",
+ "summary": "Turn the lab into a tested tool in your repo and write an error report a senior engineer could use to decide whether, and how, it may be used on this project. The deliverable is not a good assistant. It is an honest, quantified account of how it fails.",
+ "figure": "failcode",
+ "repo_path": "tools/regassist/",
+ "scenario": [
+  "In C2 (week 11) you will write the 'applicable regulations' section of the network's ConOps. Someone will suggest using an AI assistant to draft it. Your report decides whether that is acceptable, under which controls, and what would change your mind.",
+  "The document versions matter: regulations move, and the gold answers must be checked against the exact versions in your corpus.",
+  "Write nothing that implies anything about a real operator's compliance."
+ ],
+ "inputs": [
+  {"title": "From S1 and S2", "list": ["regassist.py, prepare_corpus.py, gold_questions.csv and your coded errors.csv from the lab.", "The S1 worked example (acceptance criteria) and your docs/ai-policy.md.", "Your week 1 repo layout: tools/, data/, docs/."]},
+  {"title": "Failure codes", "table": {"head": ["Code", "Meaning", "Fix it in"], "rows": [["R", "Right passage not in top-k", "Chunking, retriever, query rewriting"], ["H", "Claim not supported by any source", "Prompt rules; maybe not fit for use"], ["C", "Wrong or missing citation", "Prompt, output format"], ["M", "Right passage, wrong conclusion", "Prompt (exceptions), smaller chunks"], ["O", "Correct for another version", "Corpus versions and dates"], ["A", "Answered when it should abstain, or the reverse", "Abstain rule, gold items"]]}}
+ ],
+ "tasks": [
+  "Move the code into tools/regassist/ and the tests into tests/test_regassist.py. Keep a large data/corpus.jsonl out of Git and commit the build command instead. Add the documents to data/README.md.",
+  "Write the acceptance criteria at the top of docs/regassist-eval.md BEFORE the final runs. Start from the S1 example; change the numbers only with a reason tied to the intended use.",
+  "Extend the gold set to at least 30 items: at least 5 new answerable, 3 new unanswerable and 2 traps with a false premise. Record, for every new item, the passage you checked it against. Keep 10 items aside as a held-out set.",
+  "Run the evaluation 3 times with the same settings and report mean and range.",
+  "Code every failure by hand and audit 5 auto-passed rows.",
+  "Make exactly ONE change, chosen from the failure counts (K, chunk size, query rewriting or one prompt rule). Re-run 3 times and report before and after, on the tuning set and the held-out set.",
+  "Finish docs/regassist-eval.md: purpose and intended use, corpus versions and dates, criteria, results, failure table with one real example per code, decision with conditions, AI use.",
+  "Update the AI-use log, commit, push, and tag v0.2-wk02."
+ ],
+ "acceptance": [
+  "Tests green from a clean clone, offline, with no key needed.",
+  "No API key or .env in the repo or its history.",
+  "Gold set of at least 30 items with source notes; criteria written before the results.",
+  "3 runs reported with spread; every failure coded; 5 auto-passes audited.",
+  "Exactly one change tested, with before and after on tuning and held-out items.",
+  "A clear fit-for-use decision with conditions. 'Pretty good' is not a decision.",
+  "AI-use log updated."
+ ],
+ "ai": {
+  "encouraged": ["Let an agent move the code and wire the tests, then review the diff", "Ask the AI to propose trap questions, then check every one against the official text", "Use the AI as a sceptical reviewer of your decision section"],
+  "required": ["Gold answers checked by you against the document version in your corpus", "Any change to grade() or the system prompt reviewed line by line and logged", "One AI-use log entry with what the AI got wrong"],
+  "forbidden": ["Gold answers taken from an AI without checking the source", "Tuning on the items you report as held-out", "Committing an API key, even briefly"]
+ },
+ "prompts": [
+  {"title": "Attack my decision", "text": "Act as the safety manager of a medical drone operator. Read the decision section of my evaluation report (below) and the numbers behind it. Is the decision justified by the evidence? Which failure type is most dangerous for this intended use, and is the proposed control enough to catch it? What evidence would you need to approve it? Do not rewrite the report.\n\n[paste report]"},
+  {"title": "Which single change?", "text": "Here are my failure counts by code and three example rows per code (below). Rank three candidate changes (K, chunk size, query rewriting, one prompt rule) by expected reduction in failures, with your reasoning. I will test only the top one."}
+ ],
+ "deliverables": [
+  {"file": "regassist-eval.md", "what": "The evaluation report (1 to 2 pages)."},
+  {"file": "errors.csv", "what": "Every failure with failure_code filled."},
+  {"file": "gold_questions.csv", "what": "Your extended gold set (30+ items)."},
+  {"file": "ai-policy.md", "what": "Your trust policy from S1."},
+  {"file": "git-log.txt", "what": "git log --oneline --decorate -n 30; git tag -n; git ls-files"},
+  {"file": "pytest.txt", "what": "Output of python -m pytest -q from a clean clone, offline."}
+ ],
+ "checker": "regassist",
+ "hints": [
+  {"title": "My accuracy jumps around between runs", "tiers": ["That is the result, not a bug: the model samples.", "Report mean and range over 3 runs, and only call a change an improvement if it beats the range.", "If the spread is wider than your change, you need more items or more runs before you can claim anything."]},
+  {"title": "I can't tell R from M", "tiers": ["Look at the retrieved column first.", "If the expected section is not in retrieved, it is R, whatever the answer says.", "If it is there and the answer contradicts it (often by ignoring an 'unless' or a waiver), it is M."]},
+  {"title": "I don't know what decision to write", "tiers": ["Go back to the intended use: who reads the answer, under what time pressure, with what consequence if it is wrong?", "Compare each criterion with your results and say pass or fail, then name the failure type that matters most for that use.", "A good decision has a verdict, conditions (for example 'drafts only; every citation checked by a human; never H-type tasks'), and a trigger that would change it."]}
+ ],
+ "rubric": [
+  ["Numbers correct and reproducible; codes applied consistently", "Numbers unverifiable, codes missing"],
+  ["Report, CSVs and repo agree; versions and dates named", "Report contradicts the data"],
+  ["Criteria fixed first; one change; held-out set; spread reported", "Criteria after the fact, several changes at once"],
+  ["A decision a safety manager could act on", "No decision, or 'looks good'"],
+  ["AI use disclosed; gold answers human-checked; grader protected", "AI-written gold answers or softened grading"]
+ ],
+ "skills": ["aieval", "rel", "reg", "decide", "risk"]
+}

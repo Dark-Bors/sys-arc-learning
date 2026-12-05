@@ -22,7 +22,7 @@ C.assignment = (root, A, f, crumb) => {
     <div>
       <h2>The request</h2>${A.scenario.map(p => `<p>${esc(p)}</p>`).join('')}
       ${A.inputs.map(i => `<h3>${esc(i.title)}</h3>${i.text ? `<p>${esc(i.text)}</p>` : ''}${i.table ? table(i.table) : ''}${i.list ? list(i.list) : ''}`).join('')}
-      ${A.schema ? `<h3>File format: mission_plan.json</h3><div class="artifact">${esc(A.schema)}</div><button id="copySchema">Copy the template</button>` : ''}
+      ${A.schema ? `<h3>${esc(A.schema_title || 'File format: mission_plan.json')}</h3><div class="artifact">${esc(A.schema)}</div><button id="copySchema">Copy the template</button>` : ''}
       <h3>What you must produce</h3>${list(A.tasks)}
       <h3>Acceptance criteria</h3><p>The automatic checker below tests these where it can. The rest are marked on the rubric.</p>${list(A.acceptance)}
       <h3>How to use AI on this one</h3>
@@ -116,5 +116,90 @@ C.assignment = (root, A, f, crumb) => {
     e.target.disabled = false;
   };
   if (st.mark) showMark(st.mark);
+};
+
+/* F0 W1 S3: repository checker. Reads the uploaded text files; never sees the repo itself. */
+C.checkers.repo = files => {
+  const F = n => files[n] || '', has = n => n in files, checks = [], add = (ok, msg) => checks.push({ ok, msg });
+  const all = Object.values(files).join('\n'), ls = F('git-log.txt');
+  const req = ['README.md', '.gitignore', 'requirements.txt', 'pyproject.toml', 'test_hospitals.py', 'data-README.md', 'ai-use-log.md', 'git-log.txt', 'clean-clone.txt'];
+  const miss = req.filter(n => !has(n)); add(!miss.length, miss.length ? 'Missing files: ' + miss.join(', ') : 'All 9 files are here.');
+  const secret = all.match(/sk-ant-[\w-]{8,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|(?:api[_-]?key|secret|token)\s*[:=]\s*["']?[A-Za-z0-9_\-]{16,}/i);
+  add(!secret, secret ? 'Something that looks like a secret appears in the files you uploaded. Remove it, rotate the key, and check git history.' : 'No secret-looking strings found.');
+  if (has('README.md')) { const r = F('README.md'); const cmd = /pip install|requirements\.txt/i.test(r) && /pytest/i.test(r); add(cmd, cmd ? 'README has the exact setup and test commands.' : 'README needs the exact setup and test commands (venv, pip install -r requirements.txt, pytest).'); add(/region/i.test(r), /region/i.test(r) ? 'README names the anchor region.' : 'README does not mention your anchor region and why.'); add(/employer/i.test(r), /employer/i.test(r) ? 'README states there is no employer information.' : 'Add the line: "No employer information. Simulated data is labelled."'); add(/licen[cs]e|MIT|ODbL/i.test(r), /licen[cs]e|MIT|ODbL/i.test(r) ? 'README covers licensing.' : 'README says nothing about licences (code MIT, OSM-derived data ODbL).') }
+  if (has('.gitignore')) { const g = F('.gitignore'), need = ['.venv', '.env', '__pycache__', '.ipynb_checkpoints'].filter(x => !g.includes(x)); add(!need.length, need.length ? '.gitignore is missing: ' + need.join(', ') : '.gitignore covers .venv, .env, __pycache__ and .ipynb_checkpoints.') }
+  if (has('requirements.txt')) { const q = F('requirements.txt'), pin = (q.match(/==/g) || []).length; add(/pandas/i.test(q) && /pytest/i.test(q), /pandas/i.test(q) && /pytest/i.test(q) ? 'requirements.txt lists pandas and pytest.' : 'requirements.txt should list pandas and pytest.'); add(pin > 0 ? true : null, pin ? `${pin} pinned version(s) (==).` : 'No pinned versions. Fine for now; pin them before you tag a baseline others will rerun.') }
+  if (has('pyproject.toml')) add(/pythonpath\s*=\s*\[\s*["']src["']/.test(F('pyproject.toml')), /pythonpath\s*=\s*\[\s*["']src["']/.test(F('pyproject.toml')) ? 'pyproject.toml puts src/ on the pytest path.' : 'pyproject.toml: add [tool.pytest.ini_options] pythonpath = ["src"].');
+  if (has('test_hospitals.py')) { const n = (F('test_hospitals.py').match(/^\s*def test_/gm) || []).length; add(n >= 9, `${n} tests${n >= 9 ? '' : ': the lab ships 8; add at least one of your own for your region'}.`) }
+  if (has('data-README.md')) { const d = F('data-README.md'), miss2 = [[/ODbL/i, 'ODbL licence'], [/OpenStreetMap contributors/i, '"© OpenStreetMap contributors"'], [/20\d\d-\d\d-\d\d/, 'download date (YYYY-MM-DD)'], [/overpass|query|amenity/i, 'the query']].filter(([re]) => !re.test(d)).map(x => x[1]); add(!miss2.length, miss2.length ? 'data/README.md is missing: ' + miss2.join(', ') : 'data/README.md has source, licence, query and date.') }
+  if (has('ai-use-log.md')) { const a = F('ai-use-log.md'); add(/20\d\d-\d\d-\d\d/.test(a) && /verif|test|check/i.test(a), /20\d\d-\d\d-\d\d/.test(a) && /verif|test|check/i.test(a) ? 'AI-use log has a dated entry with a verification method.' : 'AI-use log needs a dated entry that says how you verified the AI output.') }
+  if (ls) {
+    add(/v0\.1-wk01/.test(ls), /v0\.1-wk01/.test(ls) ? 'Tag v0.1-wk01 appears in your git output.' : 'No v0.1-wk01 tag in git-log.txt. Did you tag and push it (git push origin v0.1-wk01)?');
+    const want = ['src/dronenet/hospitals.py', 'notebooks/01-hospitals.ipynb', 'data/raw/hospitals_overpass.json', 'tests/'].filter(x => !ls.includes(x)); add(!want.length, want.length ? 'Not in git ls-files: ' + want.join(', ') : 'Package, notebook, cached raw data and tests are tracked.');
+    const L2 = ls.split('\n').map(l => l.trim()), bad = [['.env', l => l === '.env' || l.endsWith('/.env')], ['.venv/', l => /(^|\/)\.?venv\//.test(l)], ['.ipynb_checkpoints', l => l.includes('.ipynb_checkpoints/')], ['__pycache__', l => l.includes('__pycache__/')]].filter(([, f]) => L2.some(f)).map(x => x[0]); add(!bad.length, bad.length ? 'Tracked by Git but should not be: ' + bad.join(', ') : 'No .env, venv, checkpoints or caches tracked.');
+    const msgs = ls.split('\n').filter(l => /^[0-9a-f]{7,} /.test(l)), good = msgs.filter(l => /: .+/.test(l.replace(/^[0-9a-f]+ (\([^)]*\) )?/, ''))).length; add(msgs.length ? good / msgs.length >= .6 : null, msgs.length ? `${good} of ${msgs.length} commit messages follow "area: what — why".` : 'Paste git log --oneline --decorate output so commit messages can be checked.');
+  }
+  if (has('clean-clone.txt')) { const c = F('clean-clone.txt'), pass = /\d+ passed/.test(c), fail = /\d+ failed|error/i.test(c); add(pass && !fail, pass && !fail ? 'Clean clone: tests pass.' : 'clean-clone.txt does not show a green pytest run from a fresh clone.') }
+  const ok = checks.filter(c => c.ok === true).length, no = checks.filter(c => c.ok === false).length;
+  return { summary: `${ok} passed, ${no} to fix. The checker reads only what you upload: the mentor review checks the live repo.`, checks, metrics: { ok, no } };
+};
+
+/* F0 W2 S3: regulation-assistant evaluation checker. */
+const csvRows = t => { const out = []; let row = [], f = '', q = false; for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if (c === '"' && t[i + 1] === '"') { f += '"'; i++ } else if (c === '"') q = false; else f += c } else if (c === '"') q = true; else if (c === ',') { row.push(f); f = '' } else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(f); f = ''; if (row.some(x => x.trim())) out.push(row); row = [] } else f += c } row.push(f); if (row.some(x => x.trim())) out.push(row); const h = (out.shift() || []).map(x => x.trim()); return { h, rows: out.map(r => Object.fromEntries(h.map((k, i) => [k, (r[i] || '').trim()]))) } };
+C.csvRows = csvRows;
+C.checkers.regassist = files => {
+  const F = n => files[n] || '', has = n => n in files, checks = [], add = (ok, msg) => checks.push({ ok, msg });
+  const req = ['regassist-eval.md', 'errors.csv', 'gold_questions.csv', 'ai-policy.md', 'git-log.txt', 'pytest.txt'];
+  const miss = req.filter(n => !has(n)); add(!miss.length, miss.length ? 'Missing files: ' + miss.join(', ') : 'All 6 files are here.');
+  const all = Object.values(files).join('\n'); const secret = /sk-ant-[\w-]{8,}|ANTHROPIC_API_KEY\s*=\s*\S{12,}/.test(all);
+  add(!secret, secret ? 'An API key appears in your files. Rotate it now, then remove it from the repo and its history.' : 'No API key in the uploaded files.');
+  if (has('gold_questions.csv')) {
+    const { h, rows } = csvRows(F('gold_questions.csv')), k = x => rows.filter(r => (r.kind || '').toLowerCase() === x).length;
+    add(rows.length >= 30, `${rows.length} gold items (need at least 30).`);
+    add(k('unanswerable') >= 6 && k('trap') >= 2, `${k('answerable')} answerable, ${k('unanswerable')} unanswerable, ${k('trap')} trap (need at least 6 unanswerable and 2 traps).`);
+    const noref = rows.filter(r => (r.kind || '').toLowerCase() === 'answerable' && !r.expected_ref).map(r => r.id); add(!noref.length, noref.length ? 'Answerable items with no expected_ref: ' + noref.slice(0, 8).join(', ') : 'Every answerable item names its expected source.');
+    const added = rows.slice(20), nonote = added.filter(r => !(r.note || '').trim()).map(r => r.id); add(!nonote.length, nonote.length ? 'New items with no source note (say which passage you checked): ' + nonote.slice(0, 8).join(', ') : 'Every new item records the passage it was checked against.');
+    const verify = rows.filter(r => /\[VERIFY\]/i.test(r.note || '')).map(r => r.id); add(verify.length ? null : true, verify.length ? `Still marked [VERIFY]: ${verify.join(', ')}. Check them against your document version.` : 'No [VERIFY] marks left.');
+  }
+  if (has('errors.csv')) {
+    const { h, rows } = csvRows(F('errors.csv'));
+    if (!h.includes('failure_code')) add(false, 'errors.csv has no failure_code column.');
+    else { const bad = rows.filter(r => !/^[RHCMOA]$/.test(r.failure_code || '')), cnt = {}; rows.forEach(r => cnt[r.failure_code] = (cnt[r.failure_code] || 0) + 1);
+      add(rows.length > 0 && !bad.length, rows.length ? (bad.length ? `${bad.length} of ${rows.length} failures have no valid code (R, H, C, M, O or A).` : `All ${rows.length} failures coded: ` + Object.entries(cnt).map(([c, n]) => `${c} ${n}`).join(', ') + '.') : 'errors.csv has no rows.') }
+  }
+  if (has('regassist-eval.md')) {
+    const e = F('regassist-eval.md'), lo = e.toLowerCase(), ia = lo.indexOf('acceptance'), ir = lo.search(/\n#+\s*results?/);
+    add(ia >= 0 && (ir < 0 || ia < ir), ia >= 0 ? (ir < 0 || ia < ir ? 'Acceptance criteria come before the results.' : 'Acceptance criteria appear after the results: state them first.') : 'No acceptance criteria section.');
+    add(/run\s*[123]|3 runs|three runs|range|min.*max|±/i.test(e), /run\s*[123]|3 runs|three runs|range|min.*max|±/i.test(e) ? 'Reports more than one run (spread).' : 'Report 3 runs and their spread, not one number.');
+    add(/recall/i.test(e) && /abstain|abstention/i.test(e), /recall/i.test(e) && /abstain|abstention/i.test(e) ? 'Reports recall and abstention separately from accuracy.' : 'Report recall@k and abstention, not only accuracy.');
+    add(/before/i.test(e) && /after/i.test(e), /before/i.test(e) && /after/i.test(e) ? 'Has a before/after comparison for the one change.' : 'Show the one change with before and after numbers.');
+    add(/decision|fit for|not fit|fit-for/i.test(e), /decision|fit for|not fit|fit-for/i.test(e) ? 'States a fit-for-use decision.' : 'No decision: say whether it is fit for the intended use, and under which controls.');
+    const ver = /20\d\d-\d\d-\d\d|version|v2\.5/i.test(e); add(ver, ver ? 'Names document versions or dates.' : 'Name the document versions and download dates of your corpus.');
+  }
+  if (has('ai-policy.md')) { const a = F('ai-policy.md'); add(/never|off-limits|forbidden/i.test(a) && /verif/i.test(a), /never|off-limits|forbidden/i.test(a) && /verif/i.test(a) ? 'AI policy has a verify tier and a never tier.' : 'AI policy needs a "verify first" tier (with how) and a "never" tier.') }
+  if (has('git-log.txt')) { const g = F('git-log.txt'); add(/v0\.2-wk02/.test(g), /v0\.2-wk02/.test(g) ? 'Tag v0.2-wk02 found.' : 'No v0.2-wk02 tag in git-log.txt.'); add(!g.split('\n').some(l => /(^|\/)\.env$/.test(l.trim())), '.env is not tracked.') }
+  if (has('pytest.txt')) { const t = F('pytest.txt'); add(/\d+ passed/.test(t) && !/\d+ failed|error/i.test(t), /\d+ passed/.test(t) && !/\d+ failed|error/i.test(t) ? 'Tests pass offline.' : 'pytest.txt does not show a clean, passing run.') }
+  const ok = checks.filter(c => c.ok === true).length, no = checks.filter(c => c.ok === false).length;
+  return { summary: `${ok} passed, ${no} to fix. Keyword checks only: the AI marker and the mentor read the report itself.`, checks, metrics: { ok, no } };
+};
+
+/* F0 W3 S3: SimPy pairing checker. */
+C.checkers.sim = files => {
+  const F = n => files[n] || '', has = n => n in files, checks = [], add = (ok, msg) => checks.push({ ok, msg });
+  const req = ['SPEC.md', 'test_dronesim.py', 'sim-wk03.md', 'ai-use-log.md', 'git-log.txt', 'pytest.txt'];
+  const miss = req.filter(n => !has(n)); add(!miss.length, miss.length ? 'Missing files: ' + miss.join(', ') : 'All 6 files are here.');
+  if (has('SPEC.md')) { const sp = F('SPEC.md'), items = ['E1', 'E2', 'E3'].filter(x => sp.includes(x)); add(items.length === 3, items.length === 3 ? 'Spec covers E1 priorities, E2 battery limit and E3 results.' : 'Spec is missing: ' + ['E1', 'E2', 'E3'].filter(x => !items.includes(x)).join(', ')); const exp = /expect|=\s*\d|\d+(\.\d+)?\s*min/i.test(sp); add(exp, exp ? 'Spec states expected values.' : 'Each spec item needs an acceptance test with a hand-computed expected value.') }
+  if (has('test_dronesim.py')) { const t = F('test_dronesim.py'), n = (t.match(/^\s*def test_/gm) || []).length; add(n >= 15, `${n} test functions (the baseline has 12; add at least 3).`); const kinds = [[/urgent|priorit/i, 'priority'], [/reject|range|battery/i, 'battery limit'], [/regress|baseline|urgent_share\s*=\s*0|share.*0\b/i, 'baseline regression']].filter(([re]) => !re.test(t)).map(x => x[1]); add(!kinds.length, kinds.length ? 'No test found for: ' + kinds.join(', ') : 'Tests cover priority, the battery limit and the baseline regression.'); add(/PreemptiveResource/.test(t + F('SPEC.md')) ? false : null, /PreemptiveResource/.test(t + F('SPEC.md')) ? 'PreemptiveResource appears: urgent requests must not pre-empt a drone already flying.' : 'No pre-emption found (good: use PriorityResource).') }
+  if (has('git-log.txt')) {
+    const L = F('git-log.txt').split('\n'), ix = re => L.findIndex(l => re.test(l));
+    const iT = ix(/test|spec/i), iI = ix(/^\S+\s+(\([^)]*\)\s+)?(sim|feat|impl)[:(]/i);
+    add(iT >= 0 && iI >= 0 ? iT > iI : null, iT >= 0 && iI >= 0 ? (iT > iI ? 'The spec/test commit comes before the implementation (log is newest first).' : 'The implementation commit is older than the tests: write and commit the tests first.') : 'Could not find separate spec/test and sim implementation commits in git-log.txt.');
+    add(/v0\.3-f0/.test(F('git-log.txt')), /v0\.3-f0/.test(F('git-log.txt')) ? 'Tag v0.3-f0 found: F0 baselined.' : 'No v0.3-f0 tag.');
+  }
+  if (has('sim-wk03.md')) { const d = F('sim-wk03.md'); [[/±|confidence|CI\b|half-width/i, 'Results carry a confidence interval.', 'Report mean ± 95 % CI, not single numbers.'], [/replicat/i, 'States the number of replications.', 'State how many replications you ran (at least 10).'], [/warm-?up/i, 'States the warm-up.', 'State the warm-up period.'], [/SIMULATED/, 'Demand is labelled SIMULATED.', 'Label simulated demand as SIMULATED.'], [/\d+\s*drones?/i, 'Gives a fleet-size answer.', 'Answer the question: how many drones keep urgent p95 under 20 min at 2× demand?'], [/assumption|sensitiv/i, 'Names the deciding assumption.', 'Name the assumption that would change the answer, with a sensitivity number.']].forEach(([re, y, n]) => add(re.test(d), re.test(d) ? y : n)) }
+  if (has('ai-use-log.md')) { const a = F('ai-use-log.md'); add(/wrong|bug|caught|fail|error/i.test(a), /wrong|bug|caught|fail|error/i.test(a) ? 'AI-use log records at least one AI error and how it was caught.' : 'Log at least one AI error and the test that caught it (or explain how you looked).'); add(/mutat|broke|break/i.test(a), /mutat|broke|break/i.test(a) ? 'Mutation checks are logged.' : 'Log your mutation checks: which change you made and which test failed.') }
+  if (has('pytest.txt')) { const t = F('pytest.txt'); add(/\d+ passed/.test(t) && !/\d+ failed|error/i.test(t), /\d+ passed/.test(t) && !/\d+ failed|error/i.test(t) ? 'Tests pass.' : 'pytest.txt does not show a clean passing run.') }
+  const ok = checks.filter(c => c.ok === true).length, no = checks.filter(c => c.ok === false).length;
+  return { summary: `${ok} passed, ${no} to fix. The mentor review reads sim/ and the log itself.`, checks, metrics: { ok, no } };
 };
 })();

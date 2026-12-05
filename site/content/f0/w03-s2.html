@@ -1,0 +1,107 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 2 of 4 · Lesson B + Lab · 2.5 h</div>
+    <h1>A test that can't fail isn't evidence</h1>
+    <p class="lede">You read the SimPy model as a process diagram, read its 15 tests as a verification plan, then break the model on purpose to prove the tests can catch what matters. Then your own region goes in.</p>
+    <div class="meta"><span><b>Prereq</b> S1; Python; SimPy 4.1</span><span><b>Deliverable</b> baseline on your region, sensitivity table, one new test that fails when the model is broken</span></div>
+    <ol class="obj">
+      <li>Map each step of a delivery to a line of SimPy code, and name its assumptions.</li>
+      <li>Read a test suite as a verification plan: formulas, validation, behaviour, theory.</li>
+      <li>Use mutation checks to show a test can fail.</li>
+      <li>Run your own region and find the input that moves p95 the most.</li>
+    </ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="mutsim"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-model" data-t="Read the model"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>Read the model as a process diagram</h2>
+  <ol>
+    <li>A hospital's demand process waits an exponential time, then creates a request (<code>t_request</code>).</li>
+    <li>The request asks the drone pool (a <code>Resource</code> of capacity N) for a drone and waits if none is free (<code>t_assigned</code>).</li>
+    <li>The drone loads (3 min), flies out (d / v), drops (2 min): <code>t_delivered</code>.</li>
+    <li>It flies back (d / v) and swaps its battery (4 min).</li>
+    <li>Only then is it released to the pool.</li>
+  </ol>
+<pre class="code"><code>def _deliver(env, cfg, hospital, drones, out, busy):
+    t_req = env.now
+    with drones.request() as req:          # held for the WHOLE mission
+        yield req
+        t_asg = env.now
+        f = flight_min(cfg.distances_km[hospital], cfg.cruise_kmh)
+        yield env.timeout(cfg.load_min + f + cfg.drop_min)
+        t_del = env.now
+        yield env.timeout(f + cfg.swap_min)  # back + swap, still holding the drone
+        busy[0] += env.now - t_asg
+    if t_req &gt;= cfg.warmup_h * 60:         # warm-up filters on REQUEST time
+        out.append(Record(hospital, t_req, t_asg, t_del))</code></pre>
+  <p>Three design decisions, each an assumption you will revisit:</p>
+  <ul>
+    <li>The drone is held for the <b>whole mission</b>. Release it at drop time and the model is wrong in a way that never crashes.</li>
+    <li><b>One random generator</b> per run, processes started in sorted order: same seed, same result.</li>
+    <li><b>Busy time counts completed missions only</b>; a mission still running at the end is left out. Small bias, shrinking with run length, documented in the code.</li>
+  </ul>
+  <div data-post><script type="application/json">{"title": "Where exactly does the drone become free? A one-line modelling decision", "format": "LinkedIn post", "hook": "In my drone-fleet simulation, moving one line (where the drone is released) changes utilisation by a third and still runs without an error.", "angle": "Model assumptions live in single lines of code; name them, test them, document them.", "show": "The 10-line process function with the three assumptions annotated.", "ask": "What is the most consequential single line in a model you have reviewed?", "why": "Concrete and visual; modellers and reviewers recognise the pattern immediately."}</script></div>
+</div></section>
+
+<section class="band" id="s-tests" data-t="Tests as V&amp;V"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>The test file is a verification plan</h2>
+  <table class="stack"><thead><tr><th>Group</th><th>Tests</th><th>What it proves</th></tr></thead><tbody>
+    <tr><td>Hand-checkable formulas</td><td>flight, mission and lead time at 60 km/h and 10 km (29 and 15 min); offered utilisation</td><td>The arithmetic matches your own</td></tr>
+    <tr><td>Input validation</td><td>4 nonsense configs rejected</td><td>Garbage in is refused, not simulated</td></tr>
+    <tr><td>Behaviour</td><td>reproducibility; no-queue limiting case; monotonicity (more drones never worse)</td><td>The model behaves as physics and logic demand</td></tr>
+    <tr><td>Theory</td><td>utilisation vs offered load; M/D/1 wait vs the formula; Little's law on the queue</td><td>Agreement with results that hold independently of the code</td></tr>
+  </tbody></table>
+  <p>The theory tests use long runs and 10 % tolerances: a trade-off between test runtime and sensitivity, the same one you make when choosing sample sizes for a verification test. The bench at the top shows the price: two plausible bugs pass every test.</p>
+  <div class="why"><b>Mutation check = fault injection.</b> You would not trust a smoke detector you have never seen go off. Break the code on purpose (release the drone at drop time) and confirm a test fails. If none does, the suite is not evidence for that property.</div>
+  <div data-post><script type="application/json">{"title": "Fault injection for software tests: break it on purpose", "format": "LinkedIn post", "hook": "Hardware engineers inject faults to prove a detector works. I did the same to the test suite of my drone simulation: six plausible bugs, and two passed every test.", "angle": "Mutation checks turn 'tests pass' into evidence that the tests can fail.", "show": "The bench table: bugs vs tests, with the two all-green rows highlighted.", "ask": "Do you mutation-test the tests that guard your most important models?", "why": "A hardware practice applied to software and AI-written code; novel framing for both audiences."}</script></div>
+</div></section>
+
+<section class="band" id="s-lab" data-t="Lab"><div class="wrap col">
+  <div class="time">80 min</div>
+  <h2>Lab: baseline, prediction, your region</h2>
+<pre class="code"><code>python -m venv .venv &amp;&amp; source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python -m pytest -q tests        # expect: 15 passed (about 1 s)</code></pre>
+  <ol>
+    <li><b>Notebook.</b> Run <code>03-dronesim.ipynb</code> top to bottom. Expect ρ = 0.318; one run with about 322 deliveries; 20 replications with mean lead about 12.5 min and p95 about 18.5 min; a sweep where 1 drone at 1× demand gives ρ = 0.95 and a mean lead around 180 min.</li>
+    <li><b>Predict, then check.</b> Before running 2 drones at 1× demand (ρ = 0.476), write your prediction for mean lead and p95 in a markdown cell. Then run. (The lab's sweep gives about 15.6 and 32.6 min.)</li>
+    <li><b>Common random numbers.</b> Compare 3 vs 4 drones at 2× demand twice: same seeds for both, then different seeds. Which comparison has the smaller spread of the <em>difference</em>? Why does that matter when compute or data is scarce?</li>
+    <li><b>Your region.</b> Take one hub and the 5 nearest hospitals from your week 1 matrix. Choose a demand per hospital and <b>write down where each number comes from</b>: a published figure, a stated guess, a scaled assumption. Label it SIMULATED. Sweep 1–5 drones.</li>
+    <li><b>Sensitivity.</b> Change one input at a time by ±25 %: cruise speed, swap time, demand. Which moves p95 the most at your fleet size? Record a small table.</li>
+    <li><b>Write one new test</b> that catches a real bug, and <b>prove it can fail</b> by breaking the code. Suggestion: with one drone, one hospital and two requests 1 minute apart, the second must be assigned at exactly <code>t_request₁ + mission_min</code>.</li>
+  </ol>
+  <h3>Verify</h3>
+  <ul>
+    <li>All tests pass, including yours, and yours fails when you release the drone at drop time.</li>
+    <li>Hand prediction and simulation agree where theory applies; any gap is explained.</li>
+    <li>Every number in your region's config has a source or is labelled as an assumption.</li>
+    <li>You can name the assumption that decides the fleet size.</li>
+  </ul>
+  <div class="note"><b>Extend (optional).</b> Make the swap time triangular (min, mode, max) and watch p95 change at the same mean. Add one landing pad at the hub (capacity 1) held during load and swap: where does the bottleneck move? Add time-of-day demand with a non-homogeneous Poisson process.</div>
+  <div data-cards><script type="application/json">[
+    {"title":"SimPy topical guide: Shared Resources","note":"Official docs · Resource, PriorityResource, PreemptiveResource","url":"https://simpy.readthedocs.io/en/4.1.2/topical_guides/resources.html"},
+    {"title":"SimPy documentation (4.1.2)","note":"Contents page · open Examples and read one complete model, e.g. Machine Shop","url":"https://simpy.readthedocs.io/en/4.1.2/contents.html"}]</script></div>
+  <div data-post><script type="application/json">{"title": "How many drones does my region need? It depends on one number I don't have yet", "format": "Article", "hook": "I put five real hospital distances from my region into a drone-fleet simulation. The fleet size was robust to speed and swap time, and fragile to the one input I had to guess: demand.", "angle": "Sensitivity analysis as a data-acquisition plan: it tells you which number to go and measure.", "show": "Your sensitivity table (±25 % on speed, swap, demand) and the fleet sweep. Demand labelled SIMULATED.", "ask": "Hospital logistics people: what is a realistic urgent-request rate per hospital per hour?", "why": "Ends with a genuine expert question; your region makes it original; practitioners love correcting assumptions."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Check yourself</h2>
+  <div data-check id="w3s2c1"><script type="application/json">{"q":"Why does Little's law still hold when the drone is (wrongly) released at drop time?","a":"Little's law is an identity for any stable system: average number in queue = arrival rate × average time in queue. The buggy model is a different but consistent system, so the identity still holds. It cannot tell you that you built the wrong system; only an independent prediction (offered utilisation, the M/D/1 formula) can."}</script></div>
+  <div data-check id="w3s2c2"><script type="application/json">{"q":"Comparing 3 vs 4 drones with common random numbers, the difference in mean lead has a much smaller spread than with independent seeds. Why?","a":"Both designs face the same arrival sequence, so the luck of the draw (a burst of requests) affects both and cancels in the difference. Only the design effect remains, so you need fewer replications to see it."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>AI lens: tests with expected values you derived</h2>
+  <p>This lab's model was written by the course author; from S3 an AI writes the extensions. Same rule, stricter: <b>every AI-written function gets a test whose expected value you derived yourself.</b> Log each: function, AI tool, test name, how the expected value was derived, what you changed.</p>
+  <div data-prompts><script type="application/json">[
+    {"title":"Mutation ideas for my tests","text":"Here is my SimPy model and its tests (below). Propose 5 small mutations to the model (one line each) that a correct test suite should catch, and for each say which existing test should fail. Do not change the tests. I will apply each mutation and check.\n\n[paste model and tests]"},
+    {"title":"Challenge my demand assumption","text":"I assume these urgent-request rates for 5 hospitals in my region (below), for a medical drone network. Act as a hospital logistics manager: which rates look implausible, what public data could I use to ground them, and how would you express the uncertainty? Do not invent numbers or sources.\n\n[paste table]"}]</script></div>
+</div></section>

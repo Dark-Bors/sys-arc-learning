@@ -1,0 +1,160 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 1 of 4 · Lesson · 2.5 h</div>
+    <h1>Averages hide queues</h1>
+    <p class="lede">The average flight is 9 minutes, so three drones are plenty. Then two requests arrive while the drones are out, a third waits, and on a busy Tuesday the slowest deliveries take 40 minutes. Discrete-event simulation finds that before a patient does, and you can test it like hardware.</p>
+    <div class="meta"><span><b>Prereq</b> weeks 1–2; mean, standard deviation, exponential distribution</span><span><b>Deliverable</b> concept notes + a hand prediction for the 3-drone, 5-hospital case</span></div>
+    <ol class="obj">
+      <li>Describe a system as entities, resources, events and queues, and know when a formula is enough.</li>
+      <li>Predict a simulation's output by hand with utilisation, Little's law and the M/D/1 wait.</li>
+      <li>Run a simulation properly: warm-up, replications, confidence intervals, common random numbers.</li>
+      <li>Separate verification from validation, and verify AI-written model code with tests.</li>
+    </ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="knee"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-hook" data-t="Hook"><div class="wrap col">
+  <div class="time">5 min</div>
+  <h2>"Will three drones get urgent blood there in 20 minutes?"</h2>
+  <p>Requests do not arrive evenly. When two land while every drone is out, the third waits for a whole mission, not for a flight. Queues are where service levels, and patients, are lost. The curve at the top shows why: waiting does not grow in a straight line with load. It bends.</p>
+  <p>Discrete-event simulation (DES) is the standard tool for this question in logistics, hospitals and factories. It is also a model you can verify like a test fixture: known inputs, predicted outputs, tolerances.</p>
+  <div data-post><script type="application/json">{"title": "The average flight time is the wrong number for a drone fleet", "format": "LinkedIn post", "hook": "A 9-minute average flight suggests three drones can serve five hospitals easily. The 95th-percentile delivery in my simulation says otherwise.", "angle": "Service levels live in the tail, and the tail is set by queueing, not by flight time.", "show": "The knee curve and one row of your simulation: mean vs p95 lead time.", "ask": "What does your team size for: the average case or the 95th percentile?", "why": "Counter-intuitive, numeric, and relevant to anyone who has sized a fleet, a team or a server farm."}</script></div>
+</div></section>
+
+<section class="band" id="s-des" data-t="DES world view"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>Entities, resources, events, queues</h2>
+  <table class="stack"><thead><tr><th>Concept</th><th>In the drone network</th></tr></thead><tbody>
+    <tr><td><b>Entity</b>: moves through the system</td><td>A delivery request</td></tr>
+    <tr><td><b>Resource</b>: limited and shared</td><td>Drones, landing pads, chargers, remote pilots</td></tr>
+    <tr><td><b>Event</b>: changes state at an instant</td><td>Request arrives, drone assigned, payload dropped, drone back, battery swapped</td></tr>
+    <tr><td><b>Queue</b>: entities waiting for a resource</td><td>Requests waiting for a free drone</td></tr>
+  </tbody></table>
+  <p>Between events nothing changes, so the simulator jumps from one event to the next. That is why DES is fast. SimPy writes each process as a Python generator that <code>yield</code>s timeouts and resource requests; the API you need is <code>Environment</code>, <code>process</code>, <code>timeout</code>, <code>Resource</code> and <code>request</code>.</p>
+  <p>Here is the whole idea without SimPy: an event list, a clock that jumps, and a pool of drones. 30 lines, standard library only.</p>
+  <div class="runner" data-runner id="py-des"><script type="text/plain">
+import heapq, random
+rng = random.Random(42)
+MISSION, LEAD_FREE = 20.25, 10.625      # minutes, hospital H2 at 7.5 km (SIMULATED)
+N_DRONES, RATE = 1, 2.0 / 60            # 1 drone, 2 requests per hour
+
+events, t = [], 0.0                     # (time, kind)
+while t < 8 * 60:
+    t += rng.expovariate(RATE); heapq.heappush(events, (t, "arrive"))
+free, queue, leads, log = N_DRONES, [], [], []
+while events:
+    now, kind = heapq.heappop(events)   # the clock JUMPS to the next event
+    if kind == "arrive":
+        queue.append(now)
+    else:                               # "back": a drone finished its mission
+        free += 1
+    while free and queue:               # start missions while drones are free
+        t_req = queue.pop(0); free -= 1
+        leads.append(now - t_req + LEAD_FREE)
+        heapq.heappush(events, (now + MISSION, "back"))
+        log.append(f"{now:6.1f} min  start  (waited {now - t_req:4.1f})")
+print("\n".join(log[:10]), "\n...")
+print(f"\n{len(leads)} deliveries, mean lead {sum(leads)/len(leads):.1f} min, worst {max(leads):.1f} min")
+print(f"utilisation (offered) = {RATE * MISSION / N_DRONES:.2f}")
+# Set N_DRONES = 2. What happens to the worst lead time? Why so much?
+</script></div>
+  <div class="why"><b>Formula or simulation?</b> If arrivals are random, resources are shared and you care about waiting or the tail (p95), simulate. If you only need averages in an uncongested system, a formula is enough and more transparent. Best practice: <b>formula first, then simulate, and require them to agree where both apply.</b> That agreement is your first verification test.</div>
+  <div data-cards><script type="application/json">[
+    {"title":"SimPy in 10 Minutes","note":"Official docs · processes, resources and the event loop; run every snippet","url":"https://simpy.readthedocs.io/en/latest/simpy_intro/"}]</script></div>
+  <div data-post><script type="application/json">{"title": "A discrete-event simulator in 30 lines, and why engineers should write one once", "format": "LinkedIn post", "hook": "Before I used a simulation library, I wrote a 30-line event loop for my drone network. It changed how I read every simulation result since.", "angle": "Knowing that the clock jumps between events, and where waiting is measured, is what lets you spot a wrong model.", "show": "The 30-line code and its output: one drone vs two, worst-case lead time.", "ask": "Which tool did you first learn simulation with, and did you ever look inside it?", "why": "Hands-on and demystifying; invites engineers from manufacturing, logistics and software to compare."}</script></div>
+</div></section>
+
+<section class="band" id="s-laws" data-t="Three results"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>Three results you must know</h2>
+  <ol>
+    <li><b>Utilisation</b> ρ = λ·E[S] / c: arrival rate × mean service time / number of servers. If ρ ≥ 1 the queue grows without limit, and no simulation fixes that.</li>
+    <li><b>Little's law</b> L = λ·W: mean number in the system (or queue) = arrival rate × mean time in it. It holds for almost any stable system, whatever the distributions, which makes it a strong sanity check.</li>
+    <li><b>Waiting grows non-linearly with ρ.</b> One server, Poisson arrivals, deterministic missions (M/D/1): W<sub>q</sub> = ρ·S / 2(1−ρ). At ρ = 0.5 the wait is 0.5·S; at ρ = 0.9 it is 4.5·S. Well-run service systems are planned below the knee around ρ ≈ 0.7–0.8. Move the slider at the top.</li>
+  </ol>
+  <div class="runner" data-runner id="py-little"><script type="text/plain">
+# Little's law as a verification check on a simulation output
+lam_per_h = 2.5          # requests per hour reaching the queue
+L_queue = 0.20           # simulated mean number waiting
+W_expected = L_queue / (lam_per_h / 60)
+print(f"Little's law says mean wait = {W_expected:.1f} min")
+W_reported = 1.2         # what the (AI-written) model reports
+gap = abs(W_reported - W_expected) / W_expected
+print(f"model reports {W_reported} min -> {gap:.0%} off ->", "FAIL: verification failure" if gap > 0.1 else "ok")
+# Likely causes: wait measured from the wrong timestamp, queue sampled wrongly,
+# or warm-up applied to one metric but not the other.
+</script></div>
+  <div data-cards><script type="application/json">[
+    {"title":"The Queueing Formula Everyone Should Know","note":"YouTube explainer on Little's law","url":"https://www.youtube.com/watch?v=4NR2tQ3rOSg"},
+    {"title":"MIT 2.854 Introduction to Manufacturing Systems: M/M/1 queue","note":"MIT OpenCourseWare lecture notes · utilisation and the formulas behind the knee","url":"https://ocw.mit.edu/courses/2-854-introduction-to-manufacturing-systems-fall-2016/resources/mit2_854f16_mm1queue/"}]</script></div>
+  <div data-post><script type="application/json">{"title": "Little's law caught a bug that every visual check missed", "format": "LinkedIn post", "hook": "One line of arithmetic, L = λW, is the cheapest test you can run on any queueing model. In my drone simulation it is the first assertion.", "angle": "Theory-derived invariants are verification evidence; they catch errors that plots and averages hide.", "show": "The check: reported queue length, arrival rate, implied wait vs reported wait.", "ask": "What is your favourite one-line sanity check for a model?", "why": "Elegant, transferable, and engineers love sharing their own sanity checks."}</script></div>
+</div></section>
+
+<section class="band" id="s-run" data-t="Run it properly"><div class="wrap">
+  <div class="col">
+    <div class="time">20 min</div>
+    <h2>One run proves nothing</h2>
+    <ul>
+      <li><b>Warm-up.</b> A model that starts empty looks unrealistically good for a while. Discard the first period (here the first 24 h of a 7-day run).</li>
+      <li><b>Replications.</b> Run with different seeds and report <b>mean ± 95 % half-width</b>: x̄ ± t·s/√n.</li>
+      <li><b>Common random numbers.</b> When comparing 3 vs 4 drones, use the same seeds for both, so the difference comes from the design and not from luck.</li>
+      <li><b>Seeds are configuration.</b> Record them. Same seed, same result: that is what makes a simulation testable.</li>
+    </ul>
+    <p>The figure below is the lab's example network simulated in your browser (a different random stream from the lab's SimPy model, so numbers agree within noise). Change the fleet and the demand; watch the schedule fill and the tail grow.</p>
+  </div>
+  <div class="fig" data-w="dessim"></div>
+</div></section>
+
+<section class="band" id="s-vv" data-t="V&amp;V of a model"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Verification and validation: your home turf</h2>
+  <table class="stack"><thead><tr><th></th><th>Question</th><th>How</th></tr></thead><tbody>
+    <tr><td><b>Verification</b></td><td>Did we build the model right?</td><td>Hand calculations, limiting cases (no demand, infinite drones), Little's law, queueing formulas, reproducibility</td></tr>
+    <tr><td><b>Validation</b></td><td>Did we build the right model?</td><td>Real data or published operator figures, face validity with experts, sensitivity analysis</td></tr>
+  </tbody></table>
+  <p>This week is verification only: there is no real demand data yet (validation comes in E2). Saying so explicitly is a mark of a good modeller.</p>
+  <div data-post><script type="application/json">{"title": "Verified is not validated: say which one your model is", "format": "LinkedIn post", "hook": "My drone-network simulation passes 15 tests against queueing theory. It is verified. It is not validated, and I say so on page one.", "angle": "The V&V distinction from medical devices applied to simulation models, and why stating the boundary builds trust.", "show": "Your V&V table, with what you did this week and what is deferred.", "ask": "How do you label models that are verified but not yet validated?", "why": "Medtech and modelling audiences both recognise it; it signals rigour and invites experience-sharing."}</script></div>
+</div></section>
+
+<section class="band" id="s-example" data-t="Worked example"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>Worked example: three drones, five hospitals</h2>
+  <p><b>Setup (SIMULATED):</b> one hub; hospitals at 4, 7.5, 11, 15 and 18 km; demand 0.8, 0.6, 0.5, 0.3, 0.3 requests/h; cruise 80 km/h; load 3 min, drop 2 min, swap 4 min; 3 drones.</p>
+  <ol>
+    <li><b>Mission time</b> (drone unavailable): load + out + drop + back + swap. H2: 3 + 5.625 + 2 + 5.625 + 4 = <b>20.25 min</b>. All five: 15.0, 20.25, 25.5, 31.5, 36.0 min.</li>
+    <li><b>Offered work:</b> Σ λᵢ·Sᵢ = 12 + 12.15 + 12.75 + 9.45 + 10.8 = <b>57.15 drone-minutes per hour</b>.</li>
+    <li><b>Utilisation:</b> ρ = 57.15 / (60 × 3) = <b>0.318</b>. Waiting will be rare, so the mean request-to-drop time ≈ demand-weighted lead time if a drone is free ≈ <b>11.9 min</b>, and p95 ≈ the farthest hospital's 18.5 min.</li>
+    <li><b>Compare with the lab's simulation</b> (20 replications): utilisation 0.317 ± 0.007, mean lead 12.50 ± 0.12 min, p95 18.5 min, mean wait 0.5 min. The prediction holds; the gap is the waiting the formula ignored, plus noise.</li>
+    <li><b>Where it breaks:</b> with 1 drone, ρ = 0.95 and the mean lead jumps to about 180 min. At 3× demand, 3 drones run at ρ = 0.95 while 4 drones at ρ = 0.71 bring it back to about 17 min. Try both in the figure above.</li>
+  </ol>
+  <div class="why"><b>The architecture lesson.</b> Fleet size is driven by the knee, not by the average flight time, and the demand assumption, still a guess, moves the answer most. <b>Find the assumption that decides the design, then go and get data for it.</b></div>
+  <div data-post><script type="application/json">{"title": "Find the assumption that decides the design", "format": "Article", "hook": "I sized a medical drone fleet three ways: by average flight time, by hand queueing math, and by simulation. They agreed until demand tripled. Then the answer was decided by one number I had guessed.", "angle": "Sensitivity to the most uncertain input is the real output of an early architecture model.", "show": "The hand calculation, the simulation table (1–6 drones), and which input moved p95 the most.", "ask": "In your last architecture decision, which assumption carried the most weight, and did you check it?", "why": "A transferable decision-making lesson with numbers behind it; resonates with architects, PMs and leaders."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI pair-programming"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>AI lens: AI is the tool this week</h2>
+  <p>An AI coding assistant writes plausible simulation code fast. Its typical errors are subtle and <b>do not crash</b>: a drone released before its return flight, busy time counted twice, warm-up applied to the wrong timestamp, a shared random generator that makes results depend on process order. These are verification failures, exactly what tests catch.</p>
+  <ol>
+    <li><b>You write the test first</b>, or at least the expected value, then ask for the code.</li>
+    <li><b>Every function the AI writes gets a test you understand</b>: a hand-checked value, an invariant or a theory comparison.</li>
+    <li><b>Read the diff.</b> Don't accept a change you can't explain line by line.</li>
+    <li><b>Log it</b>: function, who wrote the code, who wrote the test, how the expected value was derived.</li>
+  </ol>
+  <p>A test the AI writes for its own code tends to test what the code <em>does</em>, not what it <em>should</em> do. If the AI drafts a test, check its expected value by hand before accepting it.</p>
+  <div data-prompts><script type="application/json">[
+    {"title":"Spec first, no code","text":"You are pairing with me on a SimPy model. Read my spec and failing tests below. Do not write code yet. List every ambiguity in the spec, every assumption you would make, and the smallest set of changes you propose (function names and signatures). I will answer before you implement.\n\n[paste SPEC.md and tests]"},
+    {"title":"Smallest diff that passes my tests","text":"Implement the smallest change to sim/dronesim.py that makes the failing tests pass WITHOUT editing any test. Do not refactor anything else. After the diff, list which lines a reviewer should read most carefully and why."},
+    {"title":"Find the non-crashing bug","text":"Here is a SimPy model (below). It runs without errors. List the places where it could be wrong without crashing (resource release, time stamps, warm-up, random number streams, busy-time accounting). For each, give a test with an expected value I can compute by hand.\n\n[paste code]"}]</script></div>
+  <div data-check id="w3c1"><script type="application/json">{"q":"Demand doubles and you add one drone (3 → 4). Using the worked example, what is ρ, and is waiting likely to matter?","a":"ρ = 2 × 57.15 / (60 × 4) = 0.476: higher than 0.318 but below the knee. Waiting becomes noticeable but modest (mean lead about 13 min, p95 about 20 min). With 3 drones it would be 0.635 and p95 rises to about 35 min."}</script></div>
+  <div data-check id="w3c2"><script type="application/json">{"q":"An AI writes a battery model where charge drops per flight and the drone recharges 'when below 20 %'. Name one test you would write before trusting it.","a":"A hand-checkable case: one drone, one hospital, known energy per flight, so the drone must recharge after exactly N flights and the recharge appears in its busy time. Or invariants: charge never below 0 % or above 100 %; a drone never starts a mission it cannot complete."}</script></div>
+  <h3>Key terms</h3>
+  <p>discrete-event simulation, entity, resource, event, queue, process, Poisson arrivals, exponential inter-arrival time, deterministic service, utilisation ρ, Little's law, M/M/1, M/D/1, knee, warm-up, replication, confidence interval, common random numbers, seed, verification, validation, limiting case, mutation check.</p>
+  <div data-cards><script type="application/json">[
+    {"title":"Claude Code: Common workflows","note":"Official docs · understanding a codebase, fixing bugs, working with tests","url":"https://code.claude.com/docs/en/common-workflows"}]</script></div>
+  <div data-post><script type="application/json">{"title": "The bugs AI writes in simulation code don't crash", "format": "LinkedIn post", "hook": "I paired with an AI coding agent on a drone-fleet simulation. The dangerous mistakes were not errors. The code ran and gave plausible numbers.", "angle": "Non-crashing bugs need theory-based tests and mutation checks; test-first keeps the AI honest.", "show": "One bug the AI wrote (from your log), the test that caught it, and the mutation check.", "ask": "What is the subtlest bug an AI assistant has written for you?", "why": "Specific, credible AI-engineering content from a V&V perspective; invites stories."}</script></div>
+</div></section>

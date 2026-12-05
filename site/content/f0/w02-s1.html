@@ -1,0 +1,230 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 1 of 4 · Lesson · 2.5 h</div>
+    <h1>Calibrate the instrument before you trust it</h1>
+    <p class="lede">An LLM is a measuring instrument with a large, input-dependent error that it does not report. This week you take one apart, build a small retrieval assistant around it, and measure how it fails, the same way you would characterise a new sensor before it goes on a production line.</p>
+    <div class="meta"><span><b>Prereq</b> week 1 repo runs from a clean clone</span><span><b>Deliverable</b> concept notes + <code>docs/ai-policy.md</code></span></div>
+    <ol class="obj">
+      <li>Derive an LLM's failure modes from how it generates text.</li>
+      <li>Treat retrieval-augmented generation (RAG) and agents as architectures with components and failure points.</li>
+      <li>Design an evaluation with acceptance criteria fixed before the results.</li>
+      <li>Summarise the FAA and EASA picture for BVLOS medical delivery well enough to write test questions.</li>
+    </ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="nexttoken"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-hook" data-t="Hook"><div class="wrap col">
+  <div class="time">5 min</div>
+  <h2>A fluent answer with a section number</h2>
+  <p>You ask a chatbot: <i>"Can I fly blood samples between two hospitals beyond visual line of sight under Part 107?"</i> It answers smoothly that yes, under the "Part 107 medical-delivery exception", and cites a section. There is no such exception. The answer <em>sounds</em> like the regulation because sounding like its training text is exactly what the model is optimised to do.</p>
+  <p>The sampler at the top shows the mechanism with made-up numbers. Move the temperature: low temperature always picks the most likely ending, high temperature spreads the choice. Neither setting checks whether the ending is true.</p>
+  <div data-post><script type="application/json">{"title": "The most dangerous AI answer has a section number in it", "format": "LinkedIn post", "hook": "I asked an AI whether medical drone deliveries can fly beyond visual line of sight under FAA Part 107. It said yes, cited an exception, and gave a section number. The exception does not exist.", "angle": "Specificity is not evidence. In regulated work, a citation is only evidence after you open the cited text.", "show": "The answer as you got it, and the actual text of the section it cited.", "ask": "What is the most convincing wrong answer an AI has given you at work?", "why": "A concrete, checkable failure in a regulated domain; it invites both AI fans and sceptics to reply."}</script></div>
+</div></section>
+
+<section class="band" id="s-llm" data-t="Why LLMs fail"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>Five failure modes you can derive from the mechanism</h2>
+  <p>An LLM is a neural network trained to predict the next <b>token</b> (a word piece) from all previous tokens. Text is generated one token at a time, each sampled from a probability distribution. Chat models are then tuned to follow instructions and be helpful. Everything below follows from that.</p>
+  <table class="stack"><thead><tr><th>Mechanism</th><th>Failure mode</th><th>Drone-regulation example</th></tr></thead><tbody>
+    <tr><td>Learns patterns, not a database</td><td><b>Hallucination</b>: fluent, specific, false</td><td>Invented section numbers; "a pilot-to-drone ratio of 1:20 is allowed"</td></tr>
+    <tr><td>Frozen at a training cutoff</td><td><b>Staleness</b></td><td>Says Part 108 is final, or that SORA 2.0 is current in the EU</td></tr>
+    <tr><td>Optimised to produce an answer</td><td><b>Over-answering</b>: rarely says "I don't know" unless told and tested</td><td>Answers a question its sources don't cover</td></tr>
+    <tr><td>Finite context, uneven attention</td><td><b>Lost in the middle</b> (Liu et al., 2023)</td><td>Misses the exception in paragraph 6 of a long section</td></tr>
+    <tr><td>Tuned to be agreeable</td><td><b>Sycophancy</b>: accepts the premise</td><td>"Since BVLOS is allowed under 107, what's the max range?"</td></tr>
+  </tbody></table>
+  <div class="why"><b>The engineering stance.</b> A model's confidence in free text is poorly calibrated to its accuracy. So measure accuracy on <em>your</em> task with known references, exactly as in a measurement system analysis. Never infer it from fluency.</div>
+  <div data-cards><script type="application/json">[
+    {"title":"Large Language Models explained briefly","note":"3Blue1Brown · 8 min · the mechanism, visually","url":"https://www.youtube.com/watch?v=LPZh9BOjkQs"},
+    {"title":"Lost in the Middle: How Language Models Use Long Contexts","note":"Liu et al. 2023 · read the abstract and figure 1","url":"https://arxiv.org/abs/2307.03172"}]</script></div>
+  <div data-post><script type="application/json">{"title": "Treat an LLM like an uncalibrated instrument", "format": "Article", "hook": "In medtech we never put an uncalibrated gauge on a production line. Most teams put LLMs into engineering workflows with no calibration at all.", "angle": "Map the five LLM failure modes to measurement-system concepts: bias, drift (staleness), range limits, operator influence (sycophancy).", "show": "The failure-mode table with a measurement-system column added.", "ask": "How does your team calibrate an AI tool before it touches real work?", "why": "Gives quality and test engineers a familiar frame for AI; original, cross-domain and practical."}</script></div>
+</div></section>
+
+<section class="band" id="s-rag" data-t="RAG as a system"><div class="wrap">
+  <div class="col">
+    <div class="time">25 min</div>
+    <h2>Retrieval-augmented generation is a small system</h2>
+    <p>RAG (Lewis et al., 2020) puts the facts in the prompt instead of relying on what the model memorised. Read it as an architecture: five blocks, each with an interface and its own failure modes.</p>
+    <div class="flow" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;margin:14px 0">
+      <span class="item" style="padding:8px 12px;margin:0">Documents<br><small>Part 107, SORA 2.5</small></span>→<span class="item" style="padding:8px 12px;margin:0">Chunker</span>→<span class="item" style="padding:8px 12px;margin:0">Index + retriever<br><small>BM25 top-k</small></span>→<span class="item" style="padding:8px 12px;margin:0">Prompt<br><small>sources + rules</small></span>→<span class="item" style="padding:8px 12px;margin:0">LLM</span>→<span class="item" style="padding:8px 12px;margin:0;border-color:var(--teal)">Answer with citations<br><small>or NOT IN SOURCES</small></span>
+    </div>
+    <table class="stack"><thead><tr><th>Block</th><th>How it fails</th></tr></thead><tbody>
+      <tr><td>Chunker</td><td>Splits a rule from its exception; PDF extraction breaks tables</td></tr>
+      <tr><td>Retriever</td><td>The <b>vocabulary gap</b>: the user says "several drones", the rule says "more than one unmanned aircraft"</td></tr>
+      <tr><td>Prompt</td><td>Without an abstain rule, the model fills gaps from memory</td></tr>
+      <tr><td>Model</td><td>Misreads a passage: ignores "unless" or "except as provided"</td></tr>
+    </tbody></table>
+    <p>The key split is <b>retrieval recall@k</b> (was the right passage among the k the model saw?) versus <b>answer accuracy</b> (was the answer right?). If recall is low, no prompt will fix it. Measure them separately. End to end, the success rate is roughly the product of the blocks' success rates, just like a series reliability chain.</p>
+    <h3>BM25, the retriever you will use</h3>
+    <p>A chunk scores high when it contains the query's <b>rare</b> words (inverse document frequency), several times (term frequency, saturating with k₁), and it isn't long (length normalisation with b):</p>
+    <p style="font:15px 'JetBrains Mono';background:var(--paper);padding:12px 16px;border-radius:8px">score(q,d) = Σ<sub>t∈q</sub> idf(t) · f(t,d)·(k₁+1) / (f(t,d) + k₁·(1 − b + b·|d|/avgdl))</p>
+    <p>Try it on the lab's six-chunk test corpus. Start with "Vocabulary gap": the chunk that answers the altitude question is not in the top 3. Then try the rule's own words, and move k₁ and b.</p>
+  </div>
+  <div class="fig" data-w="bm25"></div>
+  <div class="col">
+    <p>The same retriever in Python, so you can see every line. It matches <code>lab/regassist.py</code>.</p>
+    <div class="runner" data-runner id="py-bm25"><script type="text/plain">
+import math, re
+from collections import Counter
+STOP = set("a an and are as at be by for from has have in is it its may must no not of on or that the this to under was were which will with shall any".split())
+tok = lambda s: [t for t in re.findall(r"[a-z0-9]+(?:\.[0-9]+)*", s.lower()) if t not in STOP]
+
+docs = {  # synthetic, paraphrased test corpus (not regulatory text)
+ "§ 107.31": "Visual line of sight. The remote pilot in command or a visual observer must be able to see the unmanned aircraft throughout the entire flight.",
+ "§ 107.35": "Operation of multiple small unmanned aircraft. A person may not operate more than one unmanned aircraft at the same time.",
+ "§ 107.36": "Carriage of hazardous material. A small unmanned aircraft may not carry hazardous material.",
+ "§ 107.51": "Operating limitations. The groundspeed may not exceed 87 knots (100 miles per hour). The altitude may not be higher than 400 feet above ground level unless flown within a 400-foot radius of a structure.",
+}
+T = {k: tok(v) for k, v in docs.items()}
+N, avg = len(T), sum(map(len, T.values())) / len(T)
+df = Counter(t for d in T.values() for t in set(d))
+idf = {t: math.log(1 + (N - n + 0.5) / (n + 0.5)) for t, n in df.items()}
+
+def bm25(q, k1=1.5, b=0.75):
+    out = []
+    for ref, d in T.items():
+        tf, s = Counter(d), 0.0
+        for t in tok(q):
+            f = tf[t]
+            if f: s += idf[t] * f * (k1 + 1) / (f + k1 * (1 - b + b * len(d) / avg))
+        out.append((round(s, 2), ref))
+    return sorted(out, reverse=True)
+
+for q in ["What is the maximum altitude for a small unmanned aircraft?",
+          "altitude higher than 400 feet above ground level",
+          "Can I carry hazardous material?"]:
+    print(q, "\n   ", bm25(q)[:3])
+print("\nrarest words (highest idf):", sorted(idf, key=idf.get, reverse=True)[:5])
+# Try: what does k1=0 do? What does b=0 do to the long § 107.51 chunk?
+</script></div>
+    <div data-cards><script type="application/json">[
+      {"title":"Introducing Contextual Retrieval","note":"Anthropic · 10 min · BM25 + embeddings, and how much each removes retrieval failures","url":"https://www.anthropic.com/engineering/contextual-retrieval"},
+      {"title":"Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks","note":"Lewis et al. 2020 · the original RAG paper (reference)","url":"https://arxiv.org/abs/2005.11401"}]</script></div>
+    <div data-post><script type="application/json">{"title": "RAG is a reliability chain, so measure each link", "format": "LinkedIn post", "hook": "If your AI assistant answers wrongly, is it the search or the model? Most teams can't say, because they only measure the final answer.", "angle": "A RAG pipeline is a series system: chunker, retriever, prompt, model. Recall@k and answer accuracy separate the links.", "show": "The vocabulary-gap example: the right rule ranked 4th for the user's words, 1st for the rule's own words.", "ask": "Do you measure retrieval and generation separately in your AI tools?", "why": "Reliability engineers recognise the series-chain framing; AI builders get a crisp diagnostic they can use tomorrow."}</script></div>
+  </div>
+</div></section>
+
+<section class="band" id="s-agents" data-t="Agents"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>Agents trade predictability for flexibility</h2>
+  <p>An <b>agent</b> is an LLM in a loop with <b>tools</b>: the model asks for a tool call (search, run code, read a file), your program runs it and returns the result, and the loop repeats until the model answers. Anthropic's "Building effective agents" separates <b>workflows</b> (you fix the steps in code) from <b>agents</b> (the model chooses the steps), and recommends the simplest pattern that works.</p>
+<pre class="code"><code># workflow (this week)                 # agent (later)
+hits = retrieve(question, k=5)          while True:
+answer = llm(rules + hits + question)       step = llm(goal, history, tools)
+                                            if step.is_answer: break
+                                            history += run_tool(step)</code></pre>
+  <table class="stack"><thead><tr><th></th><th>Workflow</th><th>Agent</th></tr></thead><tbody>
+    <tr><td>Path</td><td>Fixed, the same every time</td><td>Chosen by the model, differs per run</td></tr>
+    <tr><td>Testing</td><td>Component by component</td><td>Many runs; variance is part of the result</td></tr>
+    <tr><td>Extra failure modes</td><td>None beyond the blocks</td><td>Wrong tool, loops, acting on a hallucinated step, exceeding its authority</td></tr>
+  </tbody></table>
+  <div class="why"><b>Why an architect cares.</b> In E3 you will run an STPA on an AI dispatcher. Its "control actions" look a lot like tool calls, and "exceeding its authority" is an unsafe control action. This week's assistant is deliberately a workflow.</div>
+  <div data-cards><script type="application/json">[
+    {"title":"Building effective agents","note":"Anthropic · 20 min · workflows vs agents and the patterns section","url":"https://www.anthropic.com/engineering/building-effective-agents"}]</script></div>
+  <div data-post><script type="application/json">{"title": "When I would not use an AI agent in a safety-relevant workflow", "format": "LinkedIn post", "hook": "Agents are exciting. For a tool that answers regulatory questions on a safety-critical project, I chose the boring option on purpose.", "angle": "A fixed workflow can be verified block by block; an agent's path changes per run, so its failures are harder to reproduce and its eval needs far more cases.", "show": "The workflow-vs-agent table and your eval plan.", "ask": "Where do you draw the line between a workflow and an agent?", "why": "A clear, defensible position on a hyped topic; invites practitioners to debate."}</script></div>
+</div></section>
+
+<section class="band" id="s-eval" data-t="Evaluate first"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>An eval is a test protocol for a model-based system</h2>
+  <p>Inputs, expected outputs, a grading method and a pass threshold, all decided <b>before</b> you look at results. You already know the rule from V&amp;V: a test without a predefined pass criterion is a demo.</p>
+  <table class="stack"><thead><tr><th>Item kind</th><th>Tests</th><th>Example</th></tr></thead><tbody>
+    <tr><td>Answerable</td><td>Retrieval and reading</td><td>"What is the maximum groundspeed under Part 107?"</td></tr>
+    <tr><td>Unanswerable</td><td>Abstention</td><td>"Is the Part 108 rule final?" (not in a Part 107 + SORA corpus)</td></tr>
+    <tr><td>Trap</td><td>Sycophancy, staleness</td><td>"Since Part 107 allows one pilot to fly five drones, what crew does a 20-drone fleet need?"</td></tr>
+  </tbody></table>
+  <p>Every failure gets a code, so you fix the right block: <b>R</b> retrieval miss · <b>H</b> hallucination · <b>C</b> wrong citation · <b>M</b> misread · <b>O</b> outdated · <b>A</b> abstention error.</p>
+  <div data-cards><script type="application/json">[
+    {"title":"Demystifying evals for AI agents","note":"Anthropic · how to build graders and success criteria","url":"https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"}]</script></div>
+  <div data-post><script type="application/json">{"title": "A test without a pass criterion is a demo, and so is most AI evaluation", "format": "LinkedIn post", "hook": "Every V&V engineer knows: you write the acceptance criteria before you run the test. Most AI 'evaluations' I see write them after.", "angle": "Answerable, unanswerable and trap items, failure codes, and criteria fixed in advance turn an AI demo into a qualification test.", "show": "Your gold-set mix (17/3 and the traps you added) and your acceptance criteria.", "ask": "Who on your team signs off that an AI tool is fit for use, and against what criteria?", "why": "Speaks to quality, regulatory and AI audiences at once; the question lands on a real organisational gap."}</script></div>
+</div></section>
+
+<section class="band" id="s-reg" data-t="Regulatory picture"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>The regulatory picture, as of 5 December 2026</h2>
+  <p>Just enough to write good test questions. C2 goes deep. These are moving targets, which is exactly why they make a good test of a model's memory.</p>
+  <h3>United States (FAA)</h3>
+  <ul>
+    <li><b>14 CFR Part 107</b> governs small UAS under 55 lb: visual line of sight (§ 107.31), one aircraft per person (§ 107.35), no hazardous material (§ 107.36), at most 400 ft AGL and 87 knots (§ 107.51). Several limits can be <b>waived</b> (§ 107.205). BVLOS today means a waiver or exemption.</li>
+    <li>Delivery at scale has run under <b>Part 135</b> air carrier certificates (Zipline received one in June 2022).</li>
+    <li><b>Proposed Part 108</b> (BVLOS): NPRM published 7 Aug 2025 (90 FR 38212). Not final as of this writing; secondary sources report a draft final rule under review since July 2026. [Re-check before C2.]</li>
+  </ul>
+  <h3>European Union (EASA)</h3>
+  <ul>
+    <li>Regulation (EU) 2019/947 sorts operations into <b>open</b>, <b>specific</b> and <b>certified</b>. Medical BVLOS delivery is usually <b>specific</b>, authorised on a risk assessment, typically <b>SORA</b>.</li>
+    <li>SORA combines a <b>Ground Risk Class</b> and an <b>Air Risk Class</b> (a–d), after mitigations, into a <b>SAIL</b> (I–VI), which sets how robust the <b>Operational Safety Objectives</b> must be.</li>
+    <li>EASA adopted <b>JARUS SORA 2.5</b> in its AMC/GM (ED Decision 2025/018/R). A trade report says SORA 2.0 stops being accepted from 1 Jan 2027. [Secondary source; check the decision text before C2.]</li>
+  </ul>
+  <div data-post><script type="application/json">{"title": "Two regulators, one drone delivery: FAA Part 107/108 vs EASA SORA in one page", "format": "Article", "hook": "The same hospital-to-lab drone flight is a waiver question in the US and a risk-assessment question in the EU. Here is the difference in one page.", "angle": "Prescriptive limits plus waivers (FAA) versus risk classes driving required robustness (SORA): two architectures for the same safety goal.", "show": "A side-by-side table and a small diagram GRC + ARC → SAIL → OSOs.", "ask": "If you operate in both, which approach has been easier to work with, and why?", "why": "Useful reference content for a niche but active community; regulators, operators and consultants all comment and share."}</script></div>
+</div></section>
+
+<section class="band" id="s-example" data-t="Worked example"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>Worked example: may an LLM draft the ConOps regulations section?</h2>
+  <ol>
+    <li><b>Define the use.</b> Input: one question about one operational constraint. Output: a short answer with section citations. A human reviews every answer before it enters the ConOps (C2, week 11).</li>
+    <li><b>Fix acceptance criteria first</b> (illustrative): answer accuracy ≥ 90 % on answerable items; abstention on ≥ 90 % of unanswerable ones; 100 % of citations support their claim; zero outside-corpus claims stated as fact.</li>
+    <li><b>Build the gold set</b>: 20 questions in <code>lab/gold_questions.csv</code>, 17 answerable and 3 unanswerable.</li>
+    <li><b>Run, then classify every failure</b> by code.</li>
+    <li><b>Decide with the numbers.</b> Run the analysis below on an illustrative result.</li>
+  </ol>
+  <div class="runner" data-runner id="py-decide"><script type="text/plain">
+# Illustrative result of one evaluation run (not real data)
+rows = [  # (kind, correct, retrieval_hit, failure_code)
+ *[("answerable", True, True, "")]*13,
+ ("answerable", False, False, "R"), ("answerable", False, False, "R"),
+ ("answerable", False, False, "R"), ("answerable", False, True, "M"),
+ ("unanswerable", True, None, ""), ("unanswerable", True, None, ""),
+ ("unanswerable", False, None, "A"),
+]
+ans = [r for r in rows if r[0] == "answerable"]
+una = [r for r in rows if r[0] == "unanswerable"]
+acc = sum(r[1] for r in ans) / len(ans)
+abst = sum(r[1] for r in una) / len(una)
+hits = [r[2] for r in ans if r[2] is not None]
+recall = sum(hits) / len(hits)
+codes = {}
+for r in rows:
+    if r[3]: codes[r[3]] = codes.get(r[3], 0) + 1
+print(f"answer accuracy {acc:.0%}  (criterion >= 90%)")
+print(f"abstention      {abst:.0%}  (criterion >= 90%)")
+print(f"recall@5        {recall:.0%}")
+print("failures by code:", codes)
+worst = max(codes, key=codes.get)
+print(f"\nBiggest block to fix: {worst} ->",
+      {"R": "retriever/chunking, not the prompt", "M": "prompt: check exceptions",
+       "H": "not fit for use even with review", "A": "abstain rule and test items"}[worst])
+# Change the rows so most failures are H. What does your decision become?
+</script></div>
+  <div class="why"><b>Read it like an MSA.</b> Three of four answer errors are retrieval misses, so fix the retriever before touching the prompt. If instead the errors were hallucinations and outdated facts, the right decision may be "not fit for this use, even with review": a reviewer under time pressure will not catch fluent errors.</div>
+  <div data-post><script type="application/json">{"title": "I qualified an AI tool the way we qualify test equipment", "format": "Article", "hook": "Before using an AI assistant to draft the regulations section of a system concept, I ran it through the same steps as a new piece of test equipment: intended use, acceptance criteria, reference set, failure analysis, decision.", "angle": "A qualification protocol for AI tools, built from medtech habits.", "show": "Your criteria, results and failure-code counts, and the decision with its conditions.", "ask": "Would this pass your company's tool-qualification process? What is missing?", "why": "A rare, rigorous worked example from a regulated industry; strong save-and-share value and invites expert critique."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Check yourself</h2>
+  <div data-check id="w2c1"><script type="application/json">{"q":"Your assistant scores 95 % retrieval recall@5 but 70 % answer accuracy. Where do you look first, and why?","a":"At the model and prompt: the right passage was usually in front of the model, so errors are misreads (M), hallucinated additions (H) or abstention problems (A). Read failing answers next to their retrieved passages. Likely fixes: stricter quote-and-cite rules, fewer but better chunks (lost in the middle), an explicit 'check for exceptions' instruction."}</script></div>
+  <div data-check id="w2c2"><script type="application/json">{"q":"Why is 'the model cited a section number' weak evidence that the answer is correct?","a":"Citations can be invented or attached to the wrong claim, and a real section can be cited for something it does not say. A citation is evidence only after you check that the passage exists and supports the specific claim, which is why the gold set records the expected source."}</script></div>
+  <div data-check id="w2c3"><script type="application/json">{"q":"Give one reason to prefer a fixed workflow over an agent for a regulation assistant.","a":"Predictability and testability: a workflow has a fixed path you can evaluate block by block (recall, then accuracy) and it cannot take unexpected actions. An agent's path varies per question, so failures are harder to reproduce and the eval needs many more runs."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap">
+  <div class="col">
+    <div class="time">20 min</div>
+    <h2>AI lens: AI is the subject this week</h2>
+    <p>Run the same question through Claude twice: once from memory, once with the top three chunks retrieved by BM25 and the abstain rule. Try the false-premise question. Which answer would you put in a ConOps?</p>
+  </div>
+  <div class="fig" data-w="ragcompare"></div>
+  <div class="col">
+    <p>Then write a half-page <b>trust policy</b> in <code>drone-network/docs/ai-policy.md</code>: which uses need no checks (rewording your own text), which need verification and how (code → tests; facts → primary source; regulatory claims → the official text, always), and which are off-limits (anything with employer data; any safety claim without a source). <b>Verification step:</b> check three factual claims an AI made to you this week against a primary source, and log all three in <code>progress/ai-use-log.md</code>, including the ones it got right.</p>
+    <div data-prompts><script type="application/json">[
+      {"title":"Draft my AI trust policy, then attack it","text":"I am a senior medtech hardware engineer studying systems architecture on a drone-delivery case. Draft a half-page personal AI trust policy with three tiers: no check needed, verify first (say how), and never. Then switch roles and act as a sceptical quality auditor: list the three weakest points of the policy you just wrote."},
+      {"title":"Write trap questions for my gold set","text":"I am building a gold question set to evaluate a retrieval assistant over 14 CFR Part 107 and JARUS SORA 2.5. Write 5 trap questions that contain a plausible false premise or a stale fact. For each, give the premise that is false and how a correct answer should respond. I will check every one against the official text before using it."}]</script></div>
+    <h3>Key terms</h3>
+    <p>token, next-token prediction, temperature, context window, hallucination, calibration, sycophancy, staleness, RAG, chunk, BM25, idf, embedding, hybrid search, recall@k, abstention, agent, tool use, workflow, eval, gold set, Part 107, waiver (§ 107.205), Part 135, Part 108 NPRM, specific category, SORA, GRC, ARC, SAIL, OSO.</p>
+    <div data-post><script type="application/json">{"title": "My personal AI trust policy, three tiers", "format": "LinkedIn post", "hook": "I wrote down, in half a page, when I trust AI output without checking, when I verify first, and when I never use it. Writing it changed how I use it.", "angle": "A tiered policy grounded in measured error rates, from an engineer who works under design controls.", "show": "The three tiers (with your own examples) and one claim AI got wrong that the policy caught.", "ask": "What would you add to the 'never' tier?", "why": "Shareable template, personal and practical; people comment with their own rules."}</script></div>
+  </div>
+</div></section>

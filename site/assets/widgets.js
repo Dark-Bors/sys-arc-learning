@@ -184,4 +184,31 @@ W.missionmap = (el, cfg) => {
   const fails = checks.filter(c => c.ok === false).length;
   return { summary: fails ? `${fails} check${fails > 1 ? 's' : ''} failing. Fix these before asking for marking.` : 'All automatic checks pass. The rubric marking judges the reasoning, tests and report.', checks, metrics: { p, lb, avail, time } };
 };
+
+/* ===== F0 W1 S2: test bench — inject an AI-style bug, see which tests catch it ===== */
+W.testbench = el => {
+  const T = [['test_bbox_rejects_swapped_coordinates', 'rule'], ['test_query_asks_for_all_element_types_and_centres', 'rule'], ['test_parse_takes_centre_for_ways_and_relations', 'known value'], ['test_parse_turns_bad_bed_counts_into_nan', 'edge case'], ['test_clean_drops_missing_geometry_and_merges_duplicate_campus', 'rule'], ['test_haversine_known_value', 'known value'], ['test_distance_matrix_is_symmetric_with_zero_diagonal', 'invariant'], ['test_network_summary_counts_pairs', 'known value'], ['test_same_name_30_km_apart_stays_two_sites', 'edge case · yours']];
+  const B = [
+    ['BBox accepts coordinates in any order', { 0: 'F' }, 'The rule test catches it. Without it, a swapped box silently returns zero hospitals.'],
+    ['Overpass query asks for node only', { 1: 'F' }, 'Caught by the query test, which exists because AI assistants make exactly this mistake.'],
+    ['Parser reads lat/lon and ignores "center"', { 2: 'F', 4: 'F' }, 'Ways and relations lose their position, so cleaning drops them too: two tests go red.'],
+    ['int(beds) with no guard for "n/a"', { 2: 'E', 3: 'E', 4: 'E', 6: 'E', 7: 'E' }, 'A crash in the parser takes down every test that parses the fixture. Read the first error, not the last.'],
+    ['haversine forgets math.radians', { 5: 'F' }, 'Only the known-value test notices. The matrix is still symmetric with a zero diagonal: invariants alone would pass a wrong formula.'],
+    ['Earth radius 6371 instead of 6371.0088', {}, 'Every test passes, and that is correct: a 0.0001 % change does not matter here. A good test fails only for errors that matter.'],
+    ['Dedupe merges same names at any distance', { 8: 'F' }, 'All eight lab tests pass: the fixture never has two far-apart hospitals with one name. Only the test you add catches it. This is why you write tests for your own region.']
+  ];
+  el.innerHTML = `<div class="chips">${B.map((b, i) => `<label class="chip"><input type="checkbox" data-b="${i}"> ${esc(b[0])}</label>`).join('')}</div>
+    <label class="chip" style="margin-top:8px"><input type="checkbox" class="mine"> add my own test (#9)</label>
+    <div class="scroll"><table class="tb"><thead><tr><th>Test</th><th>Kind</th><th class="n">Result</th></tr></thead><tbody></tbody></table></div>
+    <pre class="tbo" style="margin:8px 0 0;padding:8px 12px;border-radius:8px;background:var(--code);color:var(--codeink);font:13px 'JetBrains Mono'"></pre><div class="cap tbw"></div>`;
+  function draw() {
+    const on = $$('[data-b]', el).filter(x => x.checked).map(x => +x.dataset.b), mine = $('.mine', el).checked, rows = mine ? T : T.slice(0, 8);
+    const res = rows.map((t, i) => { let r = 'P'; on.forEach(b => { const v = B[b][1][i]; if (v === 'E' || (v === 'F' && r !== 'E')) r = v }); return r });
+    $('tbody', el).innerHTML = rows.map((t, i) => `<tr><td><code>${t[0]}</code></td><td>${t[1]}</td><td class="n" style="color:${res[i] === 'P' ? 'var(--ok)' : 'var(--warn)'};font-weight:600">${res[i] === 'P' ? 'PASSED' : res[i] === 'F' ? 'FAILED' : 'ERROR'}</td></tr>`).join('');
+    const p = res.filter(x => x === 'P').length, f = res.filter(x => x === 'F').length, e = res.filter(x => x === 'E').length;
+    $('.tbo', el).textContent = `$ python -m pytest -q tests\n${res.map(r => r === 'P' ? '.' : r).join('')}\n${[f && f + ' failed', p && p + ' passed', e && e + ' errors'].filter(Boolean).join(', ')} in 0.41s`;
+    $('.tbw', el).innerHTML = on.length ? on.map(b => `<b>${esc(B[b][0])}.</b> ${esc(B[b][2])}`).join('<br>') : 'Tick a bug an AI assistant might plausibly write. Which tests catch it? Then try the last two.';
+  }
+  el.addEventListener('change', draw); draw();
+};
 })();
