@@ -1,0 +1,94 @@
+{
+ "id": "f0-w03-mission",
+ "title": "Mission M1: one drone, one hospital, 99 % reliable",
+ "hours": 6,
+ "mode": "AI-native: you direct an AI coding agent, you own the verification",
+ "summary": "Plan every flight one delivery drone makes to fill an urgent hospital request, and prove with simulation that the plan is at least 99 % reliable, with 95 % confidence, without grounding the service on most days.",
+ "figure": "missionmap",
+ "repo_path": "missions/m1/",
+ "scenario": [
+  "It is 07:30. The regional hospital lab (H) needs 4 cold boxes of blood products and 1 insulin pack today, and 6 sample kits must go back to the central lab at the warehouse (W). You have ONE drone, parked at W, with as many charged batteries as you need. Battery swaps take 6 minutes at either pharmacy. Everything must be done within 150 minutes of the first take-off.",
+  "Stock is split: W holds 4 cold boxes and the insulin; the Northside clinic pharmacy (N) holds 2 cold boxes. The straight line from W to H crosses the airport control zone, which you may not enter, plus a 0.5 km buffer.",
+  "The hospital's medical director asks one question: 'If we rely on this, how often will a flight land with less than the safety reserve?' Your answer must be a number with a confidence bound, not an adjective. And 'never fly' is not an answer: the service must run on at least 60 % of days.",
+  "Everything here is synthetic: map, drone and weather are teaching models, not a real product or site. Real operations would also need FAA (Part 107 waivers or Part 108 once final) or EASA specific-category approval for BVLOS flight; you will meet those in C2."
+ ],
+ "inputs": [
+  {"title": "Sites (km, flat map)", "table": {"head": ["Site", "x", "y", "Stock"], "rows": [["W · Central pharmacy warehouse (drone starts here, central lab)", "0", "0", "4 cold boxes, 1 insulin"], ["N · Northside clinic pharmacy", "4", "12", "2 cold boxes"], ["H · Regional hospital lab", "16", "8", "—"], ["No-fly zone (airport), circle", "centre 8, 4.5", "radius 3.0 + 0.5 buffer", "—"]]}},
+  {"title": "Items", "table": {"head": ["Item", "Mass each", "Needed"], "rows": [["Cold box (blood products)", "1.2 kg", "4 to H"], ["Insulin pack", "0.6 kg", "1 to H"], ["Sample kit", "0.3 kg", "6 from H back to W"]]}},
+  {"title": "Drone model (synthetic, use exactly this)", "list": [
+   "Airspeed 15 m/s in cruise. Payload 0 to 2.5 kg on any leg.",
+   "Cruise power P = 380 W + 55 W/kg × payload.",
+   "Take-off, climb, descent and landing: 25 Wh + 3 Wh/kg × payload, once per leg (a leg is pharmacy→H or H→pharmacy).",
+   "Battery 800 Wh nominal × 0.92 ageing. Below 15 °C capacity drops 1.2 % per °C.",
+   "Must land with at least 25 % of usable capacity left (the reserve). Landing below it is a mission failure.",
+   "Manufacturer limits: mean wind ≤ 12 m/s, gust ≤ 16 m/s, rain ≤ 2.5 mm/h, temperature −10 to 45 °C."]},
+  {"title": "Wind and ground speed", "text": "Wind of speed w blowing TOWARD direction θ (degrees counter-clockwise from +x, the map's east). On a segment with track angle ψ, with β = θ − ψ: ground speed = sqrt(15² − (w·sin β)²) + w·cos β. Flight time is distance divided by ground speed, segment by segment."},
+  {"title": "Weather model for the day (use exactly this in your Monte Carlo)", "list": [
+   "Mean wind w ~ Weibull(shape 2, scale 5.5 m/s); direction uniform 0–360°.",
+   "Gust = w × (1.3 + 0.3 × U), U uniform 0–1.",
+   "Temperature T ~ Normal(9 °C, 5 °C).",
+   "Rain: with probability 0.15, intensity ~ Exponential(mean 2 mm/h); otherwise 0.",
+   "Per sortie, wind speed varies by a factor exp(Normal(0, 0.15)), direction by Normal(0, 20°), temperature by Normal(0, 1 °C).",
+   "A go/no-go decision is made once, at 07:30, from the day's w, gust, rain and T."]}
+ ],
+ "schema": "{\n  \"sorties\": [\n    {\n      \"from\": \"W\",                       // where this sortie starts (drone starts at W)\n      \"to\": \"W\",                         // where it lands after H (W or N)\n      \"outbound\": [[0,0], [x,y], [16,8]], // waypoints from base to H, km\n      \"inbound\":  [[16,8], [x,y], [0,0]], // waypoints from H to base\n      \"items\": {\"cold_box\": 2, \"insulin\": 0},\n      \"payload_out_kg\": 2.4,\n      \"samples\": 6                        // sample kits carried back (only if \"to\" is W)\n    }\n  ],\n  \"go_nogo\": {\"max_wind_ms\": 8, \"max_gust_ms\": 12, \"max_rain_mmh\": 1.0, \"min_temp_c\": 0},\n  \"claimed\": {\"p_success_given_go\": 0.995, \"availability\": 0.70, \"n_trials\": 20000}\n}\n// Remove the comments: the file must be plain JSON.",
+ "tasks": [
+  "Write mission_planner.py: given the inputs above, it computes energy, time and feasibility for a candidate plan, and searches or helps you choose sorties, routes and a go/no-go rule.",
+  "Write the acceptance tests yourself BEFORE asking the AI for the planner (test-first), including at least one energy value you computed by hand.",
+  "Run a Monte Carlo of the weather model and report P(every flown sortie lands above reserve | GO) with a 95 % confidence interval, and the availability P(GO).",
+  "Show the trade-off: how reliability and availability move as you tighten the wind limit. One figure or table is enough.",
+  "Produce mission_plan.json in the schema shown, and a one-page reliability report that a medical director could read."
+ ],
+ "acceptance": [
+  "All 4 cold boxes and the insulin reach H; all 6 sample kits reach W; stock and the 2.5 kg limit are respected on every leg.",
+  "Every path keeps 3.5 km from the no-fly-zone centre and connects the sites exactly.",
+  "Each sortie closes on energy with the 25 % reserve in calm 15 °C weather.",
+  "Whole mission within 150 minutes including 6-minute swaps.",
+  "Under the published weather model and your go/no-go rule: the 95 % lower confidence bound on reliability is at least 99 %, and availability is at least 60 %.",
+  "Your claimed numbers agree with the independent checker within statistical noise.",
+  "The report states how many zero-failure test flights would be needed to demonstrate 99 % reliability at 95 % confidence, and why the simulation is not that evidence."
+ ],
+ "ai": {
+  "encouraged": ["Have Claude Code (or another agent) write the planner and the Monte Carlo from your spec", "Ask the AI to propose routes and sortie splits, then check them", "Use the AI to critique your report as a sceptical medical director"],
+  "required": ["Tests written by you first, and committed before the AI's planner code", "One leg's energy computed by hand and matched by the code", "An ai-use-log entry: what the AI wrote, what it got wrong, how you caught it"],
+  "forbidden": ["Submitting AI-written numbers you did not re-run", "Changing the drone or weather model to make the target easier", "Any employer data"]
+ },
+ "prompts": [
+  {"title": "Spec the planner for an agent", "text": "You are pairing with me on a Python module mission_planner.py. Read the spec below. Do not write code yet: first list every assumption you would need to make, every place the spec is ambiguous, and the functions you propose with their signatures. I have already written tests in tests/test_mission_planner.py; your code must pass them unchanged.\n\n[paste the drone model, wind formula, weather model and schema]"},
+  {"title": "Red-team the reliability claim", "text": "Act as a sceptical hospital medical director and a reliability engineer. Here is my reliability report for a single-drone delivery plan (below). Attack the claim: is the confidence interval right, what does the weather model leave out, what failure modes are not simulated, and what evidence would you need before relying on it? Do not rewrite the report.\n\n[paste report]"}
+ ],
+ "deliverables": [
+  {"file": "mission_plan.json", "what": "The plan in the schema above. The checker reads it."},
+  {"file": "mission_planner.py", "what": "Energy, time, feasibility and route logic. AI-assisted is fine."},
+  {"file": "test_mission_planner.py", "what": "Your tests, written first, including a hand-computed energy case."},
+  {"file": "reliability_report.md", "what": "One page: method, n, result with 95 % CI, availability trade-off, model limits, success-run test count."},
+  {"file": "ai-use-log.md", "what": "What the AI produced, what was wrong, how you verified."},
+  {"file": "tradeoff.csv", "what": "Wind limit vs reliability vs availability table.", "optional": true}
+ ],
+ "checker": "mission",
+ "hints": [
+  {"title": "My heaviest sortie keeps failing the reserve", "tiers": [
+   "Which legs carry the most mass, and which leg is longest? The worst case is a heavy load into a headwind on the longest route.",
+   "Look at where stock sits. N is closer to H than W is, and its route does not touch the no-fly zone.",
+   "Try a first sortie from W that ends at N, a second sortie from N that carries N's 2 cold boxes and lands at W with the sample kits, and a light third sortie from W. Then compare its worst-case energy with the 'three heavy sorties from W' plan."]},
+  {"title": "My go/no-go rule gives 100 % reliability but the service never flies", "tiers": [
+   "Reliability conditioned on GO can always be made perfect by never going. That is why availability has a floor.",
+   "Plot both numbers against the wind limit. Find the loosest rule whose lower confidence bound still clears 99 %.",
+   "Wind is the main driver, but cold days shrink the battery too. A temperature floor can buy reliability more cheaply than a lower wind limit."]},
+  {"title": "How do I get a confidence bound from the Monte Carlo?", "tiers": [
+   "Each simulated flown mission is a Bernoulli trial: success or failure.",
+   "Use the Wilson score interval for a proportion; it behaves well near 99 %. With 0 failures, the one-sided bound is about 1 − 3/n (the 'rule of three').",
+   "Success-run theorem: n = ln(1 − C) / ln(R). For R = 0.99 and C = 0.95 that is 299 consecutive successful real flights. Your simulation can give a tighter interval, but only about the model, not the world: say so in the report."]},
+  {"title": "The checker and my code disagree", "tiers": [
+   "Re-read the wind convention: direction is where the wind blows TO, counter-clockwise from east.",
+   "Check that take-off/landing energy is charged once per leg, and that the 25 % reserve is of the temperature-derated usable capacity.",
+   "Compute one leg by hand in still air: W→H via a waypoint, 2.4 kg. Time = length / 15 m/s; energy = 25 + 3×2.4 + (380 + 55×2.4) × time / 3600. Compare with your code and with the checker's nominal line."]}
+ ],
+ "rubric": [
+  ["Plan passes every automatic check; energy and statistics are computed correctly", "Plan fails checks, or the reliability number is wrong"],
+  ["All deliverables present and consistent: the JSON, code, tests and report give the same numbers", "Missing files, or the report contradicts the plan"],
+  ["Trade-offs explicit: alternatives compared, go/no-go chosen from the curve, model limits and the gap to real-flight evidence stated", "Numbers asserted with no alternatives or limits"],
+  ["A medical director could act on the one-page report", "Needs the author to explain it"],
+  ["AI use disclosed, tests written first, AI errors caught and logged", "AI output submitted unverified"]
+ ]
+}
