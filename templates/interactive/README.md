@@ -1,0 +1,49 @@
+# Interactive course format (site/)
+
+Every week is published as interactive pages in `site/`, built from the markdown sessions in `course/modules/`. The learner studies from the site. The markdown stays the source of record for labs and the mentor.
+
+F0 is the reference implementation: copy its patterns (`site/content/f0/`, `site/assets/w02.js`, `site/assets/w03.js`).
+
+## One week = four to six pages
+
+| Session | Page kind | File | Template |
+|---|---|---|---|
+| S1 Lesson A | `lesson` | `content/<code>/wNN-s1.html` | `lesson.html` |
+| S2 Lesson B + Lab | `lesson` | `content/<code>/wNN-s2.html` | `lesson.html` (lab section) |
+| S3 Project Studio | `assignment` | `content/<code>/wNN-s3.json` | `assignment.json` |
+| S4 Review | `exam` | `content/<code>/wNN-exam.json` | `exam.json` |
+| Optional | `assignment` (mission) or `drill` | `wNN-mission.json`, `wNN-drill.json` | `assignment.json`, `drill.json` |
+
+Register each page in `site/content/pages.json` under the module code and week, then run `python3 tools/build_catalog.py`.
+
+## Lesson pages: required parts
+
+- Header: kicker (`Session n of 4 · … · h`), title that states the idea, lede, prerequisites, deliverable, 3–4 objectives, and one **interactive figure** (`<div class="fig" data-w="name">`).
+- Sections: `<section class="band" id="s-…" data-t="Short name">` with a `<div class="time">` budget. The `data-t` feeds the sticky table of contents.
+- At least one worked example on the drone network, with numbers you computed and checked.
+- Runnable Python: `<div class="runner" data-runner id="py-…"><script type="text/plain">…</script></div>`. Standard library only (Pyodide has no pandas or SimPy here). Every runner must run clean and print something meaningful. End it with a `# Try:` line.
+- Resource cards: `<div data-cards><script type="application/json">[{"title","note","url"}]</script></div>`. Every URL verified by web search. YouTube IDs verified on youtube.com.
+- Self-checks: `<div data-check id="…"><script type="application/json">{"q","a"}</script></div>`.
+- AI lens section with copyable prompts: `<div data-prompts>…[{"title","text"}]…</div>` and an explicit verification step.
+- **A post idea at the end of every section** (the learner's O-1 evidence): `<div data-post><script type="application/json">{"title","format":"LinkedIn post|Article","hook","angle","show","ask","why"}</script></div>`. Hooks must describe things the learner will actually have done in this week; never invent experiences. No employer content.
+
+## Interactive figures (widgets)
+
+Put new widgets for a week in `site/assets/wNN.js` (or `<code>.js`), register with `W.name = el => { … }`, and add the script to `site/index.html`. Rules:
+- Self-contained, no network calls; synthetic data labelled as synthetic.
+- The learner changes something and sees a consequence (a slider, a toggle, a bug to inject).
+- Live AI only through `C.ai` and only when `C.ai.ready`; show a useful fallback otherwise.
+
+## Assignments and checkers
+
+`assignment.json` fields are shown in the template. Each studio gets a JS checker in `site/assets/assign.js` (`C.checkers.<name> = files => ({summary, checks, metrics})`) that reads the uploaded text files and checks what can be checked mechanically. Checks return `ok: true | false | null` (null = advisory).
+
+## Exams
+
+Item types: `mcq` (certainty-marked), `multi`, `numeric` (`tol` or `tol_pct`), `estimate` (`factor`), `order`, `open` (rubric), `critique` (artifact + flaws), `viva` (AI examiner, `turns`). Tag every item with `skills` from `site/content/skills.json`; the spaced-review queue and skills map use them. Compute every numeric answer in code before writing it.
+
+## Before publishing
+
+1. Playwright smoke test: every new page loads with no console errors; every runner runs; every widget responds; the checker passes a good submission and flags a bad one.
+2. Publish the changed files to the course artifact (`publish_files`, patch mode).
+3. Commit `content(<CODE> wk<NN>): <topic>`; ask the learner before pushing.

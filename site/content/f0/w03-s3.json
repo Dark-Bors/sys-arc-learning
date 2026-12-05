@@ -1,0 +1,74 @@
+{
+ "id": "f0-w03-s3",
+ "title": "Studio 3: pair with Claude Code on a fleet model you can trust",
+ "hours": 3.5,
+ "mode": "AI-native: Claude Code writes the code, you write the spec and the tests",
+ "summary": "Extend the baseline SimPy model with urgent vs routine requests and a battery range limit, paired with Claude Code. The deliverable is the model and the evidence that you can trust it: a test with a hand-derived expected value for every function the AI wrote, a mutation check for each, and an honest log of what the AI got wrong. This closes the F0 artifact.",
+ "figure": "dessim",
+ "repo_path": "sim/",
+ "scenario": [
+  "A hospital network asks: how many drones keep urgent deliveries under 20 minutes at the 95th percentile if demand doubles? Routine requests can wait; urgent blood cannot.",
+  "Some hospitals are beyond the drone's range. Those requests go by van and must still be counted, because the hospital still needs them.",
+  "All demand is SIMULATED until E2. Say so on every number."
+ ],
+ "inputs": [
+  {"title": "From S1 and S2", "list": ["dronesim.py, its 15 tests and your region config and sensitivity table.", "Week 1 distance matrix; week 2 docs/ai-policy.md.", "Claude Code installed and opened in your drone-network folder."]},
+  {"title": "Specification you will write (sim/SPEC.md)", "table": {"head": ["Item", "Behaviour", "Acceptance test (you compute the expected value)"], "rows": [["E1 Priorities", "Requests are urgent or routine; urgent jump the queue but never pre-empt a drone in flight; urgent share per hospital is config", "1 drone busy, a routine then an urgent request waiting: the urgent one is served first"], ["E2 Battery limit", "A drone cannot take a mission whose round trip exceeds its usable range (config, e.g. 40 km); such requests are rejected and counted", "A hospital at 25 km with a 40 km limit: every request rejected; utilisation unaffected"], ["E3 Results", "summary() returns per-priority mean and p95 lead, rejected count, utilisation", "With urgent share 0, results equal the baseline for the same seed (regression)"]]}}
+ ],
+ "schema_title": "Pairing loop, per function",
+ "schema": "1. You: spec item + failing test with a hand-derived expected value     # commit: 'test: E1 urgent first — spec'\n2. Claude Code: smallest diff that passes, tests unchanged\n3. You: read the diff line by line\n4. You: mutation check — break it on purpose, confirm a test fails     # e.g. swap priority order\n5. You: log it — function, prompt, what the AI got wrong, which test caught it\n6. Commit: 'sim: E1 priority queue — urgent blood first'",
+ "tasks": [
+  "Move the baseline into sim/, tests/ and notebooks/. Tests green. Commit BEFORE the AI touches anything, so every AI change is a reviewable diff.",
+  "Write sim/SPEC.md yourself (half a page): E1, E2, E3, each with an acceptance test in plain words and a hand-computed expected value.",
+  "Write the tests first and commit them failing. At least one per spec item, including the baseline regression test.",
+  "Pair with Claude Code: give it SPEC.md and the failing tests; ask for the smallest change that passes without editing the tests. For each function it adds or changes: read the diff, confirm a test you understand, and break the code once on purpose to see a test fail.",
+  "Check in the SimPy docs, not from the AI, how PriorityResource orders equal priorities.",
+  "Log every AI contribution: function, prompt summary, what it got wrong, which test caught it, what you changed.",
+  "Run the study for your region: 3 drones, your 5 hospitals, urgent share e.g. 20 %. Sweep 2–5 drones and demand ×1 to ×3, at least 10 replications each with common random numbers.",
+  "Write docs/sim-wk03.md (1 page): how many drones keep urgent p95 under 20 min at 2× demand, and which assumption would change that answer? Give a sensitivity number.",
+  "Close F0: update the README and anchor/ANCHOR.md artifact index, commit, push, tag v0.3-f0."
+ ],
+ "acceptance": [
+  "Spec and failing tests committed before the AI's implementation (visible in git log).",
+  "Every function the AI wrote or changed has a test with a hand-derived expected value, and a mutation check.",
+  "Baseline regression passes: urgent share 0 gives the baseline results.",
+  "Results are mean ± 95 % CI over at least 10 replications, with the warm-up stated.",
+  "docs/sim-wk03.md answers the question and names the deciding assumption with a sensitivity number.",
+  "Every input labelled with its source or as an assumption; demand marked SIMULATED.",
+  "AI-use log complete; at least one AI error found and described, or an explanation of how you looked.",
+  "F0 artifact complete and tagged v0.3-f0."
+ ],
+ "ai": {
+  "encouraged": ["Claude Code writes the implementation from your spec and failing tests", "Ask the AI to list ambiguities in your spec before it codes", "Ask the AI for mutation ideas, then apply them yourself"],
+  "required": ["Spec and tests by you, committed first", "Every expected value derived by hand", "A mutation check per AI-written function, logged"],
+  "forbidden": ["Letting the AI edit the tests to make them pass", "Accepting a refactor you did not ask for", "PreemptiveResource: priority must not interrupt a drone in flight"]
+ },
+ "prompts": [
+  {"title": "Ambiguities before code", "text": "Here are sim/SPEC.md and the failing tests in tests/test_dronesim.py. Do not write code. List every ambiguity in the spec and every assumption you would need, then propose the smallest set of changes with function signatures. Wait for my answers."},
+  {"title": "Smallest diff", "text": "Make the failing tests pass with the smallest change to sim/dronesim.py. Do not edit any test and do not refactor unrelated code. Use simpy.PriorityResource, not PreemptiveResource. After the diff, tell me which three lines I should review most carefully and why."},
+  {"title": "Red-team my answer", "text": "Act as a hospital network's operations director. Here is my one-page answer on fleet size at 2x demand (below). Which assumption would you challenge first, what would change your decision, and what data would you ask me to collect? Do not rewrite it.\n\n[paste docs/sim-wk03.md]"}
+ ],
+ "deliverables": [
+  {"file": "SPEC.md", "what": "Your spec, E1 to E3, with expected values."},
+  {"file": "test_dronesim.py", "what": "Baseline plus your new tests."},
+  {"file": "sim-wk03.md", "what": "The one-page answer for the hospital network."},
+  {"file": "ai-use-log.md", "what": "This week's entries, with errors caught and mutation checks."},
+  {"file": "git-log.txt", "what": "git log --oneline --decorate -n 40; git tag -n"},
+  {"file": "pytest.txt", "what": "python -m pytest -q output."},
+  {"file": "dronesim.py", "what": "The model (optional, helps the AI marker).", "optional": true}
+ ],
+ "checker": "sim",
+ "hints": [
+  {"title": "Urgent requests are not served first", "tiers": ["Which resource type are you using, and what does request() take as an argument?", "simpy.PriorityResource serves the lowest priority number first. Check that urgent gets the lower number.", "drones.request(priority=0 if urgent else 1). Confirm in the docs how equal priorities are ordered, then write a test with two routine requests to pin it down."]},
+  {"title": "My regression test fails with urgent share 0", "tiers": ["Same seed should give the same arrivals. Does your new code draw extra random numbers?", "Drawing urgent/routine with rng.random() shifts the random stream even when the share is 0.", "Only draw when 0 < share < 1, or use a second generator seeded from the first for priorities, and document the choice."]},
+  {"title": "My answer changes every time I run it", "tiers": ["How many replications, and are the seeds the same across designs?", "Use at least 10 replications and common random numbers for the comparison.", "Report mean ± half-width and say the fleet size is the smallest one whose upper bound on urgent p95 is under 20 min."]}
+ ],
+ "rubric": [
+  ["Model verified: hand values, theory, regression and mutation checks agree", "Untested AI code, or tests that cannot fail"],
+  ["Spec, tests, code, report and log tell the same story", "Report numbers not traceable to runs"],
+  ["Answer comes with a CI and names the deciding assumption with a sensitivity", "A single number with no uncertainty"],
+  ["A hospital director could act on the one page", "Needs the author to explain"],
+  ["Who wrote what, and what verifies it, is clear for every function", "AI use hidden or unverified"]
+ ],
+ "skills": ["sim", "rel", "aieval", "decide", "repro"]
+}

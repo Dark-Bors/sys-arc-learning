@@ -1,0 +1,105 @@
+{
+ "id": "<code>-wNN-s3",
+ "title": "Studio N: {{goal}}",
+ "hours": 3.5,
+ "mode": "{{…}}",
+ "summary": "{{…}}",
+ "figure": "{{widget}}",
+ "repo_path": "<path>/",
+ "scenario": [
+  "{{situation and who will use the result}}"
+ ],
+ "inputs": [
+  {
+   "title": "From S1 and S2",
+   "list": [
+    "{{…}}"
+   ]
+  },
+  {
+   "title": "{{table input}}",
+   "table": {
+    "head": [
+     "…"
+    ],
+    "rows": [
+     [
+      "…"
+     ]
+    ]
+   }
+  }
+ ],
+ "schema_title": "{{optional: file format or loop}}",
+ "schema": "{{optional}}",
+ "tasks": [
+  "{{step}}"
+ ],
+ "acceptance": [
+  "{{checkable criterion}}"
+ ],
+ "ai": {
+  "encouraged": [
+   "…"
+  ],
+  "required": [
+   "…"
+  ],
+  "forbidden": [
+   "…"
+  ]
+ },
+ "prompts": [
+  {
+   "title": "…",
+   "text": "…"
+  }
+ ],
+ "deliverables": [
+  {
+   "file": "…",
+   "what": "…"
+  },
+  {
+   "file": "…",
+   "what": "…",
+   "optional": true
+  }
+ ],
+ "checker": "<name>",
+ "hints": [
+  {
+   "title": "{{where learners get stuck}}",
+   "tiers": [
+    "nudge",
+    "stronger hint",
+    "near-solution"
+   ]
+  }
+ ],
+ "rubric": [
+  [
+   "4: Correctness",
+   "2: …"
+  ],
+  [
+   "4: Completeness & consistency",
+   "2: …"
+  ],
+  [
+   "4: Reasoning",
+   "2: …"
+  ],
+  [
+   "4: Communication",
+   "2: …"
+  ],
+  [
+   "4: AI use",
+   "2: …"
+  ]
+ ],
+ "skills": [
+  "…"
+ ]
+}

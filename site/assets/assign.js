@@ -182,4 +182,24 @@ C.checkers.regassist = files => {
   const ok = checks.filter(c => c.ok === true).length, no = checks.filter(c => c.ok === false).length;
   return { summary: `${ok} passed, ${no} to fix. Keyword checks only: the AI marker and the mentor read the report itself.`, checks, metrics: { ok, no } };
 };
+
+/* F0 W3 S3: SimPy pairing checker. */
+C.checkers.sim = files => {
+  const F = n => files[n] || '', has = n => n in files, checks = [], add = (ok, msg) => checks.push({ ok, msg });
+  const req = ['SPEC.md', 'test_dronesim.py', 'sim-wk03.md', 'ai-use-log.md', 'git-log.txt', 'pytest.txt'];
+  const miss = req.filter(n => !has(n)); add(!miss.length, miss.length ? 'Missing files: ' + miss.join(', ') : 'All 6 files are here.');
+  if (has('SPEC.md')) { const sp = F('SPEC.md'), items = ['E1', 'E2', 'E3'].filter(x => sp.includes(x)); add(items.length === 3, items.length === 3 ? 'Spec covers E1 priorities, E2 battery limit and E3 results.' : 'Spec is missing: ' + ['E1', 'E2', 'E3'].filter(x => !items.includes(x)).join(', ')); const exp = /expect|=\s*\d|\d+(\.\d+)?\s*min/i.test(sp); add(exp, exp ? 'Spec states expected values.' : 'Each spec item needs an acceptance test with a hand-computed expected value.') }
+  if (has('test_dronesim.py')) { const t = F('test_dronesim.py'), n = (t.match(/^\s*def test_/gm) || []).length; add(n >= 15, `${n} test functions (the baseline has 12; add at least 3).`); const kinds = [[/urgent|priorit/i, 'priority'], [/reject|range|battery/i, 'battery limit'], [/regress|baseline|urgent_share\s*=\s*0|share.*0\b/i, 'baseline regression']].filter(([re]) => !re.test(t)).map(x => x[1]); add(!kinds.length, kinds.length ? 'No test found for: ' + kinds.join(', ') : 'Tests cover priority, the battery limit and the baseline regression.'); add(/PreemptiveResource/.test(t + F('SPEC.md')) ? false : null, /PreemptiveResource/.test(t + F('SPEC.md')) ? 'PreemptiveResource appears: urgent requests must not pre-empt a drone already flying.' : 'No pre-emption found (good: use PriorityResource).') }
+  if (has('git-log.txt')) {
+    const L = F('git-log.txt').split('\n'), ix = re => L.findIndex(l => re.test(l));
+    const iT = ix(/test|spec/i), iI = ix(/^\S+\s+(\([^)]*\)\s+)?(sim|feat|impl)[:(]/i);
+    add(iT >= 0 && iI >= 0 ? iT > iI : null, iT >= 0 && iI >= 0 ? (iT > iI ? 'The spec/test commit comes before the implementation (log is newest first).' : 'The implementation commit is older than the tests: write and commit the tests first.') : 'Could not find separate spec/test and sim implementation commits in git-log.txt.');
+    add(/v0\.3-f0/.test(F('git-log.txt')), /v0\.3-f0/.test(F('git-log.txt')) ? 'Tag v0.3-f0 found: F0 baselined.' : 'No v0.3-f0 tag.');
+  }
+  if (has('sim-wk03.md')) { const d = F('sim-wk03.md'); [[/±|confidence|CI\b|half-width/i, 'Results carry a confidence interval.', 'Report mean ± 95 % CI, not single numbers.'], [/replicat/i, 'States the number of replications.', 'State how many replications you ran (at least 10).'], [/warm-?up/i, 'States the warm-up.', 'State the warm-up period.'], [/SIMULATED/, 'Demand is labelled SIMULATED.', 'Label simulated demand as SIMULATED.'], [/\d+\s*drones?/i, 'Gives a fleet-size answer.', 'Answer the question: how many drones keep urgent p95 under 20 min at 2× demand?'], [/assumption|sensitiv/i, 'Names the deciding assumption.', 'Name the assumption that would change the answer, with a sensitivity number.']].forEach(([re, y, n]) => add(re.test(d), re.test(d) ? y : n)) }
+  if (has('ai-use-log.md')) { const a = F('ai-use-log.md'); add(/wrong|bug|caught|fail|error/i.test(a), /wrong|bug|caught|fail|error/i.test(a) ? 'AI-use log records at least one AI error and how it was caught.' : 'Log at least one AI error and the test that caught it (or explain how you looked).'); add(/mutat|broke|break/i.test(a), /mutat|broke|break/i.test(a) ? 'Mutation checks are logged.' : 'Log your mutation checks: which change you made and which test failed.') }
+  if (has('pytest.txt')) { const t = F('pytest.txt'); add(/\d+ passed/.test(t) && !/\d+ failed|error/i.test(t), /\d+ passed/.test(t) && !/\d+ failed|error/i.test(t) ? 'Tests pass.' : 'pytest.txt does not show a clean passing run.') }
+  const ok = checks.filter(c => c.ok === true).length, no = checks.filter(c => c.ok === false).length;
+  return { summary: `${ok} passed, ${no} to fix. The mentor review reads sim/ and the log itself.`, checks, metrics: { ok, no } };
+};
 })();

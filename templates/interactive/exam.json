@@ -1,0 +1,124 @@
+{
+ "id": "<code>-wNN-exam",
+ "title": "Week N exam: {{topic}}",
+ "minutes": 60,
+ "pass": 70,
+ "intro": "{{…}}",
+ "items": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "…"
+   ],
+   "stem": "…",
+   "options": [
+    "…",
+    "…",
+    "…",
+    "…"
+   ],
+   "answer": 0,
+   "why": "…"
+  },
+  {
+   "id": "q2",
+   "type": "multi",
+   "points": 2,
+   "skills": [
+    "…"
+   ],
+   "stem": "… Select all that apply.",
+   "options": [
+    "…"
+   ],
+   "answers": [
+    0
+   ],
+   "why": "…"
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "points": 2,
+   "skills": [
+    "…"
+   ],
+   "stem": "…",
+   "answer": 0,
+   "tol": 0.01,
+   "unit": "…",
+   "why": "…"
+  },
+  {
+   "id": "q4",
+   "type": "estimate",
+   "points": 2,
+   "skills": [
+    "…"
+   ],
+   "stem": "…",
+   "answer": 1,
+   "factor": 2,
+   "unit": "…",
+   "why": "…"
+  },
+  {
+   "id": "q5",
+   "type": "order",
+   "points": 2,
+   "skills": [
+    "…"
+   ],
+   "stem": "Put … in order.",
+   "items": [
+    "first",
+    "second",
+    "third"
+   ],
+   "why": "…"
+  },
+  {
+   "id": "q6",
+   "type": "open",
+   "points": 4,
+   "skills": [
+    "…"
+   ],
+   "stem": "In 120–200 words, …",
+   "rubric": [
+    "…"
+   ],
+   "model": "…"
+  },
+  {
+   "id": "q7",
+   "type": "critique",
+   "points": 4,
+   "skills": [
+    "aieval"
+   ],
+   "stem": "An AI produced this. Find the flaws: what, why it matters, how you would catch it.",
+   "artifact": "…",
+   "flaws": [
+    "…"
+   ],
+   "model": "…"
+  },
+  {
+   "id": "q8",
+   "type": "viva",
+   "points": 4,
+   "skills": [
+    "…"
+   ],
+   "topic": "…",
+   "stem": "Examiner: …",
+   "turns": 3,
+   "rubric": [
+    "…"
+   ]
+  }
+ ]
+}

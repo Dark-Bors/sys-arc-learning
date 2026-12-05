@@ -89,6 +89,34 @@
      "task": "Pair with Claude Code on a SimPy model of 3 drones serving 5 hospitals; write tests for every function it wrote.",
      "pages": [
       {
+       "id": "f0-w03-s1",
+       "kind": "lesson",
+       "title": "Averages hide queues",
+       "hours": 2.5,
+       "src": "content/f0/w03-s1.html"
+      },
+      {
+       "id": "f0-w03-s2",
+       "kind": "lesson",
+       "title": "A test that can't fail isn't evidence",
+       "hours": 2.5,
+       "src": "content/f0/w03-s2.html"
+      },
+      {
+       "id": "f0-w03-s3",
+       "kind": "assignment",
+       "title": "Studio 3: pair with Claude Code on a fleet model",
+       "hours": 3.5,
+       "src": "content/f0/w03-s3.json"
+      },
+      {
+       "id": "f0-w03-exam",
+       "kind": "exam",
+       "title": "F0 final exam (S4 review)",
+       "hours": 1.5,
+       "src": "content/f0/w03-exam.json"
+      },
+      {
        "id": "f0-w03-mission",
        "kind": "assignment",
        "title": "Mission M1: one drone, 99 % reliable",
