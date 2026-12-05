@@ -1,0 +1,12 @@
+{
+ "_note": "SYNTHETIC test fixture shaped like an Overpass API response. Names and coordinates are invented. Do not use as real data.",
+ "version": 0.6,
+ "elements": [
+  {"type": "node", "id": 1, "lat": 50.000, "lon": 10.000, "tags": {"amenity": "hospital", "name": "General Hospital A", "emergency": "yes", "beds": "420"}},
+  {"type": "way", "id": 2, "center": {"lat": 50.0005, "lon": 10.0005}, "tags": {"amenity": "hospital", "name": "General Hospital A"}},
+  {"type": "way", "id": 3, "center": {"lat": 50.100, "lon": 10.200}, "tags": {"amenity": "hospital", "name": "Clinic Hospital B", "emergency": "no"}},
+  {"type": "relation", "id": 4, "center": {"lat": 49.900, "lon": 10.150}, "tags": {"amenity": "hospital", "name": "University Hospital C", "beds": "n/a"}},
+  {"type": "node", "id": 5, "lat": 50.050, "lon": 9.800, "tags": {"amenity": "hospital"}},
+  {"type": "way", "id": 6, "tags": {"amenity": "hospital", "name": "Broken Geometry D"}}
+ ]
+}

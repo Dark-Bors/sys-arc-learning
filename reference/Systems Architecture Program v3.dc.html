@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<script src="./image-slot.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f5f3ee;color:#1f1d1a;font-family:'IBM Plex Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:oklch(0.5 0.13 35)}a:hover{color:#1f1d1a}
+*{box-sizing:border-box}
+input,textarea,select{font-family:inherit}
+</style>
+</helmet>
+<div style="max-width:1120px;margin:0 auto;padding:28px 32px 96px;display:flex;flex-direction:column;gap:56px">
+
+<nav style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:0;background:#f5f3ee;padding:12px 0;z-index:5;border-bottom:1px solid #d8d3c8">
+  <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#6a655c">Systems Architecture · 12-month program · syllabus 2.0</span>
+  <div style="display:flex;border:1px solid #1f1d1a">
+    <button onClick="{{ showHandbook }}" style="font:500 14px 'IBM Plex Sans';padding:9px 18px;border:0;cursor:pointer;background:{{ hbBg }};color:{{ hbFg }}">Handbook</button>
+    <button onClick="{{ showTracker }}" style="font:500 14px 'IBM Plex Sans';padding:9px 18px;border:0;cursor:pointer;background:{{ trBg }};color:{{ trFg }}">My tracker</button>
+  </div>
+</nav>
+
+<sc-if value="{{ isHandbook }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:88px">
+
+<header style="display:flex;flex-direction:column;gap:28px;border-bottom:1px solid #d8d3c8;padding-bottom:48px">
+  <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:oklch(0.5 0.13 35)">Personal program · systems architecture</div>
+  <h1 style="font-family:'Source Serif 4',serif;font-weight:400;font-size:clamp(40px,6vw,72px);line-height:1.03;letter-spacing:-.02em;margin:0;max-width:17ch;text-wrap:balance">From integration lead to system architect in 52 weeks</h1>
+  <p style="font-size:19px;line-height:1.55;max-width:62ch;margin:0;color:#3d3a35;text-wrap:pretty">Ten hours a week, structured like MIT’s System Design &amp; Management degree: an integrated core, engineering depth, management foundations and a thesis. AI runs through every module as a tool, as a subsystem and as an organizational change. Each module ends with an artifact on one anchor system: a medical-supply delivery drone network.</p>
+  <div style="position:relative;width:100%;aspect-ratio:21/8;min-height:220px">
+    <image-slot id="hero-bench" shape="rect" placeholder="Hero photo: a medical delivery drone, a hub, or your own architecture sketch"></image-slot>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+    <div style="border:1px solid #d8d3c8;background:#f5f3ee;padding:18px 20px;display:flex;flex-direction:column;gap:6px"><span style="font-family:'Source Serif 4',serif;font-size:34px">520 h</span><span style="font-size:13px;color:#6a655c">52 weeks × 10 h</span></div>
+    <div style="border:1px solid #d8d3c8;background:#f5f3ee;padding:18px 20px;display:flex;flex-direction:column;gap:6px"><span style="font-family:'Source Serif 4',serif;font-size:34px">12</span><span style="font-size:13px;color:#6a655c">modules in 5 tracks</span></div>
+    <div style="border:1px solid #d8d3c8;background:#f5f3ee;padding:18px 20px;display:flex;flex-direction:column;gap:6px"><span style="font-family:'Source Serif 4',serif;font-size:34px">12</span><span style="font-size:13px;color:#6a655c">artifacts, all on one system</span></div>
+    <div style="border:1px solid #d8d3c8;background:#f5f3ee;padding:18px 20px;display:flex;flex-direction:column;gap:6px"><span style="font-family:'Source Serif 4',serif;font-size:34px">AI</span><span style="font-size:13px;color:#6a655c">in every module</span></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#6a655c"><span>Week 1</span><span>52 weeks, sized by hours</span><span>Week 52</span></div>
+    <div style="display:flex;gap:3px;height:56px">
+      <sc-for list="{{ mods }}" as="m" hint-placeholder-count="10">
+        <a href="#{{ m.code }}" title="{{ m.title }}" style="flex:{{ m.weekCount }} 1 0;background:{{ m.color }};color:#1f1d1a;text-decoration:none;padding:8px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;overflow:hidden" style-hover="filter:brightness(1.08)">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500">{{ m.code }}</span><span style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ m.short }}</span>
+        </a>
+      </sc-for>
+    </div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#4a463f">
+      <sc-for list="{{ quarters }}" as="q" hint-placeholder-count="4"><span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;background:{{ q.color }}"></span>{{ q.label }}</span></sc-for>
+    </div>
+  </div>
+</header>
+
+<section style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#6a655c;letter-spacing:.06em;text-transform:uppercase">00 · Where this year fits</div>
+    <h2 style="font-family:'Source Serif 4',serif;font-weight:400;font-size:40px;margin:0;letter-spacing:-.01em">Your roadmap</h2>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
+    <div style="border:1px solid #d8d3c8;background:#fbfaf7;padding:18px;display:flex;flex-direction:column;gap:6px"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#6a655c">Now</span><span style="font-family:'Source Serif 4',serif;font-size:19px">Sr. HW Engineer, leading integration</span><span style="font-size:13px;line-height:1.5;color:#4a463f">Strengths: V&amp;V, DRM, AI-assisted test workflows.</span></div>
+    <div style="border:1px solid #d8d3c8;background:#ebe7de;padding:18px;display:flex;flex-direction:column;gap:6px"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:oklch(0.5 0.13 35)">This program · 12 months</span><span style="font-family:'Source Serif 4',serif;font-size:19px">Core, engineering depth, management, AI throughout</span><span style="font-size:13px;line-height:1.5;color:#4a463f">Fills the gaps that V&amp;V and integration work don’t cover.</span></div>
+    <div style="border:1px solid #d8d3c8;background:#fbfaf7;padding:18px;display:flex;flex-direction:column;gap:6px"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#6a655c">By age 36</span><span style="font-family:'Source Serif 4',serif;font-size:19px">Principal Technical Lead</span><span style="font-size:13px;line-height:1.5;color:#4a463f">Twelve public artifacts, a paper and a recorded defense form the portfolio behind the case.</span></div>
+    <div style="border:1px solid #d8d3c8;background:#fbfaf7;padding:18px;display:flex;flex-direction:column;gap:6px"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#6a655c">2028–29</span><span style="font-family:'Source Serif 4',serif;font-size:19px">M.Sc. Systems Engineering</span><span style="font-size:13px;line-height:1.5;color:#4a463f">Start with the fundamentals done and a thesis direction ready.</span></div>
+    <div style="border:1px solid #d8d3c8;background:#fbfaf7;padding:18px;display:flex;flex-direction:column;gap:6px"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#6a655c">Long term</span><span style="font-family:'Source Serif 4',serif;font-size:19px">System Architect → R&amp;D leadership → CTO</span><span style="font-size:13px;line-height:1.5;color:#4a463f">The management track starts the R&amp;D-leadership side now.</span></div>
+  </div>
+</section>
+
+<section style="display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:40px">
+  <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#6a655c;letter-spacing:.06em;text-transform:uppercase">01 · How it works</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:32px">
+    <div style="display:flex;flex-direction:column;gap:10px"><h3 style="font-family:'Source Serif 4',serif;font-weight:600;font-size:21px;margin:0">One system all year</h3><p style="margin:0;line-height:1.6;color:#3d3a35">Every module adds an artifact to the same anchor system. Learning compounds instead of resetting.</p></div>
+    <div style="display:flex;flex-direction:column;gap:10px"><h3 style="font-family:'Source Serif 4',serif;font-weight:600;font-size:21px;margin:0">A fixed weekly rhythm</h3><p style="margin:0;line-height:1.6;color:#3d3a35">Four sessions a week: Lesson A (2.5 h), Lesson B + lab (2.5 h), project studio on the drone network (3.5 h), and quiz, reflection and mentor check-in (1.5 h).</p>
+      <div style="display:flex;gap:2px;height:30px;font-family:'IBM Plex Mono',monospace;font-size:11px">
+        <span style="flex:2.5;background:oklch(0.82 0.07 75);display:flex;align-items:center;padding:0 8px">S1 2.5h</span>
+        <span style="flex:2.5;background:oklch(0.86 0.05 75);display:flex;align-items:center;padding:0 8px">S2 2.5h</span>
+        <span style="flex:3.5;background:oklch(0.82 0.07 35);display:flex;align-items:center;padding:0 8px">S3 3.5h</span>
+        <span style="flex:1.5;background:#1f1d1a;color:#f5f3ee;display:flex;align-items:center;justify-content:center">S4</span>
+      </div></div>
+    <div style="display:flex;flex-direction:column;gap:10px"><h3 style="font-family:'Source Serif 4',serif;font-weight:600;font-size:21px;margin:0">Public work only</h3><p style="margin:0;line-height:1.6;color:#3d3a35">Everything is done in personal time on public information or clearly labelled simulated data. No employer data, ever. Each module ends with an optional stretch goal you can publish.</p></div>
+    <div style="display:flex;flex-direction:column;gap:10px"><h3 style="font-family:'Source Serif 4',serif;font-weight:600;font-size:21px;margin:0">AI co-pilot, human author</h3><p style="margin:0;line-height:1.6;color:#3d3a35">Use AI everywhere it helps, but log it, check its output, and be able to defend every claim without it. “AI use” is scored on every artifact.</p></div>
+  </div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#6a655c;letter-spacing:.06em;text-transform:uppercase">02 · Structure</div>
+    <h2 style="font-family:'Source Serif 4',serif;font-weight:400;font-size:40px;margin:0;letter-spacing:-.01em">Modeled on MIT SDM, scaled to one year</h2>
+    <p style="margin:0;max-width:66ch;line-height:1.6;color:#3d3a35">MIT’s SDM master’s balances an integrated core, engineering depth, management foundations, electives in both, and a thesis. This program keeps a similar balance at 10 hours a week. MIT is the reference for the structure, not a source of content to copy.</p>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <sc-for list="{{ bars }}" as="b" hint-placeholder-count="2">
+      <div style="display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:16px;align-items:center">
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:500">{{ b.label }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#6a655c">{{ b.unit }}</span></div>
+        <div style="display:flex;gap:3px;height:52px">
+          <sc-for list="{{ b.segs }}" as="g" hint-placeholder-count="5">
+            <span title="{{ g.t }}" style="flex:{{ g.v }} 1 0;background:{{ g.c }};min-width:0;overflow:hidden;padding:6px 8px;display:flex;flex-direction:column;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:11px;white-space:nowrap"><span style="overflow:hidden;text-overflow:ellipsis">{{ g.t }}</span><span style="font-weight:500">{{ g.n }}</span></span>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#6a655c;letter-spacing:.06em;text-transform:uppercase">03 · The Core</div>
+    <h2 style="font-family:'Source Serif 4',serif;font-weight:400;font-size:40px;margin:0;letter-spacing:-.01em">Five pillars, from the SDM core</h2>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+    <sc-for list="{{ pillars }}" as="p" hint-placeholder-count="5">
+      <div style="border:1px solid #d8d3c8;background:#fbfaf7;padding:20px;display:flex;flex-direction:column;gap:12px">
+        <span style="width:46px;height:46px;border-radius:50%;border:3px solid {{ p.c }};display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;color:{{ p.c }}">{{ p.code }}</span>
+        <span style="font-family:'Source Serif 4',serif;font-size:20px;line-height:1.2">{{ p.name }}</span>
+        <span style="font-size:14px;line-height:1.5;color:#3d3a35">{{ p.obj }}</span>
+        <span style="font-size:13px;line-height:1.45;color:#6a655c;border-top:1px solid #e6e2d9;padding-top:10px">Here: {{ p.here }}</span>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<section style="background:#1f1d1a;color:#f5f3ee;padding:44px;display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#b9b2a5;letter-spacing:.06em;text-transform:uppercase">04 · The AI thread</div>
+    <h2 style="font-family:'Source Serif 4',serif;font-weight:400;font-size:38px;margin:0;letter-spacing:-.01em">AI in every module, three ways</h2>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:28px">
+    <sc-for list="{{ aiLayers }}" as="l" hint-placeholder-count="3">
+      <div style="display:flex;flex-direction:column;gap:12px;border-top:3px solid {{ l.c }};padding-top:16px">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:{{ l.c }}">{{ l.n }}</span>
+        <span style="font-family:'Source Serif 4',serif;font-size:22px">{{ l.t }}</span>
+        <span style="font-size:14px;line-height:1.6;color:#d6d0c5">{{ l.d }}</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <sc-for list="{{ l.mods }}" as="k" hint-placeholder-count="3"><a href="#{{ k }}" style="font-family:'IBM Plex Mono',monospace;font-size:11px;border:1px solid #6a655c;padding:3px 7px;color:#f5f3ee;text-decoration:none">{{ k }}</a></sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#6a655c;letter-spacing:.06em;text-transform:uppercase">05 · Anchor system</div>
+    <h2 style="font-family:'Source Serif 4',serif;font-weight:400;font-size:40px;margin:0;letter-spacing:-.01em">One system: a medical-supply delivery drone network</h2>
+    <p style="margin:0;max-width:64ch;line-height:1.6;color:#3d3a35">Time-critical blood products, lab samples, medicines and AEDs between hospitals, labs and clinics in one region. Choose the region in week 1 and record it in anchor/ANCHOR.md. Use public information only; simulated data is fine if labelled.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+    <sc-for list="{{ anchors }}" as="a" hint-placeholder-count="6">
+      <div style="border:1px solid #d8d3c8;background:#fbfaf7;display:flex;flex-direction:column">
+        <div style="position:relative;width:100%;aspect-ratio:16/10"><image-slot id="{{ a.slot }}" shape="rect" placeholder="{{ a.ph }}"></image-slot></div>
+        <div style="padding:20px 22px 24px;display:flex;flex-direction:column;gap:10px">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:oklch(0.5 0.13 35)">{{ a.tag }}</span>
+        <span style="font-family:'Source Serif 4',serif;font-size:21px;line-height:1.25">{{ a.name }}</span>
+        <span style="font-size:14px;line-height:1.55;color:#4a463f">{{ a.why }}</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;padding-top:4px">
+            <sc-for list="{{ a.skills }}" as="k" hint-placeholder-count="3"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;border:1px solid #c9c3b7;padding:3px 7px;color:#4a463f">{{ k }}</span></sc-for>
+          </div>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#6a655c;letter-spacing:.06em;text-transform:uppercase">06 · The year at a glance</div>
+    <h2 style="font-family:'Source Serif 4',serif;font-weight:400;font-size:40px;margin:0;letter-spacing:-.01em">Five tracks, interleaved</h2>
+    <p style="margin:0;max-width:64ch;line-height:1.6;color:#3d3a35">Engineering and management modules alternate after the core, as SDM requires both sides to stay in balance.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+    <sc-for list="{{ quarters }}" as="q" hint-placeholder-count="5">
+      <div style="background:#fbfaf7;border:1px solid #d8d3c8;padding:18px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <span style="height:6px;background:{{ q.color }}"></span><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#6a655c">{{ q.range }}</span>
+          <span style="font-family:'Source Serif 4',serif;font-size:21px">{{ q.name }}</span>
+        </div>
+        <div style="display:flex;flex-direction:column">
+          <sc-for list="{{ q.mods }}" as="m" hint-placeholder-count="3">
+            <a href="#{{ m.code }}" style="display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;text-decoration:none;color:#1f1d1a;padding:8px 0;border-top:1px solid #e6e2d9;font-size:14px;line-height:1.35">
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#6a655c">{{ m.code }}</span><span>{{ m.short }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#6a655c">{{ m.hours }}h</span>
+            </a>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#6a655c;letter-spacing:.06em;text-transform:uppercase">07 · Methods you’ll master</div>
+    <h2 style="font-family:'Source Serif 4',serif;font-weight:400;font-size:40px;margin:0;letter-spacing:-.01em">Three pictures an architect draws</h2>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
+    <div style="border:1px solid #d8d3c8;background:#fbfaf7;padding:22px;display:flex;flex-direction:column;gap:16px">
+      <div style="position:relative;height:220px">
+        <sc-for list="{{ vBoxes }}" as="b" hint-placeholder-count="9">
+          <span style="position:absolute;left:{{ b.x }};top:{{ b.y }};transform:translate(-50%,-50%);background:{{ b.bg }};color:{{ b.fg }};font-family:'IBM Plex Mono',monospace;font-size:10.5px;padding:5px 7px;white-space:nowrap">{{ b.t }}</span>
+        </sc-for>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:oklch(0.5 0.13 35)">C2 · Systems engineering</span><span style="font-family:'Source Serif 4',serif;font-size:20px">The V-model</span><span style="font-size:14px;line-height:1.5;color:#4a463f">Decompose on the left, integrate and verify on the right. You already work the right side.</span></div>
+    </div>
+    <div style="border:1px solid #d8d3c8;background:#fbfaf7;padding:22px;display:flex;flex-direction:column;gap:16px">
+      <div style="height:220px;display:flex;align-items:center;justify-content:center">
+        <div style="display:grid;grid-template-columns:repeat(9,22px);grid-auto-rows:22px;gap:2px">
+          <sc-for list="{{ dsm }}" as="c" hint-placeholder-count="81"><span style="background:{{ c.bg }};color:#f5f3ee;font-family:'IBM Plex Mono',monospace;font-size:9px;display:flex;align-items:center;justify-content:center">{{ c.t }}</span></sc-for>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:oklch(0.5 0.13 35)">C1 · Architecture</span><span style="font-family:'Source Serif 4',serif;font-size:20px">Design Structure Matrix</span><span style="font-size:14px;line-height:1.5;color:#4a463f">Components against components. Clusters become modules; marks outside the clusters are your integration risk.</span></div>
+    </div>
+    <div style="border:1px solid #d8d3c8;background:#fbfaf7;padding:22px;display:flex;flex-direction:column;gap:16px">
+      <div style="position:relative;height:220px;border-left:1px solid #1f1d1a;border-bottom:1px solid #1f1d1a">
+        <sc-for list="{{ pareto }}" as="d" hint-placeholder-count="40">
+          <span style="position:absolute;left:{{ d.x }};bottom:{{ d.y }};width:{{ d.s }};height:{{ d.s }};border-radius:50%;background:{{ d.bg }};transform:translate(-50%,50%)"></span>
+        </sc-for>
+        <span style="position:absolute;left:8px;top:0;font-family:'IBM Plex Mono',monospace;font-size:10px;color:#6a655c">value ↑</span>
+        <span style="position:absolute;right:0;bottom:6px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:#6a655c">cost →</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:oklch(0.5 0.13 35)">E2 · Tradespace &amp; MDO</span><span style="font-family:'Source Serif 4',serif;font-size:20px">Tradespace &amp; Pareto front</span><span style="font-size:14px;line-height:1.5;color:#4a463f">Hundreds of architectures, two objectives. The highlighted front shows the only designs worth arguing about.</span></div>
+    </div>
+  </div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap">
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#6a655c;letter-spacing:.06em;text-transform:uppercase">08 · Modules</div>
+      <h2 style="font-family:'Source Serif 4',serif;font-weight:400;font-size:40px;margin:0;letter-spacing:-.01em">Week by week</h2>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button onClick="{{ expandAll }}" style="font:500 13px 'IBM Plex Sans';padding:10px 14px;border:1px solid #1f1d1a;background:transparent;color:#1f1d1a;cursor:pointer" style-hover="background:#1f1d1a;color:#f5f3ee">Expand all</button>
+      <button onClick="{{ collapseAll }}" style="font:500 13px 'IBM Plex Sans';padding:10px 14px;border:1px solid #d8d3c8;background:transparent;color:#4a463f;cursor:pointer" style-hover="border-color:#1f1d1a">Collapse</button>
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;border-top:2px solid #1f1d1a">
+    <sc-for list="{{ mods }}" as="m" hint-placeholder-count="4">
+      <article id="{{ m.code }}" style="border-bottom:1px solid #d8d3c8;padding:22px 0;display:flex;flex-direction:column;gap:20px">
+        <div onClick="{{ m.toggle }}" style="display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:20px;align-items:start;cursor:pointer">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#6a655c;padding-top:5px">{{ m.code }}</span>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.04em;text-transform:uppercase"><span style="background:{{ m.color }};padding:3px 8px">{{ m.trackName }}</span><span style="color:#6a655c">{{ m.mit }}</span></div>
+            <h3 style="font-family:'Source Serif 4',serif;font-weight:600;font-size:23px;margin:0;line-height:1.25">{{ m.title }}</h3>
+            <p style="margin:0;line-height:1.55;color:#3d3a35;max-width:70ch;text-wrap:pretty">{{ m.summary }}</p>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:end;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:13px;white-space:nowrap">
+            <span>{{ m.range }}</span><span style="color:#6a655c">{{ m.hours }} h</span><span style="color:oklch(0.5 0.13 35);font-size:18px;line-height:1">{{ m.sign }}</span>
+          </div>
+        </div>
+        <sc-if value="{{ m.open }}" hint-placeholder-val="{{ false }}">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:32px;padding-left:84px">
+            <div style="display:flex;flex-direction:column;gap:2px">
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#6a655c;padding-bottom:8px">Weekly plan</span>
+              <sc-for list="{{ m.weeks }}" as="w" hint-placeholder-count="4">
+                <div style="display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid #e6e2d9">
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:oklch(0.5 0.13 35);padding-top:2px">Wk {{ w.n }}</span>
+                  <div style="display:flex;flex-direction:column;gap:3px">
+                    <span style="font-size:15px;font-weight:500;line-height:1.4">{{ w.topic }}</span>
+                    <span style="font-size:14px;color:#4a463f;line-height:1.45">Task: {{ w.task }}</span>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:20px">
+              <sc-if value="{{ showReadings }}" hint-placeholder-val="{{ true }}">
+                <div style="display:flex;flex-direction:column;gap:10px">
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#6a655c">Readings &amp; resources</span>
+                  <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.45;color:#3d3a35">
+                    <sc-for list="{{ m.readings }}" as="r" hint-placeholder-count="3"><li>{{ r }}</li></sc-for>
+                  </ul>
+                </div>
+              </sc-if>
+              <div style="background:#ebe7de;padding:16px 18px;display:flex;flex-direction:column;gap:6px">
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:oklch(0.45 0.13 35)">Artifact</span>
+                <span style="font-size:15px;line-height:1.5">{{ m.artifact }}</span>
+              </div>
+              <div style="border:1.5px solid oklch(0.55 0.12 250);padding:14px 16px;display:flex;flex-direction:column;gap:6px">
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:oklch(0.45 0.13 250)">AI lens</span>
+                <span style="font-size:15px;line-height:1.5">{{ m.ai }}</span>
+              </div>
+              <span style="font-size:14px;line-height:1.5;color:#4a463f"><strong style="font-weight:600;color:#1f1d1a">Stretch:</strong> {{ m.stretch }}</span>
+              <span style="font-size:14px;color:#4a463f"><strong style="font-weight:600;color:#1f1d1a">Tools:</strong> {{ m.tools }}</span>
+            </div>
+          </div>
+        </sc-if>
+      </article>
+    </sc-for>
+  </div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#6a655c;letter-spacing:.06em;text-transform:uppercase">09 · Thesis</div>
+    <h2 style="font-family:'Source Serif 4',serif;font-weight:400;font-size:40px;margin:0;letter-spacing:-.01em">One question that matters, both technically and to management</h2>
+    <p style="margin:0;max-width:66ch;line-height:1.6;color:#3d3a35">Like an SDM thesis: a problem where technical and management issues depend on each other, built on the drone network and advised by Claude as mentor.</p>
+  </div>
+  <div style="position:relative;width:100%;aspect-ratio:21/7;min-height:180px"><image-slot id="capstone-defense" shape="rect" placeholder="Photo: you presenting your defense, or a whiteboard architecture session"></image-slot></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
+    <div style="border:1px solid #d8d3c8;background:#fbfaf7;padding:22px;display:flex;flex-direction:column;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:oklch(0.5 0.13 35)">01</span><span style="font-family:'Source Serif 4',serif;font-size:20px">Article</span><span style="font-size:14px;line-height:1.55;color:#4a463f">6–10 pages in IEEE or INCOSE format answering one question your year raised. Submit to INCOSE IS or IEEE SysCon, or publish on arXiv or your site.</span></div>
+    <div style="border:1px solid #d8d3c8;background:#fbfaf7;padding:22px;display:flex;flex-direction:column;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:oklch(0.5 0.13 35)">02</span><span style="font-family:'Source Serif 4',serif;font-size:20px">Open-source release</span><span style="font-size:14px;line-height:1.55;color:#4a463f">The drone-network repo cleaned up: README, license and reproducible runs of the SimPy, Modelica and tradespace work.</span></div>
+    <div style="border:1px solid #d8d3c8;background:#fbfaf7;padding:22px;display:flex;flex-direction:column;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:oklch(0.5 0.13 35)">03</span><span style="font-family:'Source Serif 4',serif;font-size:20px">Portfolio page</span><span style="font-size:14px;line-height:1.55;color:#4a463f">One page that links the twelve module artifacts, the paper and the release.</span></div>
+    <div style="border:1px solid #d8d3c8;background:#fbfaf7;padding:22px;display:flex;flex-direction:column;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:oklch(0.5 0.13 35)">04</span><span style="font-family:'Source Serif 4',serif;font-size:20px">Recorded defense</span><span style="font-size:14px;line-height:1.55;color:#4a463f">An oral defense with Claude as the committee (/defend), recorded. Add 2–3 practitioners as questioners if you can.</span></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#6a655c">Thesis ideas, inspired by MIT SDM research</span>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px">
+      <sc-for list="{{ thesisIdeas }}" as="ti" hint-placeholder-count="6">
+        <div style="border:1px solid #d8d3c8;padding:18px 20px;display:flex;flex-direction:column;gap:8px">
+          <span style="font-family:'Source Serif 4',serif;font-size:19px;line-height:1.3">{{ ti.t }}</span>
+          <span style="font-size:14px;line-height:1.5;color:#4a463f">{{ ti.d }}</span>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:oklch(0.5 0.13 35)">{{ ti.after }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#6a655c;letter-spacing:.06em;text-transform:uppercase">10 · Self-grading</div>
+    <h2 style="font-family:'Source Serif 4',serif;font-weight:400;font-size:40px;margin:0;letter-spacing:-.01em">When an artifact counts as done</h2>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px">
+    <sc-for list="{{ rubric }}" as="d" hint-placeholder-count="4">
+      <div style="display:flex;flex-direction:column;gap:8px;border-top:2px solid #1f1d1a;padding-top:14px"><span style="font-family:'Source Serif 4',serif;font-size:20px">{{ d.name }}</span><span style="font-size:14px;line-height:1.55;color:#4a463f">{{ d.q }}</span></div>
+    </sc-for>
+  </div>
+  <p style="margin:0;max-width:72ch;line-height:1.6;color:#3d3a35">Score each of the five dimensions 1–4 in the tracker. An artifact passes with an average of 3.0 or more and no score below 2. C1, E1 and the thesis also need a full written mentor review, saved in mentor/reviews/. An outside human reader, such as someone from an INCOSE chapter or an online systems engineering community, is a welcome extra.</p>
+</section>
+
+<section style="background:#1f1d1a;color:#f5f3ee;padding:44px;display:flex;flex-direction:column;gap:24px">
+  <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#b9b2a5;letter-spacing:.06em;text-transform:uppercase">11 · After week 52</div>
+  <h2 style="font-family:'Source Serif 4',serif;font-weight:400;font-size:34px;margin:0;max-width:26ch">Bridge to the M.Sc. and Principal</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:28px">
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-family:'Source Serif 4',serif;font-size:19px">Portfolio as evidence</span><span style="font-size:14px;line-height:1.6;color:#d6d0c5">Twelve public artifacts, a paper and a recorded defense, all on one system, show what you can do as a Principal Technical Lead.</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-family:'Source Serif 4',serif;font-size:19px">Get certified</span><span style="font-family:'IBM Plex Sans';font-size:14px;line-height:1.6;color:#d6d0c5">INCOSE ASEP and SysML exams map closely to C2 and E1.</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-family:'Source Serif 4',serif;font-size:19px">M.Sc. 2028–29</span><span style="font-size:14px;line-height:1.6;color:#d6d0c5">Bring the article as a thesis seed. If you target MIT SDM or a similar program, this year already covers much of its core. Ask about exemptions for prior coursework, such as your JHU healthcare SE courses. If you transfer to the Greater Toronto Area, check employer-funded options.</span></div>
+  </div>
+</section>
+
+</div>
+</sc-if>
+
+<sc-if value="{{ isTracker }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:40px">
+
+<div style="display:flex;flex-direction:column;gap:20px">
+  <h1 style="font-family:'Source Serif 4',serif;font-weight:400;font-size:44px;margin:0;letter-spacing:-.01em">My tracker</h1>
+  <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:end">
+    <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#6a655c">Start date
+      <input type="date" value="{{ startVal }}" onChange="{{ setStart }}" style="font-size:15px;padding:8px 10px;border:1px solid #c9c3b7;background:#fbfaf7;color:#1f1d1a">
+    </label>
+    <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#6a655c;min-width:260px">Anchor region
+      <input type="text" value="{{ regionVal }}" onChange="{{ setRegion }}" placeholder="e.g. a region with open hospital data" style="font-size:15px;padding:8px 10px;border:1px solid #c9c3b7;background:#fbfaf7;color:#1f1d1a">
+    </label>
+    <span style="font-size:13px;color:#6a655c;padding-bottom:10px">Saved in this browser automatically.</span>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
+  <div style="border:1px solid #d8d3c8;background:#fbfaf7;padding:18px 20px;display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;color:#6a655c">Current week</span><span style="font-family:'Source Serif 4',serif;font-size:30px">{{ curLabel }}</span></div>
+  <div style="border:1px solid #d8d3c8;background:#fbfaf7;padding:18px 20px;display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;color:#6a655c">Weeks completed</span><span style="font-family:'Source Serif 4',serif;font-size:30px">{{ weeksDone }} / 52</span><div style="height:4px;background:#e6e2d9"><div style="height:4px;background:oklch(0.5 0.13 35);width:{{ weeksPct }}"></div></div></div>
+  <div style="border:1px solid #d8d3c8;background:#fbfaf7;padding:18px 20px;display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;color:#6a655c">Hours logged vs. planned</span><span style="font-family:'Source Serif 4',serif;font-size:30px">{{ hoursLogged }} / {{ hoursPlanned }}</span><div style="height:4px;background:#e6e2d9"><div style="height:4px;background:#1f1d1a;width:{{ hoursPct }}"></div></div></div>
+  <div style="border:1px solid #d8d3c8;background:#fbfaf7;padding:18px 20px;display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;color:#6a655c">Artifacts passed</span><span style="font-family:'Source Serif 4',serif;font-size:30px">{{ artsPassed }} / {{ modCount }}</span></div>
+  <div style="border:1px solid #d8d3c8;background:#fbfaf7;padding:18px 20px;display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;color:#6a655c">Readings done</span><span style="font-family:'Source Serif 4',serif;font-size:30px">{{ readsDone }} / {{ readsTotal }}</span></div>
+</div>
+
+<div style="display:flex;flex-direction:column;border-top:2px solid #1f1d1a">
+  <sc-for list="{{ tmods }}" as="m" hint-placeholder-count="4">
+    <div style="border-bottom:1px solid #d8d3c8;display:flex;flex-direction:column">
+      <div onClick="{{ m.toggleT }}" style="display:grid;grid-template-columns:48px minmax(0,1fr) 140px 28px;gap:16px;align-items:center;padding:18px 0;cursor:pointer">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#6a655c">{{ m.code }}</span>
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <span style="font-family:'Source Serif 4',serif;font-size:20px;line-height:1.25">{{ m.title }}</span>
+          <span style="font-size:13px;color:#6a655c">{{ m.range }} · {{ m.dateRange }}{{ m.nowTag }}</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#4a463f">{{ m.doneCount }}/{{ m.weekCount }} wks · {{ m.logged }}/{{ m.hours }} h</span>
+          <div style="height:4px;background:#e6e2d9"><div style="height:4px;background:oklch(0.5 0.13 35);width:{{ m.pct }}"></div></div>
+        </div>
+        <span style="color:oklch(0.5 0.13 35);font-size:20px;text-align:center">{{ m.signT }}</span>
+      </div>
+      <sc-if value="{{ m.openT }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:28px;padding:0 0 28px 64px">
+          <div style="display:flex;flex-direction:column">
+            <sc-for list="{{ m.rows }}" as="w" hint-placeholder-count="3">
+              <div style="display:flex;flex-direction:column;border-top:1px solid #e6e2d9;background:{{ w.rowBg }}">
+                <div style="display:grid;grid-template-columns:32px 56px minmax(0,1fr) 84px 80px;gap:12px;align-items:center;padding:12px 8px">
+                  <button onClick="{{ w.toggle }}" aria-label="Mark week done" style="width:22px;height:22px;border:1.5px solid #1f1d1a;background:{{ w.boxBg }};color:#f5f3ee;cursor:pointer;font-size:13px;line-height:1;padding:0">{{ w.mark }}</button>
+                  <div style="display:flex;flex-direction:column;gap:2px"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:oklch(0.5 0.13 35)">Wk {{ w.n }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#6a655c">{{ w.date }}</span></div>
+                  <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:500;line-height:1.35;text-decoration:{{ w.strike }}">{{ w.topic }}</span><span style="font-size:13px;color:#4a463f;line-height:1.4">{{ w.task }}</span></div>
+                  <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#6a655c"><input type="number" min="0" step="0.5" placeholder="0" value="{{ w.hoursVal }}" onChange="{{ w.setHours }}" style="width:52px;padding:6px;border:1px solid #c9c3b7;background:#fbfaf7;font-size:14px;color:#1f1d1a">h</label>
+                  <button onClick="{{ w.toggleNote }}" style="font:500 12px 'IBM Plex Sans';padding:6px 8px;border:1px solid #c9c3b7;background:transparent;color:#1f1d1a;cursor:pointer" style-hover="border-color:#1f1d1a">{{ w.noteLabel }}</button>
+                </div>
+                <sc-if value="{{ w.noteOpen }}" hint-placeholder-val="{{ false }}">
+                  <div style="padding:0 8px 14px 112px">
+                    <textarea value="{{ w.note }}" onChange="{{ w.setNote }}" placeholder="What did I learn? What was hard? What will I do differently next week?" rows="4" style="width:100%;padding:10px 12px;border:1px solid #c9c3b7;background:#fbfaf7;font-size:14px;line-height:1.5;color:#1f1d1a;resize:vertical"></textarea>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:32px">
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#6a655c">Readings</span>
+              <sc-for list="{{ m.reads }}" as="r" hint-placeholder-count="3">
+                <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid #e6e2d9">
+                  <span style="font-size:14px;line-height:1.4">{{ r.title }}</span>
+                  <button onClick="{{ r.cycle }}" style="font:500 12px 'IBM Plex Mono';padding:5px 10px;border:1px solid {{ r.bd }};background:{{ r.bg }};color:{{ r.fg }};cursor:pointer;min-width:78px">{{ r.label }}</button>
+                </div>
+              </sc-for>
+            </div>
+            <div style="background:#ebe7de;padding:18px;display:flex;flex-direction:column;gap:14px">
+              <div style="display:flex;justify-content:space-between;gap:12px;align-items:start">
+                <div style="display:flex;flex-direction:column;gap:4px">
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:oklch(0.45 0.13 35)">Artifact</span>
+                  <span style="font-size:14px;line-height:1.5">{{ m.artifact }}</span>
+                  <span style="font-size:13px;line-height:1.5;color:#4a463f"><strong style="font-weight:600;color:#1f1d1a">Stretch:</strong> {{ m.stretch }}</span>
+                </div>
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;padding:4px 8px;background:{{ m.statusBg }};color:{{ m.statusFg }};white-space:nowrap">{{ m.status }}</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <sc-for list="{{ m.dims }}" as="d" hint-placeholder-count="4">
+                  <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center">
+                    <span style="font-size:13px">{{ d.name }}</span>
+                    <div style="display:flex;gap:4px">
+                      <sc-for list="{{ d.btns }}" as="b" hint-placeholder-count="4">
+                        <button onClick="{{ b.set }}" style="width:30px;height:30px;border:1px solid #1f1d1a;background:{{ b.bg }};color:{{ b.fg }};font:500 13px 'IBM Plex Mono';cursor:pointer">{{ b.v }}</button>
+                      </sc-for>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#4a463f">Average {{ m.avg }}</span>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </sc-for>
+</div>
+
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;defaultView&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;handbook&quot;,&quot;tracker&quot;],&quot;default&quot;:&quot;handbook&quot;,&quot;tsType&quot;:&quot;'handbook'|'tracker'&quot;},&quot;showReadings&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;}}">
+const KEY = 'sa12-tracker-v3';
+const ACC = 'oklch(0.5 0.13 35)';
+const mk = (code,q,short,title,mit,summary,tools,weeks,readings,stretch,ai,artifact) => ({ code,q,short,title,mit,summary,tools,weeks,readings,stretch,ai,artifact,hours:weeks.length*10 });
+const MODS = [
+ mk("F0",0,"AI-Native Toolkit","AI-Native Engineering Toolkit","Foundation · prerequisite","Set up the computational and AI toolkit used all year, and learn how LLMs, retrieval and agents fail.","Python, Jupyter, Git, Claude Code / an LLM API, SimPy",[["Python, Jupyter & Git for engineers", "Create the public repo `drone-network` with the folder structure from CLAUDE.md; first notebook loads open hospital-location data for one region."], ["LLMs, retrieval & agents as engineering tools", "Build a small retrieval assistant over FAA Part 107 / EASA SORA text; log every wrong answer it gives."], ["Discrete-event simulation with SimPy + AI pair-programming", "Pair with Claude Code on a SimPy model of 3 drones serving 5 hospitals; write tests for every function it wrote."]],["Python for Everybody — py4e.com (free)", "Software Carpentry — Version Control with Git (free)", "SimPy documentation & examples (free)", "Anthropic documentation — prompt engineering, tool use, evaluations (free)", "MIT OCW 6.0001 Introduction to Computer Science and Programming in Python (free)"],"Publish a short post: “what my retrieval assistant got wrong about drone regulation”.","AI as subject and tool: what models can and can’t do, and how to evaluate them before trusting them.","Public repo with notebook template, retrieval assistant, first SimPy model and AI-use log."),
+ mk("C1",1,"Core I · Architecture","Core I — System Architecture & Managing Complexity","cf. MIT EM.411","Describe the architecture of existing systems and generate new ones; manage complexity; drive ambiguity out early.","Python (NetworkX), draw.io, LLM",[["Systems thinking: emergence, feedback, boundaries", "Causal loop diagram: demand, fleet size, delivery time, hospital adoption, community noise complaints."], ["Form, function and concept", "Define the network’s primary value-delivering function and sketch form for 3 existing operators from public information."], ["Decomposition & managing complexity", "Decompose the network two levels deep (fleet, hubs, UTM/airspace, dispatch software, hospital interface); compute a simple complexity metric."], ["Architecture as decisions; driving ambiguity upstream", "List 10 architectural decisions (vehicle type, hub-and-spoke vs mesh, drop vs land, battery swap vs charge, autonomy level…) with options."], ["Creativity: concept generation with AI", "Have Claude generate 20 concepts from the morphological matrix; prune to 3 by hand; document what the AI missed."], ["DSM, modularity & change propagation", "Build and cluster a component DSM in Python (NetworkX); trace how a payload-mass change propagates."], ["Critique & architecture description", "Claude runs a hostile peer critique; write the architecture description and decision log."]],["MIT OCW ESD.34 System Architecture (free — verify availability)", "SEBoK — Part 3: System Architecture (free)", "NASA Systems Engineering Handbook, ch. 4 (free)", "Meadows — “Leverage Points: Places to Intervene in a System” (free essay)", "DSMweb.org — DSM tutorials (free)"],"Write a public architecture teardown of one real drone-delivery operator from public sources.","AI as concept generator and critic, and the architectural question of where learned components (detect-and-avoid, dispatch optimization) belong.","Architecture description: 3 concepts, DSM, complexity metric, decision log. Mentor review required."),
+ mk("C2",1,"Core II · Systems Eng.","Core II — Systems Engineering","cf. MIT EM.412","Turn concepts into detailed designs through SE processes: lifecycle, ConOps, requirements, interfaces, V&V, risk.","Markdown, spreadsheet, draw.io, LLM",[["Lifecycle models & aviation certification paths", "Map the V-model onto a drone-operator approval path (Part 107 waivers / Part 108 / EASA specific category). Verify current regulatory status."], ["ConOps & stakeholder needs", "Claude role-plays 4 stakeholders (hospital lab manager, pilot-in-command, regulator, neighbor); write a 3-page ConOps."], ["Requirements with AI quality checks", "Write 30 requirements; build an LLM checker against NASA requirement-writing rules; measure its precision vs your own review."], ["Interfaces & N² diagrams", "N² of drone ↔ hub ↔ dispatch ↔ UTM ↔ hospital; flag 5 highest-risk interfaces."], ["Integration & V&V strategy", "V&V plan incl. simulation, flight test and how AI-generated test code is verified."], ["Risk with SORA & complexity", "Run a JARUS/EASA SORA assessment for one route; 15-entry risk register."]],["NASA Systems Engineering Handbook (free)", "NASA SE Handbook Appendix C — How to Write a Good Requirement (free)", "JARUS SORA 2.5 & EASA guidance (free)", "FAA — Part 107 and BVLOS (Part 108) rulemaking pages (free; check current status)", "MIT OCW 16.842 Fundamentals of Systems Engineering (free)"],"Open-source your requirements checker with a precision/recall report.","AI as requirements reviewer, trace-link suggester and test generator — with measured precision, not trust.","ConOps, requirements + trace matrix, N², V&V plan, SORA assessment."),
+ mk("C3",1,"Core III · Project Mgmt","Core III — Project & Program Management","cf. MIT EM.413","Plan, budget and manage development projects in a larger organization: charter, rework cycle, uncertainty as opportunity.","Python, PySD or SimPy",[["Charter & strategic value", "Write a project charter linking the drone network to a regional health system’s strategy."], ["The rework cycle (system dynamics)", "Model the rework cycle in Python (PySD or plain ODEs); test late-integration scenarios."], ["Uncertainty as opportunity: real options", "Identify 3 real options (e.g. add hubs later, vehicle upgrade path) and value one."], ["Distributed teams & portfolios", "Map the multi-organization program (operator, hospitals, OEM, regulator) and its coordination costs."]],["MIT OCW 15.871 Introduction to System Dynamics (free)", "MIT OCW ESD.71 Engineering Systems Analysis for Design — real options (free)", "PySD documentation (free)", "PMI / NASA project management handbooks — free excerpts"],"Publish the rework model as a notebook others can run.","AI for schedule-risk forecasting and status synthesis; how AI tools change team size and rework dynamics.","Charter, rework simulation, real-options valuation."),
+ mk("C4",1,"Core Studio","Core Studio — Team Design Sprint","cf. SDM studio project","Lead a short team challenge on a real problem, with structured peer review and debrief.","Slides, whiteboard, Claude as a simulated team",[["Sprint kickoff with an AI team", "Claude plays a 4-person team (ops lead, regulator-liaison, hardware engineer, clinician); you facilitate a sprint on: “night-time blood delivery in winter”."], ["Sprint deliverable, peer review & debrief", "Deliver a recommendation deck; Claude scores it as 3 different reviewers; write a debrief on facilitation."]],["GV Design Sprint resources (free)", "MIT OCW — team & leadership lectures in SDM-related courses (free)"],"If possible, repeat the sprint with 2–3 real people online.","An AI team as practice ground for facilitation; reflect on what a real team would have done differently.","Recommendation deck, review scores, facilitation reflection."),
+ mk("E1",2,"MBSE + AI","Model-Based Engineering with SysML v2 & AI","cf. MIT EM.420","Build a full system model, link it to requirements and analysis; understand MBSE adoption.","SysML v2 pilot implementation or Capella, Git, LLM",[["MBSE value, adoption & SysML v2 setup", "Install the SysML v2 pilot implementation (Jupyter kernel) or Capella; model 3 parts."], ["Operational & system analysis", "Model actors, use cases and functional chains for a delivery mission."], ["Logical & physical architecture with AI assist", "Have Claude draft SysML v2 text from your requirements; review, correct, commit."], ["Model review & digital thread", "Link requirements and SimPy parameters; generate documentation from the model."]],["Systems-Modeling/SysML-v2-Release on GitHub — spec, training material, pilot implementation (free)", "Eclipse Capella documentation & tutorials (free)", "OMG SysML v2 overview (free)", "SEBoK — Model-Based Systems Engineering (free)"],"Publish the SysML v2 model with a README as a reusable example.","SysML v2’s textual notation lets LLMs read, draft and check models; you stay the reviewer of record.","Version-controlled system model + generated docs. Mentor review required."),
+ mk("M1",3,"Tech Roadmapping","Technology Roadmapping & Strategy","cf. MIT EM.427","S-curves, improvement rates and multi-year R&D roadmaps.","Python, spreadsheet, LLM with web search",[["S-curves & technology improvement rates", "Plot improvement data for batteries (Wh/kg), small motors, edge-AI compute and detect-and-avoid sensors."], ["Roadmaps & R&D portfolios", "Two-level roadmap (network capabilities ↔ technologies) for 2027–2032."], ["AI-assisted technology scouting", "Use Claude with web search to scout patents/papers on one technology; verify every source."]],["MIT Technology Roadmapping & Development course (edX, audit — verify)", "Our World in Data — technology cost/performance datasets (free)", "Magee, Singh et al. — technology improvement rate papers (open access)"],"Publish the roadmap as a one-page visual.","AI for scouting; AI itself as the fastest-moving technology on your roadmap.","Technology roadmap with improvement-rate evidence."),
+ mk("E2",2,"Models, MDO & Flexibility","Modeling, Optimization & Design Flexibility","cf. MIT EM.428 · 1.146","Physical models, ML surrogates, tradespace exploration and valuing flexibility.","OpenModelica, Python, scikit-learn",[["Physical modeling in Modelica", "OpenModelica model of drone energy: battery, motors, payload, wind."], ["ML surrogate models", "Train a scikit-learn surrogate on Modelica runs; compare speed and error."], ["Tradespace & multidisciplinary optimization", "Explore 1,000+ network variants (fleet size, vehicle class, hub count); Pareto front of delivery time vs cost."], ["Flexibility & real options in design", "Monte Carlo on demand growth: value a modular hub design."]],["MIT OCW 16.888 Multidisciplinary System Design Optimization (free)", "Modelica by Example — Tiller (free online)", "OpenModelica documentation (free)", "scikit-learn documentation (free)", "NASA-STD-7009 Models & Simulations (free)"],"Release the tradespace notebook with interactive plots.","ML surrogates make tradespace exploration fast enough to use live in design reviews.","Validated model, surrogate, tradespace report, flexibility valuation."),
+ mk("M2",3,"R&D Economics & Analytics","R&D Economics & Analytics","cf. MIT 15.013 · 15.071","R&D ROI, make-vs-buy, and analytics on operational data.","Python, spreadsheet",[["Economics: NPV, unit economics, make vs. buy", "Cost per delivery model; make-vs-buy for the dispatch software."], ["Analytics & ML on operational data", "Predict delivery demand from synthetic or open hospital data."], ["Economics of AI in R&D", "Estimate ROI of the AI tools you used this year, including verification time."]],["MIT OCW 15.401 Finance Theory I (free)", "The Analytics Edge — MITx on edX (audit — verify)", "Agrawal, Gans & Goldfarb — Prediction Machines summaries & talks (free)"],"Publish the unit-economics model.","Prediction is getting cheap; judgment isn’t. Value AI by the decisions it changes.","Unit-economics model, demand-analytics notebook, AI ROI case."),
+ mk("E3",2,"AI Systems & Safety","AI-Enabled Systems, Safety & Assurance","cf. MIT 2.156 · STAMP","Learned components as uncertain subsystems, contained through STPA and assurance.","STPA worksheets, Python",[["ML components & their failure modes", "Locate AI in the network (detect-and-avoid, dispatch, landing-zone vision); list failure modes and monitors."], ["STPA hazard analysis", "Control structure for drone–dispatcher–UTM–hospital; unsafe control actions."], ["Regulating AI in aviation", "Study EASA AI guidance for machine-learning applications; draft an assurance argument."], ["Human–AI teaming & safety case", "Define the remote pilot’s role at 1:20 drones; write the AI component spec and safety case."]],["Leveson — Engineering a Safer World (free, MIT Press open access)", "Leveson & Thomas — STPA Handbook (free)", "Kästner — Machine Learning in Production (free online book)", "EASA — AI Roadmap & concept paper for ML applications (free)"],"Publish the STPA analysis as an open case study.","AI as the subject: what changes when part of the system learns, drifts and must be assured.","STPA analysis, AI component spec, assurance case."),
+ mk("M3",3,"Enterprise & Innovation","Enterprise Architecture & Leading Innovation","cf. MIT EM.429 · 15.128","Architect the organization as carefully as the product; lead deep tech to market.","ARIES framework, slides",[["Enterprises as systems (ARIES)", "Map the operator enterprise: strategy, process, organization, information, knowledge."], ["Architecting the AI-augmented organization", "Design the ops organization when agents handle dispatch and monitoring; which roles change?"], ["Deep tech through regulation & market", "Path from pilot program to regional scale: approvals, hospital contracts, community acceptance."]],["MIT OCW ESD.38J Enterprise Architecting (free — verify availability)", "Team Topologies — key concepts (free site)", "One Useful Thing — Ethan Mollick (free newsletter)"],"Write a public essay on the AI-augmented operations organization.","AI as organizational change: teams, roles and decision rights when agents do the work.","Enterprise architecture + transformation proposal."),
+ mk("T1",4,"Thesis","Thesis: Article, Release & Defense","cf. MIT SDM thesis","An original contribution where technical and management issues interact, written as a paper and defended.","LaTeX or Markdown, Git, slides",[["Question & proposal", "Choose a question (see thesis_ideas); 1-page proposal; Claude reviews as advisor."], ["Literature: AI-assisted, human-verified", "20–30 sources from Google Scholar / arXiv / MIT DSpace; verify every citation yourself."], ["Method & data", "Define method: model study, case study or design science."], ["Analysis I", "Run analysis; first figures."], ["Analysis II", "Sensitivity, threats to validity."], ["Draft", "6–10 page paper in IEEE or INCOSE format."], ["Open-source release", "Clean repo: README, license, reproducible runs."], ["Review", "Claude reviews as 3 reviewers (methods, domain, editor); revise."], ["Defense & publish", "Oral defense with Claude as committee (/defend); publish everything."]],["MIT DSpace — SDM theses (free)", "Google Scholar, arXiv (free)", "SEBoK (free)", "Purdue OWL — academic writing (free)"],"Submit to INCOSE IS, IEEE SysCon, or publish on arXiv/your site.","AI speeds search, code and editing; the question, judgment and claims are yours — and AI use is disclosed.","Paper, open-source release, portfolio page, recorded defense.")
+];
+const TRACKS = [['Foundation','AI-native toolkit'],['Integrated Core','Architecture · SE · PM · teams'],['Engineering Depth','MBSE · MDO · AI safety'],['Management Foundation','Roadmaps · economics · enterprise'],['Thesis','Research & defense']];
+const ANCHORS = [
+ { slot:"el-vehicle", ph:"Photo: multicopter, fixed-wing or VTOL delivery drone", tag:"Vehicles · payload", name:"Drones and cold chain", why:"Vehicle class, payload mass and cold-chain integrity for blood products drive the energy and safety trade-offs.", skills:["Modelica", "Tradespace", "Energy"] },
+ { slot:"el-hub", ph:"Photo: launch/recovery hub with charging or battery swap", tag:"Infrastructure", name:"Hubs", why:"Launch and recovery, charging or battery swap, and hub-and-spoke versus mesh placement.", skills:["SimPy", "Real options", "Siting"] },
+ { slot:"el-dispatch", ph:"Photo: dispatch dashboard or fleet map", tag:"Software · AI", name:"Dispatch and fleet software", why:"Scheduling, routing and the make-versus-buy question; a natural home for learned components.", skills:["Optimization", "Make vs buy", "AI dispatch"] },
+ { slot:"el-utm", ph:"Photo: airspace map or UTM interface", tag:"Airspace · regulation", name:"UTM and airspace integration", why:"BVLOS rules, SORA, detect-and-avoid and the regulator as a stakeholder.", skills:["SORA", "Part 107/108", "DAA"] },
+ { slot:"el-ops", ph:"Photo: remote operations center", tag:"Operations · people", name:"Ops center and remote pilots", why:"Autonomy level against pilot-to-drone ratio, and how roles change when agents monitor the fleet.", skills:["STPA", "Human–AI teaming", "Org design"] },
+ { slot:"el-hospital", ph:"Photo: hospital lab receiving a delivery", tag:"Stakeholders", name:"Hospital interfaces", why:"Lab and pharmacy staff, clinicians and the community: adoption, noise and the value case.", skills:["ConOps", "N²", "Economics"] }
+];
+const QCOL = ['oklch(0.87 0.03 90)','oklch(0.84 0.07 35)','oklch(0.84 0.07 250)','oklch(0.84 0.07 160)','oklch(0.84 0.07 75)'];
+const VB = [['Needs',9,8],['Reqs',18,30],['Arch.',27,52],['Design',35,74],['Build',50,94],['Unit test',65,74],['Integr.',73,52],['Verify',82,30],['Validate',91,8]];
+const DSM = (() => { const g=[[0,3],[3,6],[6,9]], blk=i=>g.findIndex(b=>i>=b[0]&&i<b[1]); const off=['0-7','4-1','8-2','2-5']; const out=[];
+  for(let i=0;i<9;i++)for(let j=0;j<9;j++){ const same=blk(i)===blk(j), h=(i*7+j*3)%5;
+    out.push(i===j?{bg:'#1f1d1a',t:String.fromCharCode(65+i)}:off.includes(i+'-'+j)?{bg:'oklch(0.55 0.15 35)',t:''}:same&&h<4?{bg:'oklch(0.72 0.06 160)',t:''}:{bg:'#ebe7de',t:''}); } return out; })();
+const PARETO = (() => { const pts=[]; let s=7; const r=()=>{ s=(s*9301+49297)%233280; return s/233280; };
+  for(let i=0;i<46;i++){ const x=0.05+r()*0.9; const cap=Math.sqrt(x)*0.95; const y=cap*(0.35+r()*0.65); pts.push([x,y]); }
+  [[0.08,0.27],[0.2,0.42],[0.35,0.56],[0.5,0.67],[0.66,0.77],[0.82,0.86],[0.95,0.92]].forEach(p=>pts.push([...p,1]));
+  return pts.map(p=>({x:(p[0]*92+4)+'%',y:(p[1]*90+3)+'%',bg:p[2]?'oklch(0.55 0.15 35)':'#b9b2a5',s:p[2]?'11px':'7px'})); })();
+const DIMS = [
+ { name:'Correctness', q:'Methods applied properly; numbers, notation and models check out.' },
+ { name:'Completeness & consistency', q:'Nothing missing at the stated level; views agree with each other.' },
+ { name:'Reasoning', q:'Decisions explicit, alternatives considered, trade-offs justified.' },
+ { name:'Communication', q:'A senior engineer could act on it without asking you questions.' },
+ { name:'AI use', q:'AI help disclosed, outputs verified, and you can defend every claim without it.' }
+];
+const RS = [{label:'To read',bg:'transparent',fg:'#4a463f',bd:'#c9c3b7'},{label:'Reading',bg:'#ebe7de',fg:'#1f1d1a',bd:'#1f1d1a'},{label:'Done',bg:'#1f1d1a',fg:'#f5f3ee',bd:'#1f1d1a'}];
+
+class Component extends DCLogic {
+  state = { view: null, open: { C1: true }, openT: null, note: null, t: { start: '', region: '', w: {}, a: {}, r: {} } };
+  componentDidMount() {
+    try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) this.setState({ t: { ...this.state.t, ...s.t }, view: s.view || null }); } catch (e) {}
+  }
+  persist() { try { localStorage.setItem(KEY, JSON.stringify({ t: this.state.t, view: this.state.view })); } catch (e) {} }
+  upd(fn) { const t = JSON.parse(JSON.stringify(this.state.t)); fn(t); this.setState({ t }, () => this.persist()); }
+  fmt(d) { return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+  renderVals() {
+    const view = this.state.view || this.props.defaultView || 'handbook';
+    const t = this.state.t, open = this.state.open;
+    const start = t.start ? new Date(t.start + 'T00:00:00') : null;
+    const cur = start ? Math.max(0, Math.min(52, Math.floor((Date.now() - start) / 6048e5) + 1)) : 0;
+    const wkDate = n => start ? this.fmt(new Date(start.getTime() + (n - 1) * 6048e5)) : '—';
+    let n0 = 1, weeksDone = 0, hoursLogged = 0, artsPassed = 0, readsDone = 0, readsTotal = 0;
+    const mods = MODS.map(m => {
+      const first = n0; n0 += m.weeks.length; const last = n0 - 1;
+      const range = first === last ? `Wk ${first}` : `Wk ${first}–${last}`;
+      const isNow = cur >= first && cur <= last;
+      const openT = this.state.openT ? this.state.openT === m.code : (isNow || (!cur && m.code === 'F0'));
+      let doneCount = 0, logged = 0;
+      const rows = m.weeks.map((w, i) => {
+        const n = first + i, s = t.w[n] || {};
+        if (s.done) doneCount++; logged += +s.h || 0;
+        const noteOpen = this.state.note === n;
+        return { n, topic: w[0], task: w[1], date: wkDate(n), mark: s.done ? '✓' : '', boxBg: s.done ? '#1f1d1a' : 'transparent', strike: s.done ? 'line-through' : 'none',
+          rowBg: n === cur ? '#ece6da' : 'transparent', hoursVal: s.h ?? '', note: s.note || '', noteOpen, noteLabel: noteOpen ? 'Close' : (s.note ? 'Note ●' : 'Note'),
+          toggle: e => { e.stopPropagation(); this.upd(x => { x.w[n] = { ...(x.w[n] || {}), done: !s.done }; }); },
+          setHours: e => { const v = e.target.value; this.upd(x => { x.w[n] = { ...(x.w[n] || {}), h: v }; }); },
+          setNote: e => { const v = e.target.value; this.upd(x => { x.w[n] = { ...(x.w[n] || {}), note: v }; }); },
+          toggleNote: () => this.setState({ note: noteOpen ? null : n }) };
+      });
+      weeksDone += doneCount; hoursLogged += logged;
+      const reads = m.readings.map((r, i) => { const k = m.code + '-' + i, st = t.r[k] || 0; readsTotal++; if (st === 2) readsDone++;
+        return { title: r, ...RS[st], cycle: () => this.upd(x => { x.r[k] = (st + 1) % 3; }) }; });
+      const sc = (t.a[m.code] && t.a[m.code].s) || [0, 0, 0, 0, 0];
+      const scored = sc.filter(v => v > 0), avgN = scored.length ? scored.reduce((a, b) => a + b, 0) / scored.length : 0;
+      const pass = scored.length === DIMS.length && avgN >= 3 && Math.min(...sc) >= 2; if (pass) artsPassed++;
+      const status = pass ? 'Passed' : scored.length === DIMS.length ? 'Revise' : scored.length ? 'Scoring' : 'Not started';
+      const dims = DIMS.map((d, di) => ({ name: d.name, btns: [1, 2, 3, 4].map(v => ({ v, bg: sc[di] === v ? '#1f1d1a' : (sc[di] > v ? '#d8d3c8' : 'transparent'), fg: sc[di] === v ? '#f5f3ee' : '#1f1d1a',
+        set: () => this.upd(x => { const cur2 = (x.a[m.code] && x.a[m.code].s) || [0, 0, 0, 0, 0]; cur2[di] = cur2[di] === v ? 0 : v; x.a[m.code] = { s: cur2 }; }) })) }));
+      return { ...m, color: QCOL[m.q], trackName: TRACKS[m.q][0], range, weekCount: m.weeks.length, weeks: rows, rows, reads, dims, open: !!open[m.code], sign: open[m.code] ? '−' : '+',
+        toggle: () => this.setState(s => ({ open: { ...s.open, [m.code]: !s.open[m.code] } })),
+        openT, signT: openT ? '−' : '+', toggleT: () => this.setState({ openT: openT ? 'none' : m.code }),
+        dateRange: start ? `${wkDate(first)} – ${this.fmt(new Date(start.getTime() + (last - 1) * 6048e5 + 6 * 864e5))}` : 'set a start date',
+        nowTag: isNow ? ' · current' : '', doneCount, logged: Math.round(logged * 10) / 10, pct: Math.round(doneCount / m.weeks.length * 100) + '%',
+        avg: avgN ? avgN.toFixed(1) + ' / 4' : '—', status, statusBg: pass ? ACC : status === 'Revise' ? '#1f1d1a' : 'transparent', statusFg: pass || status === 'Revise' ? '#f5f3ee' : '#4a463f' };
+    });
+    const planned = cur ? cur * 10 : 520;
+    const setView = v => this.setState({ view: v }, () => this.persist());
+    return {
+      isHandbook: view === 'handbook', isTracker: view === 'tracker',
+      hbBg: view === 'handbook' ? '#1f1d1a' : 'transparent', hbFg: view === 'handbook' ? '#f5f3ee' : '#1f1d1a',
+      trBg: view === 'tracker' ? '#1f1d1a' : 'transparent', trFg: view === 'tracker' ? '#f5f3ee' : '#1f1d1a',
+      showHandbook: () => setView('handbook'), showTracker: () => setView('tracker'),
+      showReadings: this.props.showReadings ?? true,
+      anchors: ANCHORS, rubric: DIMS, mods, tmods: mods, dsm: DSM, pareto: PARETO,
+      vBoxes: VB.map((b,i)=>({ t:b[0], x:b[1]+'%', y:b[2]+'%', bg: i<4?'oklch(0.84 0.07 75)':i===4?'#1f1d1a':'oklch(0.84 0.07 35)', fg: i===4?'#f5f3ee':'#1f1d1a' })),
+      quarters: TRACKS.map((q, i) => { const ms = mods.filter(m => m.q === i); const h = ms.reduce((a, m) => a + m.hours, 0); return { label: q[0], name: q[0], color: QCOL[i], range: `${h} h · ${q[1]}`, mods: ms }; }),
+      modCount: MODS.length,
+      bars: [
+        { label: 'MIT SDM M.S.', unit: '114 units', segs: [['Core',36,1],['Eng. depth',12,2],['Mgmt foundation',12,3],['Eng. electives',15,2],['Mgmt electives',15,3],['Thesis',24,4]].map(x => ({ t: x[0], v: x[1], n: x[1] + 'u', c: QCOL[x[2]] })) },
+        { label: 'This program', unit: '520 hours', segs: [['AI toolkit',30,0],['Core',190,1],['Engineering',120,2],['Management',90,3],['Thesis',90,4]].map(x => ({ t: x[0], v: x[1], n: x[1] + 'h', c: QCOL[x[2]] })) }
+      ],
+      pillars: [
+        { code:'C1', c:'oklch(0.52 0.16 300)', name:'System Architecture', obj:'Describe the architecture of existing systems and generate the architecture of new ones.', here:'concept generation, complexity, driving ambiguity upstream.' },
+        { code:'C2', c:'oklch(0.56 0.18 30)', name:'Systems Engineering', obj:'Turn high-level concepts into detailed designs through systems engineering processes.', here:'certification paths, ConOps, requirements, interfaces, V&V, SORA risk.' },
+        { code:'C3', c:'oklch(0.55 0.14 140)', name:'Project Management', obj:'Plan, budget and manage development projects within a larger organization.', here:'charters, rework cycle, real options, distributed teams.' },
+        { code:'C4', c:'oklch(0.52 0.13 240)', name:'Teamwork', obj:'Lead and work in diverse short-term teams; give and take peer review.', here:'facilitating a simulated team sprint, hostile critique in C1, weekly reflection log.' },
+        { code:'S', c:'oklch(0.52 0.1 185)', name:'Studio Project', obj:'Work on a real, non-trivial challenge proposed by a sponsor.', here:'two-week sprint on night-time blood delivery in winter.' }
+      ],
+      aiLayers: [
+        { n:'01', c:'oklch(0.78 0.11 250)', t:'AI as a tool', d:'Copilots, agents, retrieval and ML surrogates used to do the engineering faster, always with a verification step and an AI-use log.', mods:['F0','C1','C2','E1','E2','T1'] },
+        { n:'02', c:'oklch(0.78 0.11 35)', t:'AI as a subsystem', d:'Learned components inside the drone network (detect-and-avoid, dispatch, landing-zone vision): where they belong, how they fail, STPA, EASA guidance and human–AI teaming.', mods:['C1','E3'] },
+        { n:'03', c:'oklch(0.78 0.11 160)', t:'AI as organizational change', d:'How agents change team size, rework dynamics, R&D economics and the shape of the engineering organization.', mods:['C3','C4','M2','M3'] }
+      ],
+      thesisIdeas: [
+        { t:"STPA of a remote-pilot / AI-dispatch control structure at 1:20 pilot-to-drone ratios", d:"Where can the pilot–dispatch–drone loop produce unsafe control actions, and which controls close the gaps?", after:"After Leveson — STPA; builds on E3" },
+        { t:"Does architectural complexity predict integration rework in drone-delivery programs?", d:"Compare complexity metrics with rework data from public or simulated programs.", after:"After Hopker — system complexity metric; Sturtevant — modular architecture" },
+        { t:"Hub-and-spoke vs mesh: a tradespace study of regional medical drone networks under demand uncertainty", d:"Which network topology holds up best when demand is uncertain?", after:"Builds on C1 decisions and E2 tradespace" },
+        { t:"Technology improvement rates and the timing of next-generation delivery vehicles", d:"What do battery, motor and DAA sensor rates imply for when to switch vehicle generations?", after:"After Singh — predicting technology performance improvements" },
+        { t:"LLM agents in systems-engineering work: measured effects on requirements quality and rework", d:"Measure what AI agents change in requirements quality and rework, using your own logs.", after:"New: AI as organizational change" },
+        { t:"Valuing flexibility in modular hub design with real options", d:"When is a modular hub worth its up-front cost?", after:"After de Neufville & Scholtes — flexibility in design" }
+      ],
+      expandAll: () => this.setState({ open: Object.fromEntries(MODS.map(m => [m.code, true])) }),
+      collapseAll: () => this.setState({ open: {} }),
+      startVal: t.start, setStart: e => { const v = e.target.value; this.upd(x => { x.start = v; }); this.setState({ openT: null }); },
+      regionVal: t.region || '', setRegion: e => { const v = e.target.value; this.upd(x => { x.region = v; }); },
+      curLabel: cur ? `${cur} / 52` : 'Not started',
+      weeksDone, weeksPct: Math.round(weeksDone / 52 * 100) + '%',
+      hoursLogged: Math.round(hoursLogged * 10) / 10, hoursPlanned: planned, hoursPct: Math.min(100, Math.round(hoursLogged / planned * 100)) + '%',
+      artsPassed, readsDone, readsTotal
+    };
+  }
+}
+</script>
+</body>
+</html>

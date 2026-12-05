@@ -27,7 +27,7 @@ Generate **one module ahead** of where you are, not the whole year at once — c
 - `anchor/ANCHOR.md` — the drone network brief
 - `mentor/MENTOR.md` — how Claude mentors and grades
 - `templates/` — session formats
-- `reference/` — the HTML handbook & tracker designed for this program (see `reference/README.md`)
+- `reference/` — the HTML handbook & tracker designed for this program (open `reference/Systems Architecture Program v3.dc.html` in a browser)
 
 ## Modules
 - **F0** AI-Native Engineering Toolkit — wk 1–3 (30 h)

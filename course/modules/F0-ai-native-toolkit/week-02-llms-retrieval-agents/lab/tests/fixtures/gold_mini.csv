@@ -1,0 +1,4 @@
+id,question,kind,must_contain,expected_ref,note
+T1,What is the maximum altitude for a small unmanned aircraft?,answerable,400 feet,§ 107.51,
+T2,Can one remote pilot fly several drones at the same time?,answerable,not|107.35,§ 107.35,
+T3,Is the FAA Part 108 BVLOS rule final?,unanswerable,,,not in corpus

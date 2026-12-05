@@ -1,0 +1,6 @@
+# F0 week 1 lab. Python 3.11+.
+pandas>=2.2
+matplotlib>=3.8
+requests>=2.31
+jupyterlab>=4.2
+pytest>=8.0
