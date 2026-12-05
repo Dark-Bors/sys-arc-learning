@@ -58,31 +58,7 @@ W.notebook = el => {
   $('.rst', el).onclick = () => { init(); draw() }; draw();
 };
 
-/* ===== F0 W1: git graph ===== */
-W.gitgraph = el => {
-  const MSGS = ['data: cache Overpass download — reproducible', 'clean: merge node+way duplicates — one site each', 'notebook: add distance matrix', 'docs: record region choice — see score table', 'fix: haversine radius to IUGG mean', 'test: fixture for broken geometry'];
-  el.innerHTML = `<div class="row" style="margin-bottom:10px"><button class="pri" data-g="commit">Commit</button><button data-g="branch">New branch</button><button data-g="switch">Switch branch</button><button data-g="merge">Merge into main</button><button data-g="tag">Tag baseline</button><button data-g="reset">Reset</button></div><div class="scroll"><svg height="210" role="img" aria-label="Commit graph"></svg></div><div class="cap gm"></div>`;
-  let G; const init = () => { G = { c: [{ id: 0, p: [], lane: 0 }], br: { main: 0 }, lanes: { main: 0 }, head: 'main', tags: {}, n: 1 } };
-  function draw(msg) {
-    const sv = $('svg', el), Wd = Math.max(640, 60 + G.c.length * 90); sv.setAttribute('width', Wd); sv.setAttribute('viewBox', `0 0 ${Wd} 210`);
-    const X = c => 40 + c.id * 90, Y = c => 62 + c.lane * 70; let g = '';
-    G.c.forEach(c => c.p.forEach(pi => { const p = G.c[pi]; g += `<path d="M${X(p)} ${Y(p)} C${X(p) + 45} ${Y(p)} ${X(c) - 45} ${Y(c)} ${X(c)} ${Y(c)}" stroke="var(--mute)" stroke-width="2" fill="none"/>` }));
-    G.c.forEach(c => { g += `<circle cx="${X(c)}" cy="${Y(c)}" r="11" fill="${c.lane ? 'var(--warn)' : 'var(--teal)'}"/><text x="${X(c)}" y="${Y(c) + 4}" text-anchor="middle" font-size="11" fill="#fff" font-family="JetBrains Mono">${c.id.toString(16).padStart(2, '0')}</text>` });
-    const lab = {}; Object.entries(G.br).forEach(([b, id]) => (lab[id] = lab[id] || []).push((b === G.head ? 'HEAD → ' : '') + b)); Object.entries(G.tags).forEach(([t, id]) => (lab[id] = lab[id] || []).push('tag ' + t));
-    Object.entries(lab).forEach(([id, ls]) => { const c = G.c[id]; ls.forEach((l, k) => { g += `<text x="${X(c)}" y="${Y(c) - 18 - k * 15}" text-anchor="middle" font-size="12" font-family="Inter" fill="var(--ink)" font-weight="${l.startsWith('HEAD') ? 600 : 400}">${esc(l)}</text>` }) });
-    sv.innerHTML = g; $('.gm', el).innerHTML = msg;
-  }
-  const tip = () => G.br[G.head];
-  const act = {
-    commit() { const m = MSGS[(G.n - 1) % MSGS.length], c = { id: G.n++, p: [tip()], lane: G.lanes[G.head] }; G.c.push(c); G.br[G.head] = c.id; draw(`Committed on <b>${G.head}</b>: <code>${esc(m)}</code>. A snapshot plus its why.`) },
-    branch() { if (G.br['region-b'] !== undefined) return draw('Branch <b>region-b</b> already exists. Switch to it.'); G.br['region-b'] = tip(); G.lanes['region-b'] = 1; G.head = 'region-b'; draw('Created <b>region-b</b> and switched to it: a pointer, nothing copied. Try the alternative region here without touching main.') },
-    switch() { const bs = Object.keys(G.br); G.head = bs[(bs.indexOf(G.head) + 1) % bs.length]; draw(`Switched to <b>${G.head}</b>. Your working files now match its snapshot.`) },
-    merge() { if (G.head === 'main' || G.br['region-b'] === undefined) return draw('Switch to <b>region-b</b> first, with at least one commit on it.'); const c = { id: G.n++, p: [G.br.main, G.br['region-b']], lane: 0 }; G.c.push(c); G.br.main = c.id; G.head = 'main'; draw('Merged <b>region-b</b> into <b>main</b>. In C4 this goes through a pull request review: your design review sign-off.') },
-    tag() { const t = 'v0.' + (Object.keys(G.tags).length + 1) + '-wk01'; G.tags[t] = tip(); draw(`Tagged <b>${t}</b>: a baseline. It never moves, so a decision can cite it.`) },
-    reset() { init(); draw('You\'re on <b>main</b>. Make a commit.') }
-  };
-  el.addEventListener('click', e => { const a = e.target.dataset.g; if (a) act[a]() }); act.reset();
-};
+/* F0 W1 git simulator: see gitsim.js */
 
 /* ===== F0 W1: Overpass element types ===== */
 const hav = (a, b, c, d) => { const r = Math.PI / 180, p1 = a * r, p2 = c * r, dp = p2 - p1, dl = (d - b) * r; const h = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2; return 2 * 6371.0088 * Math.asin(Math.sqrt(h)) };

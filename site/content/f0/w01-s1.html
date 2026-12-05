@@ -86,9 +86,11 @@
 
 <section class="band" id="s-git" data-t="Git as CM"><div class="wrap">
   <div class="col">
-    <div class="time">15 min</div>
+    <div class="time">30 min</div>
     <h2>Git is configuration management you already know</h2>
     <p>Git stores <b>snapshots</b> of the whole project, not diffs. A <b>commit</b> is a snapshot plus author, time, message and a pointer to its parent. A <b>branch</b> is a movable pointer to a commit. A <b>tag</b> is a fixed name for one commit. A <b>remote</b> (GitHub) is another copy you push to and pull from.</p>
+    <p>A change lives in four places, and every everyday command moves it from one to the next. You edit the <b>working tree</b>. <code>git add</code> puts the change in the <b>staging area</b>, which is the next snapshot. <code>git commit</code> records that snapshot in your <b>local repo</b>. <code>git push</code> sends it to <b>GitHub</b>, and <code>git fetch</code> or <code>git pull</code> bring other people's work back. <code>origin/main</code> is your laptop's memory of GitHub's main as of the last fetch, not GitHub itself.</p>
+    <p>The terminal below is a simulator. Type real commands, or use the buttons, which type the command for you. The "GitHub" buttons play a teammate and a pull-request merge, so you can see a rejected push and a merge conflict before they happen to you for real. Work through the eight quests.</p>
   </div>
   <div class="fig" data-w="gitgraph"></div>
   <div class="col">
@@ -99,6 +101,34 @@
       <tr><td>Design review sign-off</td><td>Pull request review (module C4)</td></tr>
       <tr><td>DHF index</td><td>README + <code>docs/</code></td></tr>
     </tbody></table>
+    <details class="item"><summary><b>Cheat sheet: the commands you will use every week</b></summary>
+    <table class="stack"><thead><tr><th>When</th><th>Command</th><th>What it does</th></tr></thead><tbody>
+      <tr><td>Start</td><td><code>git clone &lt;url&gt;</code></td><td>Copy a repo from GitHub, with all history, and set <code>origin</code></td></tr>
+      <tr><td>Start</td><td><code>git init</code></td><td>Make a new repo in this folder (no remote yet)</td></tr>
+      <tr><td>Look</td><td><code>git status</code></td><td>Branch, ahead/behind, staged, modified, untracked. Run it before every other command.</td></tr>
+      <tr><td>Look</td><td><code>git diff</code> · <code>git diff --staged</code></td><td>Unstaged changes · what the next commit will contain</td></tr>
+      <tr><td>Look</td><td><code>git log --oneline --graph --all</code></td><td>History of every branch as a graph</td></tr>
+      <tr><td>Daily loop</td><td><code>git add &lt;file&gt;</code> · <code>git add .</code></td><td>Stage a file · stage everything (check <code>status</code> first)</td></tr>
+      <tr><td>Daily loop</td><td><code>git commit -m "area: what — why"</code></td><td>Record the staged snapshot with its reason</td></tr>
+      <tr><td>Daily loop</td><td><code>git push</code></td><td>Send your commits to GitHub. The first time on a branch: <code>git push -u origin &lt;branch&gt;</code></td></tr>
+      <tr><td>Daily loop</td><td><code>git pull</code></td><td><code>fetch</code> + integrate. Set once how: <code>git config pull.rebase false</code> (merge) or <code>true</code> (rebase)</td></tr>
+      <tr><td>Sync</td><td><code>git fetch [--prune]</code></td><td>Download only; updates <code>origin/*</code>, never your branch</td></tr>
+      <tr><td>Branches</td><td><code>git switch -c &lt;name&gt;</code> · <code>git switch &lt;name&gt;</code></td><td>New branch and move to it · move to a branch (older form: <code>git checkout [-b]</code>)</td></tr>
+      <tr><td>Branches</td><td><code>git merge &lt;branch&gt;</code></td><td>Bring another branch's commits into this one (fast-forward or merge commit)</td></tr>
+      <tr><td>Branches</td><td><code>git rebase main</code></td><td>Replay your commits on top of main: straight history, new hashes. Only on unshared branches.</td></tr>
+      <tr><td>Branches</td><td><code>git branch -d &lt;name&gt;</code> · <code>git push origin --delete &lt;name&gt;</code></td><td>Tidy up after a merged pull request</td></tr>
+      <tr><td>Baselines</td><td><code>git tag v0.1-wk01</code> · <code>git push origin v0.1-wk01</code></td><td>Name a commit forever; tags are not pushed unless you ask</td></tr>
+      <tr><td>Interrupted</td><td><code>git stash</code> · <code>git stash pop</code></td><td>Park uncommitted work, switch, come back (<code>-u</code> also parks new files)</td></tr>
+      <tr><td>Undo</td><td><code>git restore &lt;file&gt;</code> · <code>git restore --staged &lt;file&gt;</code></td><td>Throw away an edit (gone for good) · unstage, keep the edit</td></tr>
+      <tr><td>Undo</td><td><code>git commit --amend</code></td><td>Fix the last commit, only if not pushed</td></tr>
+      <tr><td>Undo</td><td><code>git revert &lt;hash&gt;</code></td><td>New commit that undoes an old one. The safe undo for pushed work.</td></tr>
+      <tr><td>Undo</td><td><code>git reset --soft|--mixed|--hard &lt;ref&gt;</code></td><td>Move the branch back; keep changes staged · unstaged · delete them. Local work only.</td></tr>
+      <tr><td>Rescue</td><td><code>git reflog</code></td><td>Every place HEAD has been; finds "lost" commits after a reset</td></tr>
+      <tr><td>Conflict</td><td>edit file · <code>git add</code> · <code>git commit</code></td><td>Keep the right lines, remove the markers, mark resolved, conclude (<code>git merge --abort</code> to back out)</td></tr>
+      <tr><td>Avoid</td><td><code>git push --force</code></td><td>Overwrites GitHub history. If you must, use <code>--force-with-lease</code>, never on main.</td></tr>
+    </tbody></table>
+    <p class="cap">Full reference: <a href="https://git-scm.com/docs" target="_blank" rel="noopener">git-scm.com/docs</a> and the free <a href="https://git-scm.com/book/en/v2" target="_blank" rel="noopener">Pro Git book</a>, chapters 2 and 3.</p>
+    </details>
     <div class="why"><b>Commit messages are ECO descriptions.</b> The <em>why</em> is the one thing the diff can't tell you. Form: <code>area: what changed — why</code>, e.g. <code>data: drop 3 OSM duplicates — campus mapped as node+way</code>.</div>
     <div class="note"><b>Never in Git:</b> secrets (API keys), large re-downloadable data, and anything from your employer. The <code>drone-network</code> repo is public. Use <code>.gitignore</code> and an ignored <code>.env</code>.</div>
     <div data-cards><script type="application/json">[

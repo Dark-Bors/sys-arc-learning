@@ -182,3 +182,25 @@ body.has-ai .ai-off{display:none}
 .fig[data-w=missionmap]{max-width:640px}
 .listen,.mic{min-height:36px;padding:0 12px;font-size:14px;border-radius:18px;margin:0 0 10px}
 .listen{border-color:var(--teal);color:var(--teal)}.mic{margin:4px 0 8px}
+/* git simulator */
+.gsim{display:grid;gap:12px}
+.gs-areas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gs-areas>div{border:1px solid var(--rule);border-radius:10px;padding:10px 12px;background:var(--paper);position:relative}
+.gs-areas>div:not(:last-child)::after{content:"→";position:absolute;right:-9px;top:12px;color:var(--mute);font-size:14px}
+.gs-areas .gh{border-color:var(--teal);background:var(--tealbg)}
+.gs-areas h4{margin:0;font:600 14px Inter}.gs-areas small{color:var(--mute);font-size:12px}
+.gs-areas ul{list-style:none;margin:6px 0 0;padding:0;font-size:13px}.gs-areas li{margin:2px 0;overflow-wrap:anywhere}
+.gs-areas li code{font-size:12px;padding:0 4px}.gs-areas .mute{color:var(--mute)}.gs-areas .bad{color:var(--warn);font-weight:600}.gs-areas .new{color:var(--warn)}
+.gs-legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute)}
+.gs-legend .dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--teal);margin-right:6px;vertical-align:-1px}.gs-legend .dot.ghost{background:none;border:2px dashed var(--teal)}
+.gs-term{background:var(--code);color:var(--codeink);border-radius:10px;overflow:hidden}
+.gs-term pre{margin:0;padding:12px 14px;height:260px;overflow:auto;font:13px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap}
+.gs-term pre .p{color:#fff;font-weight:600}.gs-term pre .e{color:#ff9b8a}.gs-term pre .h{color:#93b8bb}.gs-term pre .o{color:#8fe0a8}.gs-term pre .g{color:#f0c070}
+.gs-term form{display:flex;gap:8px;align-items:center;border-top:1px solid #2a3b3e;padding:6px 12px}
+.gs-term .ps{font:13px "JetBrains Mono";color:#8fe0a8;white-space:nowrap}
+.gs-term input{flex:1;background:transparent;border:0;color:#fff;font:14px "JetBrains Mono";min-height:40px;outline:none}
+.gs-btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.gs-btns button{min-height:36px;padding:4px 12px;font-size:14px}
+.gs-k{font-size:12px;color:var(--mute);width:56px}
+.gs-quests summary{cursor:pointer;font-weight:600}.gs-quests ol{margin:8px 0 0;padding-left:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 20px}
+.gs-quests li small{color:var(--mute)}.gs-quests li.done b{color:var(--ok)}
+@media (max-width:760px){.gs-areas{grid-template-columns:repeat(2,minmax(0,1fr))}.gs-areas>div::after{display:none}}
