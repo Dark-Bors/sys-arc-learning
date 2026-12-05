@@ -1,0 +1,504 @@
+{
+ "program": "Systems Architecture & Engineering — Personal Master’s-level Program",
+ "start_date": "",
+ "modules": [
+  {
+   "code": "F0",
+   "track": "Foundation",
+   "title": "AI-Native Engineering Toolkit",
+   "goal": "Set up the computational and AI toolkit used all year, and learn how LLMs, retrieval and agents fail.",
+   "hours": 30,
+   "ai_lens": "AI as subject and tool: what models can and can’t do, and how to evaluate them before trusting them.",
+   "artifact": "Public repo with notebook template, retrieval assistant, first SimPy model and AI-use log.",
+   "week_start": 1,
+   "week_end": 3,
+   "weeks": [
+    {
+     "week": 1,
+     "topic": "Python, Jupyter & Git for engineers",
+     "task": "Create the public repo `drone-network` with the folder structure from CLAUDE.md; first notebook loads open hospital-location data for one region.",
+     "pages": [
+      {
+       "id": "f0-w01-s1",
+       "kind": "lesson",
+       "title": "Every number needs a history",
+       "hours": 2.5,
+       "src": "content/f0/w01-s1.html"
+      },
+      {
+       "id": "f0-w01-exam",
+       "kind": "exam",
+       "title": "Week 1 exam",
+       "hours": 1,
+       "src": "content/f0/w01-exam.json"
+      }
+     ]
+    },
+    {
+     "week": 2,
+     "topic": "LLMs, retrieval & agents as engineering tools",
+     "task": "Build a small retrieval assistant over FAA Part 107 / EASA SORA text; log every wrong answer it gives.",
+     "pages": []
+    },
+    {
+     "week": 3,
+     "topic": "Discrete-event simulation with SimPy + AI pair-programming",
+     "task": "Pair with Claude Code on a SimPy model of 3 drones serving 5 hospitals; write tests for every function it wrote.",
+     "pages": [
+      {
+       "id": "f0-w03-mission",
+       "kind": "assignment",
+       "title": "Mission M1: one drone, 99 % reliable",
+       "hours": 6,
+       "src": "content/f0/w03-mission.json"
+      },
+      {
+       "id": "f0-w03-drill",
+       "kind": "drill",
+       "title": "Drill D1: lost link over a school",
+       "hours": 0.5,
+       "src": "content/f0/w03-drill.json"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "C1",
+   "track": "Integrated Core",
+   "title": "Core I — System Architecture & Managing Complexity",
+   "goal": "Describe the architecture of existing systems and generate new ones; manage complexity; drive ambiguity out early.",
+   "hours": 70,
+   "ai_lens": "AI as concept generator and critic, and the architectural question of where learned components (detect-and-avoid, dispatch optimization) belong.",
+   "artifact": "Architecture description: 3 concepts, DSM, complexity metric, decision log. Mentor review required.",
+   "week_start": 4,
+   "week_end": 10,
+   "weeks": [
+    {
+     "week": 4,
+     "topic": "Systems thinking: emergence, feedback, boundaries",
+     "task": "Causal loop diagram: demand, fleet size, delivery time, hospital adoption, community noise complaints.",
+     "pages": []
+    },
+    {
+     "week": 5,
+     "topic": "Form, function and concept",
+     "task": "Define the network’s primary value-delivering function and sketch form for 3 existing operators from public information.",
+     "pages": []
+    },
+    {
+     "week": 6,
+     "topic": "Decomposition & managing complexity",
+     "task": "Decompose the network two levels deep (fleet, hubs, UTM/airspace, dispatch software, hospital interface); compute a simple complexity metric.",
+     "pages": []
+    },
+    {
+     "week": 7,
+     "topic": "Architecture as decisions; driving ambiguity upstream",
+     "task": "List 10 architectural decisions (vehicle type, hub-and-spoke vs mesh, drop vs land, battery swap vs charge, autonomy level…) with options.",
+     "pages": []
+    },
+    {
+     "week": 8,
+     "topic": "Creativity: concept generation with AI",
+     "task": "Have Claude generate 20 concepts from the morphological matrix; prune to 3 by hand; document what the AI missed.",
+     "pages": []
+    },
+    {
+     "week": 9,
+     "topic": "DSM, modularity & change propagation",
+     "task": "Build and cluster a component DSM in Python (NetworkX); trace how a payload-mass change propagates.",
+     "pages": []
+    },
+    {
+     "week": 10,
+     "topic": "Critique & architecture description",
+     "task": "Claude runs a hostile peer critique; write the architecture description and decision log.",
+     "pages": []
+    }
+   ]
+  },
+  {
+   "code": "C2",
+   "track": "Integrated Core",
+   "title": "Core II — Systems Engineering",
+   "goal": "Turn concepts into detailed designs through SE processes: lifecycle, ConOps, requirements, interfaces, V&V, risk.",
+   "hours": 60,
+   "ai_lens": "AI as requirements reviewer, trace-link suggester and test generator — with measured precision, not trust.",
+   "artifact": "ConOps, requirements + trace matrix, N², V&V plan, SORA assessment.",
+   "week_start": 11,
+   "week_end": 16,
+   "weeks": [
+    {
+     "week": 11,
+     "topic": "Lifecycle models & aviation certification paths",
+     "task": "Map the V-model onto a drone-operator approval path (Part 107 waivers / Part 108 / EASA specific category). Verify current regulatory status.",
+     "pages": []
+    },
+    {
+     "week": 12,
+     "topic": "ConOps & stakeholder needs",
+     "task": "Claude role-plays 4 stakeholders (hospital lab manager, pilot-in-command, regulator, neighbor); write a 3-page ConOps.",
+     "pages": []
+    },
+    {
+     "week": 13,
+     "topic": "Requirements with AI quality checks",
+     "task": "Write 30 requirements; build an LLM checker against NASA requirement-writing rules; measure its precision vs your own review.",
+     "pages": []
+    },
+    {
+     "week": 14,
+     "topic": "Interfaces & N² diagrams",
+     "task": "N² of drone ↔ hub ↔ dispatch ↔ UTM ↔ hospital; flag 5 highest-risk interfaces.",
+     "pages": []
+    },
+    {
+     "week": 15,
+     "topic": "Integration & V&V strategy",
+     "task": "V&V plan incl. simulation, flight test and how AI-generated test code is verified.",
+     "pages": []
+    },
+    {
+     "week": 16,
+     "topic": "Risk with SORA & complexity",
+     "task": "Run a JARUS/EASA SORA assessment for one route; 15-entry risk register.",
+     "pages": []
+    }
+   ]
+  },
+  {
+   "code": "C3",
+   "track": "Integrated Core",
+   "title": "Core III — Project & Program Management",
+   "goal": "Plan, budget and manage development projects in a larger organization: charter, rework cycle, uncertainty as opportunity.",
+   "hours": 40,
+   "ai_lens": "AI for schedule-risk forecasting and status synthesis; how AI tools change team size and rework dynamics.",
+   "artifact": "Charter, rework simulation, real-options valuation.",
+   "week_start": 17,
+   "week_end": 20,
+   "weeks": [
+    {
+     "week": 17,
+     "topic": "Charter & strategic value",
+     "task": "Write a project charter linking the drone network to a regional health system’s strategy.",
+     "pages": []
+    },
+    {
+     "week": 18,
+     "topic": "The rework cycle (system dynamics)",
+     "task": "Model the rework cycle in Python (PySD or plain ODEs); test late-integration scenarios.",
+     "pages": []
+    },
+    {
+     "week": 19,
+     "topic": "Uncertainty as opportunity: real options",
+     "task": "Identify 3 real options (e.g. add hubs later, vehicle upgrade path) and value one.",
+     "pages": []
+    },
+    {
+     "week": 20,
+     "topic": "Distributed teams & portfolios",
+     "task": "Map the multi-organization program (operator, hospitals, OEM, regulator) and its coordination costs.",
+     "pages": []
+    }
+   ]
+  },
+  {
+   "code": "C4",
+   "track": "Integrated Core",
+   "title": "Core Studio — Team Design Sprint",
+   "goal": "Lead a short team challenge on a real problem, with structured peer review and debrief.",
+   "hours": 20,
+   "ai_lens": "An AI team as practice ground for facilitation; reflect on what a real team would have done differently.",
+   "artifact": "Recommendation deck, review scores, facilitation reflection.",
+   "week_start": 21,
+   "week_end": 22,
+   "weeks": [
+    {
+     "week": 21,
+     "topic": "Sprint kickoff with an AI team",
+     "task": "Claude plays a 4-person team (ops lead, regulator-liaison, hardware engineer, clinician); you facilitate a sprint on: “night-time blood delivery in winter”.",
+     "pages": []
+    },
+    {
+     "week": 22,
+     "topic": "Sprint deliverable, peer review & debrief",
+     "task": "Deliver a recommendation deck; Claude scores it as 3 different reviewers; write a debrief on facilitation.",
+     "pages": []
+    }
+   ]
+  },
+  {
+   "code": "E1",
+   "track": "Engineering Depth",
+   "title": "Model-Based Engineering with SysML v2 & AI",
+   "goal": "Build a full system model, link it to requirements and analysis; understand MBSE adoption.",
+   "hours": 40,
+   "ai_lens": "SysML v2’s textual notation lets LLMs read, draft and check models; you stay the reviewer of record.",
+   "artifact": "Version-controlled system model + generated docs. Mentor review required.",
+   "week_start": 23,
+   "week_end": 26,
+   "weeks": [
+    {
+     "week": 23,
+     "topic": "MBSE value, adoption & SysML v2 setup",
+     "task": "Install the SysML v2 pilot implementation (Jupyter kernel) or Capella; model 3 parts.",
+     "pages": []
+    },
+    {
+     "week": 24,
+     "topic": "Operational & system analysis",
+     "task": "Model actors, use cases and functional chains for a delivery mission.",
+     "pages": []
+    },
+    {
+     "week": 25,
+     "topic": "Logical & physical architecture with AI assist",
+     "task": "Have Claude draft SysML v2 text from your requirements; review, correct, commit.",
+     "pages": []
+    },
+    {
+     "week": 26,
+     "topic": "Model review & digital thread",
+     "task": "Link requirements and SimPy parameters; generate documentation from the model.",
+     "pages": []
+    }
+   ]
+  },
+  {
+   "code": "M1",
+   "track": "Management Foundation",
+   "title": "Technology Roadmapping & Strategy",
+   "goal": "S-curves, improvement rates and multi-year R&D roadmaps.",
+   "hours": 30,
+   "ai_lens": "AI for scouting; AI itself as the fastest-moving technology on your roadmap.",
+   "artifact": "Technology roadmap with improvement-rate evidence.",
+   "week_start": 27,
+   "week_end": 29,
+   "weeks": [
+    {
+     "week": 27,
+     "topic": "S-curves & technology improvement rates",
+     "task": "Plot improvement data for batteries (Wh/kg), small motors, edge-AI compute and detect-and-avoid sensors.",
+     "pages": []
+    },
+    {
+     "week": 28,
+     "topic": "Roadmaps & R&D portfolios",
+     "task": "Two-level roadmap (network capabilities ↔ technologies) for 2027–2032.",
+     "pages": []
+    },
+    {
+     "week": 29,
+     "topic": "AI-assisted technology scouting",
+     "task": "Use Claude with web search to scout patents/papers on one technology; verify every source.",
+     "pages": []
+    }
+   ]
+  },
+  {
+   "code": "E2",
+   "track": "Engineering Depth",
+   "title": "Modeling, Optimization & Design Flexibility",
+   "goal": "Physical models, ML surrogates, tradespace exploration and valuing flexibility.",
+   "hours": 40,
+   "ai_lens": "ML surrogates make tradespace exploration fast enough to use live in design reviews.",
+   "artifact": "Validated model, surrogate, tradespace report, flexibility valuation.",
+   "week_start": 30,
+   "week_end": 33,
+   "weeks": [
+    {
+     "week": 30,
+     "topic": "Physical modeling in Modelica",
+     "task": "OpenModelica model of drone energy: battery, motors, payload, wind.",
+     "pages": []
+    },
+    {
+     "week": 31,
+     "topic": "ML surrogate models",
+     "task": "Train a scikit-learn surrogate on Modelica runs; compare speed and error.",
+     "pages": []
+    },
+    {
+     "week": 32,
+     "topic": "Tradespace & multidisciplinary optimization",
+     "task": "Explore 1,000+ network variants (fleet size, vehicle class, hub count); Pareto front of delivery time vs cost.",
+     "pages": []
+    },
+    {
+     "week": 33,
+     "topic": "Flexibility & real options in design",
+     "task": "Monte Carlo on demand growth: value a modular hub design.",
+     "pages": []
+    }
+   ]
+  },
+  {
+   "code": "M2",
+   "track": "Management Foundation",
+   "title": "R&D Economics & Analytics",
+   "goal": "R&D ROI, make-vs-buy, and analytics on operational data.",
+   "hours": 30,
+   "ai_lens": "Prediction is getting cheap; judgment isn’t. Value AI by the decisions it changes.",
+   "artifact": "Unit-economics model, demand-analytics notebook, AI ROI case.",
+   "week_start": 34,
+   "week_end": 36,
+   "weeks": [
+    {
+     "week": 34,
+     "topic": "Economics: NPV, unit economics, make vs. buy",
+     "task": "Cost per delivery model; make-vs-buy for the dispatch software.",
+     "pages": []
+    },
+    {
+     "week": 35,
+     "topic": "Analytics & ML on operational data",
+     "task": "Predict delivery demand from synthetic or open hospital data.",
+     "pages": []
+    },
+    {
+     "week": 36,
+     "topic": "Economics of AI in R&D",
+     "task": "Estimate ROI of the AI tools you used this year, including verification time.",
+     "pages": []
+    }
+   ]
+  },
+  {
+   "code": "E3",
+   "track": "Engineering Depth",
+   "title": "AI-Enabled Systems, Safety & Assurance",
+   "goal": "Learned components as uncertain subsystems, contained through STPA and assurance.",
+   "hours": 40,
+   "ai_lens": "AI as the subject: what changes when part of the system learns, drifts and must be assured.",
+   "artifact": "STPA analysis, AI component spec, assurance case.",
+   "week_start": 37,
+   "week_end": 40,
+   "weeks": [
+    {
+     "week": 37,
+     "topic": "ML components & their failure modes",
+     "task": "Locate AI in the network (detect-and-avoid, dispatch, landing-zone vision); list failure modes and monitors.",
+     "pages": []
+    },
+    {
+     "week": 38,
+     "topic": "STPA hazard analysis",
+     "task": "Control structure for drone–dispatcher–UTM–hospital; unsafe control actions.",
+     "pages": []
+    },
+    {
+     "week": 39,
+     "topic": "Regulating AI in aviation",
+     "task": "Study EASA AI guidance for machine-learning applications; draft an assurance argument.",
+     "pages": []
+    },
+    {
+     "week": 40,
+     "topic": "Human–AI teaming & safety case",
+     "task": "Define the remote pilot’s role at 1:20 drones; write the AI component spec and safety case.",
+     "pages": []
+    }
+   ]
+  },
+  {
+   "code": "M3",
+   "track": "Management Foundation",
+   "title": "Enterprise Architecture & Leading Innovation",
+   "goal": "Architect the organization as carefully as the product; lead deep tech to market.",
+   "hours": 30,
+   "ai_lens": "AI as organizational change: teams, roles and decision rights when agents do the work.",
+   "artifact": "Enterprise architecture + transformation proposal.",
+   "week_start": 41,
+   "week_end": 43,
+   "weeks": [
+    {
+     "week": 41,
+     "topic": "Enterprises as systems (ARIES)",
+     "task": "Map the operator enterprise: strategy, process, organization, information, knowledge.",
+     "pages": []
+    },
+    {
+     "week": 42,
+     "topic": "Architecting the AI-augmented organization",
+     "task": "Design the ops organization when agents handle dispatch and monitoring; which roles change?",
+     "pages": []
+    },
+    {
+     "week": 43,
+     "topic": "Deep tech through regulation & market",
+     "task": "Path from pilot program to regional scale: approvals, hospital contracts, community acceptance.",
+     "pages": []
+    }
+   ]
+  },
+  {
+   "code": "T1",
+   "track": "Thesis",
+   "title": "Thesis: Article, Release & Defense",
+   "goal": "An original contribution where technical and management issues interact, written as a paper and defended.",
+   "hours": 90,
+   "ai_lens": "AI speeds search, code and editing; the question, judgment and claims are yours — and AI use is disclosed.",
+   "artifact": "Paper, open-source release, portfolio page, recorded defense.",
+   "week_start": 44,
+   "week_end": 52,
+   "weeks": [
+    {
+     "week": 44,
+     "topic": "Question & proposal",
+     "task": "Choose a question (see thesis_ideas); 1-page proposal; Claude reviews as advisor.",
+     "pages": []
+    },
+    {
+     "week": 45,
+     "topic": "Literature: AI-assisted, human-verified",
+     "task": "20–30 sources from Google Scholar / arXiv / MIT DSpace; verify every citation yourself.",
+     "pages": []
+    },
+    {
+     "week": 46,
+     "topic": "Method & data",
+     "task": "Define method: model study, case study or design science.",
+     "pages": []
+    },
+    {
+     "week": 47,
+     "topic": "Analysis I",
+     "task": "Run analysis; first figures.",
+     "pages": []
+    },
+    {
+     "week": 48,
+     "topic": "Analysis II",
+     "task": "Sensitivity, threats to validity.",
+     "pages": []
+    },
+    {
+     "week": 49,
+     "topic": "Draft",
+     "task": "6–10 page paper in IEEE or INCOSE format.",
+     "pages": []
+    },
+    {
+     "week": 50,
+     "topic": "Open-source release",
+     "task": "Clean repo: README, license, reproducible runs.",
+     "pages": []
+    },
+    {
+     "week": 51,
+     "topic": "Review",
+     "task": "Claude reviews as 3 reviewers (methods, domain, editor); revise.",
+     "pages": []
+    },
+    {
+     "week": 52,
+     "topic": "Defense & publish",
+     "task": "Oral defense with Claude as committee (/defend); publish everything.",
+     "pages": []
+    }
+   ]
+  }
+ ]
+}

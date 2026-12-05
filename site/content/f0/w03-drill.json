@@ -1,0 +1,40 @@
+{
+ "id": "f0-w03-drill",
+ "title": "Drill D1: lost link over a school, 07:41",
+ "minutes": 30,
+ "per_inject_min": 3,
+ "skills": ["risk", "reg", "lead", "rel"],
+ "brief": "You are operations lead for the medical drone service from Mission M1 (synthetic). Sortie 2 is carrying 2 cold boxes of blood from the warehouse to the regional hospital lab. Launch was at 07:30 with mean wind 6.5 m/s, inside your go/no-go rule. Children start arriving at the Northside primary school, under the inbound route, at 07:55.",
+ "roles": [
+  {"id": "pilot", "name": "Remote pilot", "who": "Pilot in command at the warehouse ground station"},
+  {"id": "dispatch", "name": "Dispatcher", "who": "Runs the schedule and the second drone"},
+  {"id": "lab", "name": "Hospital lab manager", "who": "Needs the blood for a 09:00 operation"},
+  {"id": "principal", "name": "School principal", "who": "Parents are already filming and posting"},
+  {"id": "reg", "name": "Aviation authority inspector", "who": "FAA or EASA-state authority, depending on where your region is"}
+ ],
+ "injects": [
+  {"at": "07:41", "from": "pilot", "text": "C2 link lost on sortie 2, 1.4 km short of the hospital, over the school at 60 m. Lost-link timer is 30 seconds, then the autopilot runs the programmed contingency: return to the warehouse along the inbound route. Battery 38 %. Wind has picked up: 9 m/s, gusts 13. What do you want me to do?", "allowed_facts": "the link is still down; the pilot can trigger flight termination only when the link is back"},
+  {"at": "07:43", "from": "dispatch", "text": "Link came back for 5 seconds. The drone is NOT returning: it's holding position and drifting east at about 4 m/s. Battery 34 %. I have the second drone charged; the hospital is calling. Do I launch it?", "reply_from": "dispatch", "allowed_facts": "the link drops again after 5 seconds"},
+  {"at": "07:46", "from": "lab", "text": "Where are my two blood units? Theatre starts at 09:00. Can you just send another drone right now, or do I call a courier?", "allowed_facts": "a road courier from the warehouse takes about 45 minutes"},
+  {"at": "07:49", "from": "pilot", "text": "Flight termination worked: parachute deployed and it came down on the school's sports field. Staff are there. Nobody reports being hit. The cold box is intact. Telemetry log is saved up to the link loss.", "allowed_facts": "no injuries reported so far; minor damage to a field fence"},
+  {"at": "07:55", "from": "principal", "text": "There's a drone on my sports field and parents are posting videos. Is it safe? What happened? Are you going to fly over my school again?", "allowed_facts": "none"},
+  {"at": "08:30", "from": "reg", "text": "We've received a public report about a drone coming down at a school. What happened, what are you reporting to us and when, and what have you done to stop it happening again?", "allowed_facts": "none"}
+ ],
+ "report_prompt": "Write the internal incident report (300–500 words): timeline, immediate actions, impact, what you have reported and to whom (and under which rule), preliminary causes, containment, and the changes you propose to the system's architecture or operation. Say what you don't know yet.",
+ "model": [
+  "Safety of people on the ground first: if the link returns, terminate over a clear area rather than let a drifting drone overfly the school as children arrive; prepare the termination decision while the link is down.",
+  "Stop further flights (no second launch) until the cause is understood; send the blood by road courier, and tell the lab a firm ETA.",
+  "Notice the system signal: the contingency did not execute as designed, and wind exceeded the launch conditions after take-off. Both are findings, not excuses.",
+  "Secure the site with school staff: keep people away from the drone and the battery, recover it with the right handling, preserve the log, take photos, don't power-cycle or alter the aircraft.",
+  "Communicate honestly and briefly to each stakeholder: facts known, what you are doing, when you will update; no speculation about cause; take responsibility.",
+  "Reporting: under the FAA, 14 CFR 107.9 requires a report within 10 calendar days only for serious injury, loss of consciousness, or property damage over $500 (excluding the drone), so check the fence damage and any waiver conditions; in the EU, Regulation (EU) 376/2014 requires mandatory occurrence reports within 72 hours. Say which applies in your region and also follow your operational approval's conditions.",
+  "Incident report separates facts, unknowns and hypotheses; proposes containment (grounding, stricter wind limit for routes over schools) and architectural fixes (C2 link redundancy, verified contingency logic, route avoidance of sensitive areas, in-flight weather re-check), tied back to the M1 reliability model."
+ ],
+ "rubric": [
+  ["Safety first", "Protects people on the ground at every step and stops further flights", "Safety acknowledged but traded against schedule"],
+  ["Decisions under uncertainty", "Acts on what is known, names what is not, keeps options open", "Waits for certainty or guesses"],
+  ["Communication", "Right message to each person: honest, brief, owns it, gives next update time", "Vague, defensive or speculative"],
+  ["Regulatory obligations", "Correct reporting rule, deadline and evidence preservation for the region", "Reporting missing or wrong"],
+  ["Learning and system fix", "Report separates facts from hypotheses and proposes architectural and operational fixes", "Blames the weather or the pilot and stops there"]
+ ]
+}

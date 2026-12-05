@@ -1,0 +1,262 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 1 of 4 · Lesson · 2.5 h</div>
+    <h1>Every number needs a history</h1>
+    <p class="lede">Python, Jupyter and Git for engineers. You already run design controls in medtech. This lesson gives your architecture work the same discipline: every number traceable to its code, data, version and author.</p>
+    <div class="meta"><span><b>Prereq</b> week setup done</span><span><b>Deliverable</b> concept notes + scored 3-region shortlist</span></div>
+    <ol class="obj">
+      <li>Pick the right form: script, notebook or package.</li>
+      <li>Map Git's model to configuration management you know.</li>
+      <li>Name the five ways a notebook becomes irreproducible, and the control for each.</li>
+      <li>Score candidate regions and show which weight flips the answer.</li>
+    </ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="hubmap"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-hook" data-t="Hook"><div class="wrap col">
+  <div class="time">5 min</div>
+  <h2>The spreadsheet nobody can trace</h2>
+  <p>A hospital lab manager asks: <em>"If we put a drone hub at the central lab, how many of our sites are within 15 minutes?"</em> You answer in an afternoon with a spreadsheet. Play with the map above: that is the afternoon.</p>
+  <p>Three months later the board asks again, with two new clinics, a different drone and the regulator's no-fly zones. Nobody can tell which version of the spreadsheet made the first answer, which hospitals were in it, or why two were removed.</p>
+  <div class="why"><b>Why this matters to you.</b> In medtech you would never accept that for a design input. A design history file exists so any number in a decision traces to its source, version and author. This year, every number you produce comes from code under version control, run on recorded data, with its assumptions written beside it.</div>
+  <div data-post><script type="application/json">{"title": "Your analysis has no design history file", "format": "LinkedIn post", "hook": "In medtech I can't ship a resistor value without a traceable design input. Yet most drone-network studies I read rest on a spreadsheet nobody can reproduce.", "angle": "Design controls from regulated hardware are exactly what data-driven architecture work is missing.", "show": "Side-by-side table: DHF concept vs. what you now do in Git (baseline = tag, ECO = commit message, review = pull request).", "ask": "What is the most important number in your current project, and could you rebuild it from scratch today?", "why": "Medtech, aerospace and data people each recognise their own world in it, and the question is easy to answer in a comment."}</script></div>
+</div></section>
+
+<section class="band" id="s-forms" data-t="Script · notebook · package"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Logic in modules, narrative in notebooks, checks in tests</h2>
+  <p>Three forms of Python, three jobs. Mixing them up is how analysis code rots.</p>
+  <table class="stack"><thead><tr><th>Form</th><th>Good for</th><th>Bad for</th><th>Medtech twin</th></tr></thead><tbody>
+    <tr><td><b>Module</b> <code>hospitals.py</code></td><td>Functions you reuse and test</td><td>Telling a story</td><td>Tested firmware library</td></tr>
+    <tr><td><b>Notebook</b> <code>.ipynb</code></td><td>Code, result and explanation in one place</td><td>Reuse, testing; hidden state</td><td>Test procedure + report</td></tr>
+    <tr><td><b>Tests</b> <code>tests/</code></td><td>Proving functions do what they claim</td><td>Explaining why</td><td>Verification protocol</td></tr>
+  </tbody></table>
+  <div class="fig">
+    <svg viewBox="0 0 720 210" style="width:100%;height:auto" role="img" aria-label="hospitals.py is imported by the notebook and checked by tests">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--teal)"/></marker></defs>
+      <g font-family="Inter" font-size="15" fill="var(--ink)">
+        <rect x="260" y="20" width="200" height="70" rx="10" fill="var(--tealbg)" stroke="var(--teal)"/>
+        <text x="360" y="50" text-anchor="middle" font-weight="600">hospitals.py</text><text x="360" y="72" text-anchor="middle" font-size="13" fill="var(--mute)">haversine_km, clean…</text>
+        <rect x="20" y="120" width="220" height="70" rx="10" fill="var(--bg)" stroke="var(--rule)"/>
+        <text x="130" y="150" text-anchor="middle" font-weight="600">01-hospitals.ipynb</text><text x="130" y="172" text-anchor="middle" font-size="13" fill="var(--mute)">imports, explains, plots</text>
+        <rect x="480" y="120" width="220" height="70" rx="10" fill="var(--bg)" stroke="var(--rule)"/>
+        <text x="590" y="150" text-anchor="middle" font-weight="600">tests/test_hospitals.py</text><text x="590" y="172" text-anchor="middle" font-size="13" fill="var(--mute)">pytest, on a fixture</text>
+        <path d="M240 140 L300 92" stroke="var(--teal)" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+        <path d="M480 140 L420 92" stroke="var(--teal)" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+        <text x="250" y="122" font-size="13" fill="var(--mute)">import</text><text x="438" y="122" font-size="13" fill="var(--mute)">verify</text>
+      </g>
+    </svg>
+    <div class="cap">The pattern for the whole year. The notebook never holds logic you'd want to reuse.</div>
+  </div>
+  <div data-post><script type="application/json">{"title": "Notebook, script or module: an architecture decision, not a style choice", "format": "LinkedIn post", "hook": "The fastest way to make analysis code rot is to put reusable logic in a notebook.", "angle": "Treat the split between module, notebook and tests like firmware library vs. test procedure vs. verification protocol.", "show": "The three-box diagram from this lesson, redrawn with your own file names.", "ask": "Where do you draw the line between exploration and production code in engineering analysis?", "why": "Opinionated but defensible; data scientists and embedded engineers will disagree in useful ways."}</script></div>
+</div></section>
+
+<section class="band" id="s-state" data-t="Why notebooks lie"><div class="wrap">
+  <div class="col">
+    <div class="time">15 min</div>
+    <h2>Why notebooks lie: hidden state</h2>
+    <p>A notebook is a live interpreter with memory. Cells run in any order, and deleted cells leave their variables behind. The file shows one story; the kernel holds another. Try it.</p>
+  </div>
+  <div class="fig" data-w="notebook"></div>
+  <div class="col">
+    <p>This is not a toy problem. Pimentel et al. re-ran 863,878 public notebooks from GitHub: only <b>24.11 %</b> ran without errors and only <b>4.03 %</b> reproduced their saved results (<a href="https://leomurta.github.io/papers/pimentel2019a.pdf" target="_blank" rel="noopener">MSR 2019, PDF</a>). The most common failure was a missing dependency.</p>
+    <div class="bars" aria-label="Reproducibility of public notebooks">
+      <div class="bar"><span>Attempted</span><i style="width:100%"></i><b>100%</b></div>
+      <div class="bar"><span>Ran clean</span><i style="width:24.11%"></i><b>24%</b></div>
+      <div class="bar"><span>Same results</span><i style="width:4.03%;background:var(--warn)"></i><b>4%</b></div>
+    </div>
+    <h3>Five failure modes, five controls</h3>
+    <table class="stack"><thead><tr><th>Failure</th><th>Control</th></tr></thead><tbody>
+      <tr><td>Hidden state (cells out of order)</td><td><em>Restart kernel &amp; run all</em> before every commit</td></tr>
+      <tr><td>Data changed underneath you</td><td>Raw downloads untouched in <code>data/raw/</code>, download date recorded</td></tr>
+      <tr><td>Environment drift</td><td><code>requirements.txt</code> with versions; record <code>python --version</code></td></tr>
+      <tr><td>Randomness</td><td>Fix seeds (<code>SEED = 42</code>) and say so</td></tr>
+      <tr><td>Undocumented cleaning</td><td>Every cleaning rule is an assumption in a table, with its effect</td></tr>
+    </tbody></table>
+    <div data-cards><script type="application/json">[
+      {"title":"I don't like notebooks","note":"Joel Grus, JupyterCon 2018 · the hidden-state case, funny and sharp","url":"https://www.youtube.com/watch?v=7jiPeIFXb6U"},
+      {"title":"Ten simple rules for Jupyter notebooks","note":"Rule et al. 2019 · read all ten (15 min)","url":"https://arxiv.org/abs/1810.08055"}]</script></div>
+    <div data-post><script type="application/json">{"title": "Only 4 % of notebooks reproduce their own results", "format": "Article", "hook": "A 2019 study re-ran 863,878 public Jupyter notebooks: 24 % ran without errors and only 4 % reproduced their saved results.", "angle": "What a hardware V&V engineer sees in that number: it is a verification problem, and it has the same five controls we use on test benches.", "show": "The five failure modes and controls table, plus a GIF of the hidden-state demo (run a cell twice, watch the number change).", "ask": "Which of the five failure modes has bitten you, and what control fixed it?", "why": "A striking, cited number plus a practical checklist gets saved and shared; the closing question invites war stories."}</script></div>
+</div>
+</div></section>
+
+<section class="band" id="s-git" data-t="Git as CM"><div class="wrap">
+  <div class="col">
+    <div class="time">30 min</div>
+    <h2>Git is configuration management you already know</h2>
+    <p>Git stores <b>snapshots</b> of the whole project, not diffs. A <b>commit</b> is a snapshot plus author, time, message and a pointer to its parent. A <b>branch</b> is a movable pointer to a commit. A <b>tag</b> is a fixed name for one commit. A <b>remote</b> (GitHub) is another copy you push to and pull from.</p>
+    <p>A change lives in four places, and every everyday command moves it from one to the next. You edit the <b>working tree</b>. <code>git add</code> puts the change in the <b>staging area</b>, which is the next snapshot. <code>git commit</code> records that snapshot in your <b>local repo</b>. <code>git push</code> sends it to <b>GitHub</b>, and <code>git fetch</code> or <code>git pull</code> bring other people's work back. <code>origin/main</code> is your laptop's memory of GitHub's main as of the last fetch, not GitHub itself.</p>
+    <p>The terminal below is a simulator. Type real commands, or use the buttons, which type the command for you. The "GitHub" buttons play a teammate and a pull-request merge, so you can see a rejected push and a merge conflict before they happen to you for real. Work through the eight quests.</p>
+  </div>
+  <div class="fig" data-w="gitgraph"></div>
+  <div class="col">
+    <table class="stack"><thead><tr><th>Medtech CM</th><th>Git</th></tr></thead><tbody>
+      <tr><td>Configuration item</td><td>A file or folder under version control</td></tr>
+      <tr><td>Baseline</td><td>A tag, e.g. <code>v0.1-wk01</code></td></tr>
+      <tr><td>Change record (ECO/ECN)</td><td>Commit message + pull request description</td></tr>
+      <tr><td>Design review sign-off</td><td>Pull request review (module C4)</td></tr>
+      <tr><td>DHF index</td><td>README + <code>docs/</code></td></tr>
+    </tbody></table>
+    <details class="item"><summary><b>Cheat sheet: the commands you will use every week</b></summary>
+    <table class="stack"><thead><tr><th>When</th><th>Command</th><th>What it does</th></tr></thead><tbody>
+      <tr><td>Start</td><td><code>git clone &lt;url&gt;</code></td><td>Copy a repo from GitHub, with all history, and set <code>origin</code></td></tr>
+      <tr><td>Start</td><td><code>git init</code></td><td>Make a new repo in this folder (no remote yet)</td></tr>
+      <tr><td>Look</td><td><code>git status</code></td><td>Branch, ahead/behind, staged, modified, untracked. Run it before every other command.</td></tr>
+      <tr><td>Look</td><td><code>git diff</code> · <code>git diff --staged</code></td><td>Unstaged changes · what the next commit will contain</td></tr>
+      <tr><td>Look</td><td><code>git log --oneline --graph --all</code></td><td>History of every branch as a graph</td></tr>
+      <tr><td>Daily loop</td><td><code>git add &lt;file&gt;</code> · <code>git add .</code></td><td>Stage a file · stage everything (check <code>status</code> first)</td></tr>
+      <tr><td>Daily loop</td><td><code>git commit -m "area: what — why"</code></td><td>Record the staged snapshot with its reason</td></tr>
+      <tr><td>Daily loop</td><td><code>git push</code></td><td>Send your commits to GitHub. The first time on a branch: <code>git push -u origin &lt;branch&gt;</code></td></tr>
+      <tr><td>Daily loop</td><td><code>git pull</code></td><td><code>fetch</code> + integrate. Set once how: <code>git config pull.rebase false</code> (merge) or <code>true</code> (rebase)</td></tr>
+      <tr><td>Sync</td><td><code>git fetch [--prune]</code></td><td>Download only; updates <code>origin/*</code>, never your branch</td></tr>
+      <tr><td>Branches</td><td><code>git switch -c &lt;name&gt;</code> · <code>git switch &lt;name&gt;</code></td><td>New branch and move to it · move to a branch (older form: <code>git checkout [-b]</code>)</td></tr>
+      <tr><td>Branches</td><td><code>git merge &lt;branch&gt;</code></td><td>Bring another branch's commits into this one (fast-forward or merge commit)</td></tr>
+      <tr><td>Branches</td><td><code>git rebase main</code></td><td>Replay your commits on top of main: straight history, new hashes. Only on unshared branches.</td></tr>
+      <tr><td>Branches</td><td><code>git branch -d &lt;name&gt;</code> · <code>git push origin --delete &lt;name&gt;</code></td><td>Tidy up after a merged pull request</td></tr>
+      <tr><td>Baselines</td><td><code>git tag v0.1-wk01</code> · <code>git push origin v0.1-wk01</code></td><td>Name a commit forever; tags are not pushed unless you ask</td></tr>
+      <tr><td>Interrupted</td><td><code>git stash</code> · <code>git stash pop</code></td><td>Park uncommitted work, switch, come back (<code>-u</code> also parks new files)</td></tr>
+      <tr><td>Undo</td><td><code>git restore &lt;file&gt;</code> · <code>git restore --staged &lt;file&gt;</code></td><td>Throw away an edit (gone for good) · unstage, keep the edit</td></tr>
+      <tr><td>Undo</td><td><code>git commit --amend</code></td><td>Fix the last commit, only if not pushed</td></tr>
+      <tr><td>Undo</td><td><code>git revert &lt;hash&gt;</code></td><td>New commit that undoes an old one. The safe undo for pushed work.</td></tr>
+      <tr><td>Undo</td><td><code>git reset --soft|--mixed|--hard &lt;ref&gt;</code></td><td>Move the branch back; keep changes staged · unstaged · delete them. Local work only.</td></tr>
+      <tr><td>Rescue</td><td><code>git reflog</code></td><td>Every place HEAD has been; finds "lost" commits after a reset</td></tr>
+      <tr><td>Conflict</td><td>edit file · <code>git add</code> · <code>git commit</code></td><td>Keep the right lines, remove the markers, mark resolved, conclude (<code>git merge --abort</code> to back out)</td></tr>
+      <tr><td>Avoid</td><td><code>git push --force</code></td><td>Overwrites GitHub history. If you must, use <code>--force-with-lease</code>, never on main.</td></tr>
+    </tbody></table>
+    <p class="cap">Full reference: <a href="https://git-scm.com/docs" target="_blank" rel="noopener">git-scm.com/docs</a> and the free <a href="https://git-scm.com/book/en/v2" target="_blank" rel="noopener">Pro Git book</a>, chapters 2 and 3.</p>
+    </details>
+    <div class="why"><b>Commit messages are ECO descriptions.</b> The <em>why</em> is the one thing the diff can't tell you. Form: <code>area: what changed — why</code>, e.g. <code>data: drop 3 OSM duplicates — campus mapped as node+way</code>.</div>
+    <div class="note"><b>Never in Git:</b> secrets (API keys), large re-downloadable data, and anything from your employer. The <code>drone-network</code> repo is public. Use <code>.gitignore</code> and an ignored <code>.env</code>.</div>
+    <div data-cards><script type="application/json">[
+      {"title":"Git explained in 100 seconds","note":"Fireship · the whole model in under two minutes","url":"https://www.youtube.com/watch?v=hwP7WQkmECE"},
+      {"title":"Version control and Git","note":"MIT Missing Semester · full lecture, the snapshot model done properly","url":"https://www.youtube.com/watch?v=9K8lB61dl3Y"}]</script></div>
+    <div data-post><script type="application/json">{"title": "Git is configuration management, and engineers already know it", "format": "LinkedIn post", "hook": "If you have ever signed an ECO, you already understand Git better than most tutorials explain it.", "angle": "Map baseline, configuration item, change record and design review to tag, file, commit and pull request.", "show": "The mapping table and one real commit message from your drone-network repo in the 'area: what changed — why' form.", "ask": "What CM habit from hardware would you force on every software team?", "why": "Bridges two communities that rarely talk; hardware people feel seen, software people get a new lens."}</script></div>
+</div>
+</div></section>
+
+<section class="band" id="s-data" data-t="Open data"><div class="wrap">
+  <div class="col">
+    <div class="time">15 min</div>
+    <h2>Open data, and the query that silently drops hospitals</h2>
+    <p>OpenStreetMap is crowd-mapped, global and licensed under ODbL: use it with attribution; derived databases stay open. Hospitals are tagged <code>amenity=hospital</code>, but drawn three ways: a point (<b>node</b>), a campus outline (<b>way</b>), or a multipolygon (<b>relation</b>). Some are drawn twice.</p>
+    <p><b>Spot the AI bug.</b> Ask an assistant for "an Overpass query for hospitals" and it often writes <code>node["amenity"="hospital"]</code> only. Toggle the element types on the lab's test fixture and watch what that costs.</p>
+  </div>
+  <div class="fig" data-w="overpass"></div>
+  <div class="col">
+    <p>Then run the real logic: Python running in your browser. Edit it freely.</p>
+    <div class="runner" data-runner id="py-haversine"><script type="text/plain">
+# Same logic as lab/hospitals.py, standard library only
+import math
+EARTH_RADIUS_KM = 6371.0088  # IUGG mean radius
+
+def haversine_km(lat1, lon1, lat2, lon2):
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = p2 - p1, math.radians(lon2 - lon1)
+    a = math.sin(dp/2)**2 + math.cos(p1)*math.cos(p2)*math.sin(dl/2)**2
+    return 2 * EARTH_RADIUS_KM * math.asin(math.sqrt(a))
+
+elements = [  # synthetic fixture
+    ("node", 1, 50.000, 10.000, "General Hospital A"),
+    ("way", 2, 50.0005, 10.0005, "General Hospital A"),
+    ("way", 3, 50.100, 10.200, "Clinic Hospital B"),
+    ("relation", 4, 49.900, 10.150, "University Hospital C"),
+    ("node", 5, 50.050, 9.800, None),
+    ("way", 6, None, None, "Broken Geometry D"),
+]
+
+node_only = [e for e in elements if e[0] == "node"]
+print("node-only query :", len(node_only), "elements")
+print("full query      :", len(elements), "elements")
+print(f"A node-way gap  : {haversine_km(50, 10, 50.0005, 10.0005)*1000:.0f} m")
+
+# Exercise: write clean(elements) that drops no-position rows and
+# merges same-name points closer than 0.2 km. You should get 4 sites.
+</script></div>
+    <div class="why"><b>Straight-line distance</b> is the right first number for drones, unlike road distance for vans. It is still a lower bound: airspace, terrain, buildings and wind make real routes longer. You'll correct it in C2 and E2. National registers are often better than OSM: start with OSM, cross-check one authoritative list, record both.</div>
+    <div data-cards><script type="application/json">[
+      {"title":"Overpass Turbo: downloading OSM features","note":"Step-by-step tutorial · see the query before you code it","url":"https://www.youtube.com/watch?v=Q0R23jMtO4U"},
+      {"title":"Overpass API language guide","note":"OSM wiki · skim bounding boxes and \"out center\" (5 min)","url":"https://wiki.openstreetmap.org/wiki/Overpass_API/Language_Guide"}]</script></div>
+    <div data-post><script type="application/json">{"title": "Ask an AI for hospitals on a map, and it quietly loses half of them", "format": "LinkedIn post", "hook": "I asked an AI assistant for an OpenStreetMap query to find hospitals. It ran, it looked right, and it silently dropped every hospital mapped as a campus outline.", "angle": "AI output fails in plausible ways; the defence is a small fixture with a known answer, not more prompting.", "show": "Before/after counts (2 vs 6 on the test fixture) and the two-line fix (add way and relation, use out center).", "ask": "What is your smallest test that has caught an AI mistake?", "why": "Concrete, reproducible, slightly surprising AI failure stories draw strong engagement from both AI enthusiasts and sceptics."}</script></div>
+</div>
+</div></section>
+
+<section class="band" id="s-example" data-t="Worked example"><div class="wrap">
+  <div class="col">
+    <div class="time">30 min</div>
+    <h2>Worked example: choose your anchor region</h2>
+    <p>You'll model this region for a year, so choose it on purpose. Weight each criterion, score each candidate 0–3, and look past the winner: look at <b>which weight flips the answer</b>. That is the first habit of architecture decisions.</p>
+  </div>
+  <div class="fig" data-w="scoring"></div>
+  <div class="col">
+    <p>The same sensitivity sweep in code, so it lives in your repo and not in your head:</p>
+    <div class="runner" data-runner id="py-sens"><script type="text/plain">
+# Which weight flips the decision? (scores are illustrative)
+weights = {"data": 3, "regulator": 3, "distances": 2,
+           "comparator": 2, "mix": 1, "known": 1}
+regions = {
+    "A": {"data": 2, "regulator": 3, "distances": 3, "comparator": 2, "mix": 3, "known": 1},
+    "B": {"data": 3, "regulator": 3, "distances": 1, "comparator": 2, "mix": 1, "known": 2},
+    "C": {"data": 1, "regulator": 3, "distances": 2, "comparator": 1, "mix": 2, "known": 0},
+}
+
+def total(w, s):
+    return sum(w[k] * s[k] for k in w)
+
+def winner(w):
+    t = {r: total(w, s) for r, s in regions.items()}
+    best = max(t.values())
+    return [r for r, v in t.items() if v == best], t
+
+base, t = winner(weights)
+print("totals:", t, "-> winner", base)
+for crit in weights:
+    for w in range(0, 4):
+        win, _ = winner(dict(weights, **{crit: w}))
+        if win != base:
+            print(f"  {crit:<11} weight {w}: winner becomes {win}")
+</script></div>
+    <h3>First sizing numbers</h3>
+    <p>Suppose your region returns 24 hospitals, median pair distance 18 km, and 61 % of pairs within a 20 km one-way range. Then one central hub can't reach every site direct with a small multicopter, so hub-and-spoke vs. mesh (C1, week 7) is a real decision for this region. Check it on the map at the top: set 20 km and drag the hub around.</p>
+    <div data-post><script type="application/json">{"title": "The weight that flips the decision", "format": "Article", "hook": "I scored three regions for a medical drone network. The winner changed when one weight moved from 2 to 1.", "angle": "A weighted score is only useful with its sensitivity: show which weight flips the answer, and the debate moves to the right place.", "show": "The scoring table, the bar chart, and the ten-line Python sweep that prints which weights flip the winner.", "ask": "Have you seen a decision matrix used to justify a choice already made? How would you stop that?", "why": "Everyone has sat through a rigged decision matrix; the method is simple enough to adopt the next day."}</script></div>
+</div>
+</div></section>
+
+<section class="band" id="s-watch" data-t="Watch & read"><div class="wrap col">
+  <div class="time">50 min</div>
+  <h2>Watch and read</h2>
+  <p>Free resources picked for this lesson. Each video link was confirmed on YouTube when this page was written.</p>
+  <div data-cards><script type="application/json">[
+    {"title":"Software Carpentry: Version Control with Git","note":"Free, CC-BY · do \"Automated Version Control\" to \"Remotes in GitHub\" (~30 min)","url":"https://swcarpentry.github.io/git-novice/"},
+    {"title":"Missing Semester: version control (notes)","note":"MIT CSAIL · lecture notes and exercises","url":"https://missing.csail.mit.edu/2026/version-control/"},
+    {"title":"Jupyter Notebook tutorial","note":"Corey Schafer · setup and walkthrough, if Jupyter is new","url":"https://www.youtube.com/watch?v=HW29067qVWk"},
+    {"title":"Python for Everybody","note":"Free book + videos · chapters 1–6 if Python is new","url":"https://www.py4e.com/"}]</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>Check yourself</h2>
+  <p>Write your answer first, then ask the AI mentor for feedback or open the model answer. The graded version is the <a href="#f0-w01-exam">Week 1 exam</a>.</p>
+  <div data-check id="c1"><script type="application/json">{"q":"You re-run a notebook and get a different hospital count than last week. Name three possible causes and the control for each.","a":"(a) OSM data changed: cache the raw download, record the date, commit the cache. (b) Hidden state, a cleaning cell edited but not re-run: restart and run all before committing. (c) Library behaviour changed: versions in requirements.txt. Also fine: an unrecorded change to the bounding box or dedupe threshold."}</script></div>
+  <div data-check id="c2"><script type="application/json">{"q":"Why is \"commit early, commit often\" good advice, but \"commit the data\" sometimes bad advice?","a":"Small commits make each change reviewable and reversible, like small ECOs. Git keeps every version forever, so large or re-downloadable data bloats the repo. Commit small, hard-to-reproduce data (the cached Overpass JSON); for large data commit the script and the download date."}</script></div>
+  <div data-check id="c3"><script type="application/json">{"q":"Why is straight-line distance an acceptable first metric for drones but not for ambulances?","a":"Drones fly close to the great-circle path, so it is a fair lower bound; airspace, wind and routing corrections come later. Ambulances follow roads, where network distance is often 1.3–2× straight-line and time depends on traffic."}</script></div>
+  <div data-post><script type="application/json">{"title": "Straight-line distance: right for drones, wrong for ambulances", "format": "LinkedIn post", "hook": "The first number in any drone-delivery pitch is a straight-line distance. Here is when that is honest and when it isn't.", "angle": "Great-circle distance is a lower bound for drones (wind, airspace, terrain add to it) and a bad proxy for road vehicles.", "show": "A map of your region with circles vs. a road-network isochrone for one hospital.", "ask": "Which correction factor would you apply first for a real drone route: wind, airspace or terrain?", "why": "Practical, visual, and it invites operators and planners to share real-world ratios."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>AI lens: use it, then verify it</h2>
+  <p>This week, use an AI assistant for two jobs only: explaining an error message, and drafting the Overpass query. The rule all year: <b>AI drafts, you verify against something you trust</b>, then log it in <code>progress/ai-use-log.md</code>.</p>
+  <div data-prompts><script type="application/json">[
+    {"title":"Explain an error, without fixing it for you","text":"I am learning Python for engineering analysis. Here is an error and the code that produced it. Explain what the error means and where to look, but do not rewrite my code. Ask me one question that would help me find the fix myself.\n\n[paste traceback]\n[paste code]"},
+    {"title":"Draft an Overpass query, then prove it","text":"Write an Overpass QL query that returns every hospital (amenity=hospital) in the bounding box SOUTH,WEST,NORTH,EAST, whether mapped as node, way or relation, with one centre coordinate per element. Explain each line. Then list two ways the result could still miss or double-count hospitals."},
+    {"title":"Challenge my region choice","text":"Here is my weighted scoring of three candidate regions for a medical drone delivery network (table below). Act as a sceptical architecture reviewer: which criterion weights look unjustified, which weight flips the decision, and what evidence would settle it? Do not pick a region for me.\n\n[paste table]"}]</script></div>
+  <div class="note"><b>Verification step.</b> Run any AI-written query on the fixture first and count by hand. If it returns 2 elements instead of 6, it dropped ways and relations.</div>
+  <h3>Key terms</h3>
+  <p>notebook, kernel, hidden state, module, unit test, commit, branch, remote, tag, baseline, <code>.gitignore</code>, provenance, ODbL, Overpass QL, node / way / relation, great-circle (haversine) distance, sensitivity of a weighted score.</p>
+  <p>Map data © OpenStreetMap contributors (ODbL).</p>
+  <div data-post><script type="application/json">{"title": "My rule for AI in engineering: AI drafts, a fixture decides", "format": "LinkedIn post", "hook": "This year I am building a full systems-architecture case study with AI as a pair. One rule so far: nothing it writes counts until it passes a test I wrote first.", "angle": "Verification-first AI use, from someone whose day job is V&V.", "show": "Your ai-use-log excerpt: what the AI wrote, what was wrong, how the test caught it.", "ask": "What is your verification rule for AI-written code or analysis?", "why": "Positions you as a practitioner with a method, not a hype account; the question invites senior engineers to share theirs."}</script></div>
+</div></section>

@@ -4,3 +4,4 @@ __pycache__/
 *.pyc
 site/build/
 .pytest_cache/
+site/assets/pyodide/
