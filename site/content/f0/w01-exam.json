@@ -5,43 +5,229 @@
  "pass": 70,
  "intro": "Thirteen items: certainty-marked multiple choice, calculations, an ordering task, an open answer, a critique of AI-written code, and a short oral exam. Closed book for the multiple choice; open book for the rest, as in real engineering work.",
  "items": [
-  {"id": "q1", "type": "mcq", "points": 1, "stem": "A teammate's notebook shows 17 hospitals within range. You open it, run only the last cell, and get 14. Which single habit would have prevented the confusion?",
-   "options": ["Pin pandas to an exact version", "Restart the kernel and run all cells before saving or committing", "Store the notebook outputs in Git", "Use a bigger bounding box"],
-   "answer": 1, "why": "The saved output came from a kernel state the file no longer describes. Restart and run all makes the file and the result agree. Pinning versions solves a different failure (environment drift)."},
-  {"id": "q2", "type": "mcq", "points": 1, "stem": "What does a Git commit conceptually record?",
-   "options": ["A diff against the previous commit", "A snapshot of the whole project tree, plus author, time, message and parent pointer(s)", "Only the files you changed, as full copies", "A copy of the remote repository"],
-   "answer": 1, "why": "Git's model is snapshots with metadata and parent links. Git compresses storage with deltas inside pack files, but that is an implementation detail; you reason about snapshots."},
-  {"id": "q3", "type": "mcq", "points": 1, "stem": "In medtech configuration management terms, which Git object is the closest match to a design baseline?",
-   "options": ["A branch", "A commit message", "A tag", "A remote"],
-   "answer": 2, "why": "A tag names one fixed commit and never moves, like a baseline. A branch is a moving pointer, closer to a work stream."},
-  {"id": "q4", "type": "mcq", "points": 1, "stem": "You publish a cleaned hospital dataset derived from OpenStreetMap in your public repo. Under ODbL, what must you do?",
-   "options": ["Nothing; OSM data is public domain", "Attribute OpenStreetMap contributors and keep the derived database under ODbL (share-alike)", "Ask each mapper for permission", "Only attribute if you sell it"],
-   "answer": 1, "why": "ODbL requires attribution and that derived databases you publish stay open under the same licence."},
-  {"id": "q5", "type": "mcq", "points": 1, "stem": "Pimentel et al. (MSR 2019) re-ran about 864,000 public notebooks. What was the most common cause of failure?",
-   "options": ["Out-of-memory errors", "Missing dependencies (ImportError / ModuleNotFoundError)", "Timeouts", "Syntax errors from Python 2"],
-   "answer": 1, "why": "Missing modules dominated. That is why requirements.txt and a clean-environment run are part of the routine."},
-  {"id": "q6", "type": "multi", "points": 2, "stem": "Your drone-network repo is public. Which of these should be kept OUT of Git (via .gitignore or not created there at all)? Select all that apply.",
-   "options": [".env containing an API key", "A 2 GB raster terrain download you can fetch again with a script", "The 300 kB cached Overpass JSON your notebook was run on", "requirements.txt", "__pycache__/ folders", "A slide from your employer's internal design review"],
-   "answers": [0, 1, 4, 5], "why": "Commit small, hard-to-reproduce data such as the cached Overpass response: it is what makes the result reproducible. Never commit secrets, bulky re-downloadable data, build junk, or anything from your employer."},
-  {"id": "q7", "type": "numeric", "points": 2, "stem": "Using the haversine formula with Earth radius 6371.0088 km, what is the straight-line distance between General Hospital A (50.000, 10.000) and Clinic Hospital B (50.100, 10.200)?",
-   "answer": 18.1, "tol_pct": 2, "unit": "km", "why": "About 18.10 km. Note the longitude difference shrinks by cos(50°) ≈ 0.64, which is why a flat 'degrees × 111 km' shortcut overestimates it."},
-  {"id": "q8", "type": "numeric", "points": 2, "stem": "Weights: data 3, regulator 3, distances 2, comparator 2, mix 1, known 1. Region A scores: data 2, regulator 3, distances 3, comparator 2, mix 3, known 1. What is A's weighted total?",
-   "answer": 29, "tol": 0, "unit": "points", "why": "3×2 + 3×3 + 2×3 + 2×2 + 1×3 + 1×1 = 29. (An earlier version of the lesson text said 31: always recompute, never trust a table.)"},
-  {"id": "q9", "type": "numeric", "points": 1, "stem": "Your region has 24 hospital sites. How many distinct site-to-site pairs does a full distance matrix need to compute (excluding self-pairs and counting A–B and B–A once)?",
-   "answer": 276, "tol": 0, "unit": "pairs", "why": "n(n−1)/2 = 24 × 23 / 2 = 276. It grows with n², which matters later when you explore thousands of network variants."},
-  {"id": "q10", "type": "order", "points": 2, "stem": "Put the routine for a trustworthy analysis commit in order.",
-   "items": ["Change the function in the module (hospitals.py)", "Run the unit tests on the fixture", "Restart the kernel and run the whole notebook", "Check the key numbers against a hand calculation or known value", "Commit with a message that says what changed and why"],
-   "why": "Logic first, tests prove it, a clean run proves the narrative, a sanity check proves the numbers, and the commit records the why."},
-  {"id": "q11", "type": "open", "points": 4, "stem": "Your hospital's QA manager asks why a number from your notebook should be trusted as an input to a drone-network decision. In 120–200 words, explain what makes a notebook result a controlled input, using medtech design-control language.",
-   "rubric": ["Names traceability: the number traces to a specific commit/tag, data file and environment", "Identifies hidden state and the restart-and-run-all control", "Mentions raw data cached and dated (provenance) and a pinned environment", "Mentions verification: unit tests on a fixture and a hand-check of key numbers", "Maps to design-control concepts (DHF, baseline, change record/review) correctly"],
-   "model": "A notebook number is controlled when it is reproducible and traceable. It must come from a tagged commit (the baseline) whose code, cached raw data (with download date) and requirements.txt are all under version control, so anyone can re-create it. Hidden state is removed by restarting the kernel and running all cells before committing. The functions that compute it live in a tested module, verified on a fixture, and the key outputs are hand-checked. Changes go through commits that state the why (change records) and later through reviewed pull requests (design review), with the README/docs acting as the DHF index."},
-  {"id": "q12", "type": "critique", "points": 4, "stem": "An AI assistant wrote this to count hospitals within 15 km of a hub. Find the flaws that would make the number wrong or untraceable. For each: what is wrong, why it matters, how you'd catch it.",
+  {
+   "id": "q1",
+   "type": "mcq",
+   "points": 1,
+   "stem": "A teammate's notebook shows 17 hospitals within range. You open it, run only the last cell, and get 14. Which single habit would have prevented the confusion?",
+   "options": [
+    "Pin pandas to an exact version",
+    "Restart the kernel and run all cells before saving or committing",
+    "Store the notebook outputs in Git",
+    "Use a bigger bounding box"
+   ],
+   "answer": 1,
+   "why": "The saved output came from a kernel state the file no longer describes. Restart and run all makes the file and the result agree. Pinning versions solves a different failure (environment drift).",
+   "skills": [
+    "repro"
+   ]
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "points": 1,
+   "stem": "What does a Git commit conceptually record?",
+   "options": [
+    "A diff against the previous commit",
+    "A snapshot of the whole project tree, plus author, time, message and parent pointer(s)",
+    "Only the files you changed, as full copies",
+    "A copy of the remote repository"
+   ],
+   "answer": 1,
+   "why": "Git's model is snapshots with metadata and parent links. Git compresses storage with deltas inside pack files, but that is an implementation detail; you reason about snapshots.",
+   "skills": [
+    "cm"
+   ]
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "points": 1,
+   "stem": "In medtech configuration management terms, which Git object is the closest match to a design baseline?",
+   "options": [
+    "A branch",
+    "A commit message",
+    "A tag",
+    "A remote"
+   ],
+   "answer": 2,
+   "why": "A tag names one fixed commit and never moves, like a baseline. A branch is a moving pointer, closer to a work stream.",
+   "skills": [
+    "cm"
+   ]
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "points": 1,
+   "stem": "You publish a cleaned hospital dataset derived from OpenStreetMap in your public repo. Under ODbL, what must you do?",
+   "options": [
+    "Nothing; OSM data is public domain",
+    "Attribute OpenStreetMap contributors and keep the derived database under ODbL (share-alike)",
+    "Ask each mapper for permission",
+    "Only attribute if you sell it"
+   ],
+   "answer": 1,
+   "why": "ODbL requires attribution and that derived databases you publish stay open under the same licence.",
+   "skills": [
+    "data"
+   ]
+  },
+  {
+   "id": "q5",
+   "type": "mcq",
+   "points": 1,
+   "stem": "Pimentel et al. (MSR 2019) re-ran about 864,000 public notebooks. What was the most common cause of failure?",
+   "options": [
+    "Out-of-memory errors",
+    "Missing dependencies (ImportError / ModuleNotFoundError)",
+    "Timeouts",
+    "Syntax errors from Python 2"
+   ],
+   "answer": 1,
+   "why": "Missing modules dominated. That is why requirements.txt and a clean-environment run are part of the routine.",
+   "skills": [
+    "repro"
+   ]
+  },
+  {
+   "id": "q6",
+   "type": "multi",
+   "points": 2,
+   "stem": "Your drone-network repo is public. Which of these should be kept OUT of Git (via .gitignore or not created there at all)? Select all that apply.",
+   "options": [
+    ".env containing an API key",
+    "A 2 GB raster terrain download you can fetch again with a script",
+    "The 300 kB cached Overpass JSON your notebook was run on",
+    "requirements.txt",
+    "__pycache__/ folders",
+    "A slide from your employer's internal design review"
+   ],
+   "answers": [
+    0,
+    1,
+    4,
+    5
+   ],
+   "why": "Commit small, hard-to-reproduce data such as the cached Overpass response: it is what makes the result reproducible. Never commit secrets, bulky re-downloadable data, build junk, or anything from your employer.",
+   "skills": [
+    "cm",
+    "data"
+   ]
+  },
+  {
+   "id": "q7",
+   "type": "numeric",
+   "points": 2,
+   "stem": "Using the haversine formula with Earth radius 6371.0088 km, what is the straight-line distance between General Hospital A (50.000, 10.000) and Clinic Hospital B (50.100, 10.200)?",
+   "answer": 18.1,
+   "tol_pct": 2,
+   "unit": "km",
+   "why": "About 18.10 km. Note the longitude difference shrinks by cos(50°) ≈ 0.64, which is why a flat 'degrees × 111 km' shortcut overestimates it.",
+   "skills": [
+    "sim"
+   ]
+  },
+  {
+   "id": "q8",
+   "type": "numeric",
+   "points": 2,
+   "stem": "Weights: data 3, regulator 3, distances 2, comparator 2, mix 1, known 1. Region A scores: data 2, regulator 3, distances 3, comparator 2, mix 3, known 1. What is A's weighted total?",
+   "answer": 29,
+   "tol": 0,
+   "unit": "points",
+   "why": "3×2 + 3×3 + 2×3 + 2×2 + 1×3 + 1×1 = 29. (An earlier version of the lesson text said 31: always recompute, never trust a table.)",
+   "skills": [
+    "decide"
+   ]
+  },
+  {
+   "id": "q9",
+   "type": "numeric",
+   "points": 1,
+   "stem": "Your region has 24 hospital sites. How many distinct site-to-site pairs does a full distance matrix need to compute (excluding self-pairs and counting A–B and B–A once)?",
+   "answer": 276,
+   "tol": 0,
+   "unit": "pairs",
+   "why": "n(n−1)/2 = 24 × 23 / 2 = 276. It grows with n², which matters later when you explore thousands of network variants.",
+   "skills": [
+    "sim"
+   ]
+  },
+  {
+   "id": "q10",
+   "type": "order",
+   "points": 2,
+   "stem": "Put the routine for a trustworthy analysis commit in order.",
+   "items": [
+    "Change the function in the module (hospitals.py)",
+    "Run the unit tests on the fixture",
+    "Restart the kernel and run the whole notebook",
+    "Check the key numbers against a hand calculation or known value",
+    "Commit with a message that says what changed and why"
+   ],
+   "why": "Logic first, tests prove it, a clean run proves the narrative, a sanity check proves the numbers, and the commit records the why.",
+   "skills": [
+    "repro",
+    "rel"
+   ]
+  },
+  {
+   "id": "q11",
+   "type": "open",
+   "points": 4,
+   "stem": "Your hospital's QA manager asks why a number from your notebook should be trusted as an input to a drone-network decision. In 120–200 words, explain what makes a notebook result a controlled input, using medtech design-control language.",
+   "rubric": [
+    "Names traceability: the number traces to a specific commit/tag, data file and environment",
+    "Identifies hidden state and the restart-and-run-all control",
+    "Mentions raw data cached and dated (provenance) and a pinned environment",
+    "Mentions verification: unit tests on a fixture and a hand-check of key numbers",
+    "Maps to design-control concepts (DHF, baseline, change record/review) correctly"
+   ],
+   "model": "A notebook number is controlled when it is reproducible and traceable. It must come from a tagged commit (the baseline) whose code, cached raw data (with download date) and requirements.txt are all under version control, so anyone can re-create it. Hidden state is removed by restarting the kernel and running all cells before committing. The functions that compute it live in a tested module, verified on a fixture, and the key outputs are hand-checked. Changes go through commits that state the why (change records) and later through reviewed pull requests (design review), with the README/docs acting as the DHF index.",
+   "skills": [
+    "repro",
+    "lead"
+   ]
+  },
+  {
+   "id": "q12",
+   "type": "critique",
+   "points": 4,
+   "stem": "An AI assistant wrote this to count hospitals within 15 km of a hub. Find the flaws that would make the number wrong or untraceable. For each: what is wrong, why it matters, how you'd catch it.",
    "artifact": "import requests, math\nq = '[out:json];node[\"amenity\"=\"hospital\"](47.3,8.4,47.5,8.7);out;'\ndata = requests.get(\"https://overpass-api.de/api/interpreter\",\n                    params={\"data\": q}).json()\nhub = (47.37, 8.54)\n\ndef dist(a, b):  # km\n    return 6371 * math.sqrt((a[0]-b[0])**2 + (a[1]-b[1])**2)\n\nsites = {(e[\"lat\"], e[\"lon\"]) for e in data[\"elements\"]}\nnear = [s for s in sites if dist(hub, s) < 15]\nprint(len(near), \"hospitals within 15 km\")",
-   "flaws": ["Query only asks for nodes, so hospitals mapped as ways or relations are silently dropped (needs way/relation and out center)", "Distance formula uses raw degree differences, not radians, and ignores the cos(latitude) shrink of longitude: wrong by orders of magnitude, so almost nothing is 'near'", "Live query on every run with no cached raw file or download date: the result is not reproducible or traceable", "Deduplication by exact coordinates cannot merge a node and a way for the same hospital", "No test or hand check: a single known distance (or the fixture) would expose the distance bug immediately"],
-   "model": "1) node-only query; 2) degrees treated as radians and no cos(lat): 0.1° apart gives ~637 km; 3) no cache/date; 4) exact-coordinate set does not dedupe node+way; 5) no verification against a known distance. Minor: no timeout or error handling."},
-  {"id": "q13", "type": "viva", "points": 4, "topic": "Choosing and defending the anchor region",
+   "flaws": [
+    "Query only asks for nodes, so hospitals mapped as ways or relations are silently dropped (needs way/relation and out center)",
+    "Distance formula uses raw degree differences, not radians, and ignores the cos(latitude) shrink of longitude: wrong by orders of magnitude, so almost nothing is 'near'",
+    "Live query on every run with no cached raw file or download date: the result is not reproducible or traceable",
+    "Deduplication by exact coordinates cannot merge a node and a way for the same hospital",
+    "No test or hand check: a single known distance (or the fixture) would expose the distance bug immediately"
+   ],
+   "model": "1) node-only query; 2) degrees treated as radians and no cos(lat): 0.1° apart gives ~637 km; 3) no cache/date; 4) exact-coordinate set does not dedupe node+way; 5) no verification against a known distance. Minor: no timeout or error handling.",
+   "skills": [
+    "aieval",
+    "data"
+   ]
+  },
+  {
+   "id": "q13",
+   "type": "viva",
+   "points": 4,
+   "topic": "Choosing and defending the anchor region",
    "stem": "Examiner: You'll model one region for a whole year. Walk me through how you will choose it, and how you'll know your choice is robust rather than a matter of taste.",
    "turns": 3,
-   "rubric": ["Uses explicit criteria with weights tied to later work (data, regulator, distances, comparator, mix)", "Explains sensitivity: which weight change flips the decision and why that matters", "Checks open-data quality against an authoritative list before trusting it", "Considers the regulator (FAA or EASA) as a real constraint on later modules", "Records the decision and rationale in the repo so it is traceable"]}
+   "rubric": [
+    "Uses explicit criteria with weights tied to later work (data, regulator, distances, comparator, mix)",
+    "Explains sensitivity: which weight change flips the decision and why that matters",
+    "Checks open-data quality against an authoritative list before trusting it",
+    "Considers the regulator (FAA or EASA) as a real constraint on later modules",
+    "Records the decision and rationale in the repo so it is traceable"
+   ],
+   "skills": [
+    "decide",
+    "reg",
+    "lead"
+   ]
+  }
  ]
 }

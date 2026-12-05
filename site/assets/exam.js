@@ -109,7 +109,7 @@ C.exam = (root, X, f, crumb) => {
       const a = st.a[it.id] || {};
       try { marks[it.id] = await markItem(it, a) } catch (x) { marks[it.id] = { f: null, note: AI.why(x), self: true } }
     }
-    st.marks = marks; st.finished = Date.now(); save(); render(); window.scrollTo(0, 0);
+    st.marks = marks; st.finished = Date.now(); save(); C.recordItems?.(X, marks, st.a, X.id); render(); window.scrollTo(0, 0);
   }
   async function markItem(it, a) {
     if (it.type === 'mcq') { if (a.sel == null) return { f: 0, note: 'No answer.' }; const c = a.c || 2, ok = a.sel === it.answer, raw = CBM[c][ok ? 0 : 1]; return { f: raw / 3, note: `${ok ? 'Right' : 'Wrong'} at "${['', 'Unsure', 'Fairly sure', 'Certain'][c]}": ${raw > 0 ? '+' : ''}${raw} certainty marks.`, cbm: { c, ok } } }

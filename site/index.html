@@ -10,11 +10,13 @@
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0]?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<div class="top"><a class="brand" href="#home">Systems Architecture · Year 1</a><nav aria-label="Main"><a href="#home">Course map</a><a href="#grades">Gradebook</a></nav></div>
+<div class="top"><a class="brand" href="#home">Systems Architecture · Year 1</a><nav aria-label="Main"><a href="#home">Course map</a><a href="#review">Review</a><a href="#network">My drone network</a><a href="#portfolio">Portfolio</a><a href="#grades">Gradebook</a></nav></div>
 <main id="view"><div class="loading">Loading the course…</div></main>
 <script src="assets/course.js"></script>
 <script src="assets/widgets.js"></script>
 <script src="assets/exam.js"></script>
 <script src="assets/assign.js"></script>
+<script src="assets/extras.js"></script>
+<script src="assets/drill.js"></script>
 </body>
 </html>

@@ -180,3 +180,5 @@ body:not(.has-ai) .need-ai{display:none}
 body.has-ai .ai-off{display:none}
 .msg.u{background:var(--tealbg)}.viva .msg{margin:6px 0}
 .fig[data-w=missionmap]{max-width:640px}
+.listen,.mic{min-height:36px;padding:0 12px;font-size:14px;border-radius:18px;margin:0 0 10px}
+.listen{border-color:var(--teal);color:var(--teal)}.mic{margin:4px 0 8px}

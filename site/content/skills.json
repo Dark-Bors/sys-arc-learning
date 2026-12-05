@@ -1,0 +1,39 @@
+{
+ "note": "Course skills. 'secf' names the closest competency in the INCOSE Systems Engineering Competency Framework (2018; 2nd edition 2025). The mapping is the course author's, indicative only.",
+ "skills": [
+  {"id": "repro", "name": "Reproducible analysis", "secf": "Information Management"},
+  {"id": "cm", "name": "Configuration management", "secf": "Configuration Management"},
+  {"id": "data", "name": "Data provenance and quality", "secf": "Information Management"},
+  {"id": "decide", "name": "Decision analysis", "secf": "Decision Management"},
+  {"id": "sim", "name": "Modelling and simulation", "secf": "Systems Modelling and Analysis"},
+  {"id": "rel", "name": "Reliability and V&V evidence", "secf": "Verification"},
+  {"id": "aieval", "name": "Verifying AI output", "secf": "Critical Thinking"},
+  {"id": "thinking", "name": "Systems thinking", "secf": "Systems Thinking"},
+  {"id": "arch", "name": "Architecture and decomposition", "secf": "System Architecting"},
+  {"id": "req", "name": "Requirements and interfaces", "secf": "Requirements Definition"},
+  {"id": "risk", "name": "Safety and risk", "secf": "Risk and Opportunity Management"},
+  {"id": "reg", "name": "Aviation regulation (FAA, EASA)", "secf": "Lifecycles"},
+  {"id": "econ", "name": "Economics and strategy", "secf": "Business and Enterprise Integration"},
+  {"id": "lead", "name": "Leadership and communication", "secf": "Technical Leadership; Communications"}
+ ],
+ "network": [
+  {"module": "F0", "title": "Mission, energy and reliability", "what": "Sites, routes, the energy model and a reliability claim backed by Monte Carlo.", "from": ["f0-w03-mission"], "params": ["battery_wh", "payload_max_kg", "cruise_w", "reserve"]},
+  {"module": "C1", "title": "Decomposition and dependencies", "what": "Two-level decomposition, decision log and a component DSM that shows how a payload change propagates.", "params": ["payload_max_kg"]},
+  {"module": "C2", "title": "Requirements, interfaces and SORA risk", "what": "ConOps, 30 requirements, N² interfaces, a SORA assessment for one route.", "params": ["reserve", "payload_max_kg"]},
+  {"module": "C3", "title": "Programme and rework", "what": "Charter, rework-cycle model and real options for the rollout.", "params": []},
+  {"module": "C4", "title": "Sprint recommendation", "what": "A team recommendation deck reviewed by three AI reviewers.", "params": []},
+  {"module": "E1", "title": "SysML v2 model", "what": "Parts, use cases and functional chains, linked to the simulation parameters.", "params": ["battery_wh", "cruise_w"]},
+  {"module": "M1", "title": "Technology roadmap", "what": "Battery, motor, compute and detect-and-avoid improvement curves feeding the roadmap.", "params": ["battery_wh"]},
+  {"module": "E2", "title": "Energy physics and tradespace", "what": "Modelica energy model, ML surrogate and a Pareto front over 1,000+ network variants.", "params": ["battery_wh", "cruise_w", "payload_max_kg"]},
+  {"module": "M2", "title": "Unit economics", "what": "Cost per delivery and make-vs-buy for dispatch software.", "params": ["battery_wh", "payload_max_kg"]},
+  {"module": "E3", "title": "AI assurance and STPA", "what": "Control structure, unsafe control actions and the safety case for the AI components.", "params": ["reserve"]},
+  {"module": "M3", "title": "Enterprise", "what": "The operator enterprise when agents run dispatch and monitoring.", "params": []},
+  {"module": "T1", "title": "Thesis", "what": "Your question, answered with this system as the evidence base.", "params": []}
+ ],
+ "params": {
+  "battery_wh": {"name": "Battery, nominal", "unit": "Wh", "key": "batt", "min": 500, "max": 1200, "step": 50},
+  "payload_max_kg": {"name": "Max payload", "unit": "kg", "key": "pmax", "min": 1.5, "max": 4, "step": 0.1},
+  "cruise_w": {"name": "Cruise power, empty", "unit": "W", "key": "p0", "min": 300, "max": 500, "step": 10},
+  "reserve": {"name": "Landing reserve", "unit": "fraction", "key": "reserve", "min": 0.15, "max": 0.35, "step": 0.01}
+ }
+}

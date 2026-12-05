@@ -23,6 +23,7 @@
   <p>A hospital lab manager asks: <em>"If we put a drone hub at the central lab, how many of our sites are within 15 minutes?"</em> You answer in an afternoon with a spreadsheet. Play with the map above: that is the afternoon.</p>
   <p>Three months later the board asks again, with two new clinics, a different drone and the regulator's no-fly zones. Nobody can tell which version of the spreadsheet made the first answer, which hospitals were in it, or why two were removed.</p>
   <div class="why"><b>Why this matters to you.</b> In medtech you would never accept that for a design input. A design history file exists so any number in a decision traces to its source, version and author. This year, every number you produce comes from code under version control, run on recorded data, with its assumptions written beside it.</div>
+  <div data-post><script type="application/json">{"title": "Your analysis has no design history file", "format": "LinkedIn post", "hook": "In medtech I can't ship a resistor value without a traceable design input. Yet most drone-network studies I read rest on a spreadsheet nobody can reproduce.", "angle": "Design controls from regulated hardware are exactly what data-driven architecture work is missing.", "show": "Side-by-side table: DHF concept vs. what you now do in Git (baseline = tag, ECO = commit message, review = pull request).", "ask": "What is the most important number in your current project, and could you rebuild it from scratch today?", "why": "Medtech, aerospace and data people each recognise their own world in it, and the question is easy to answer in a comment."}</script></div>
 </div></section>
 
 <section class="band" id="s-forms" data-t="Script · notebook · package"><div class="wrap col">
@@ -51,6 +52,7 @@
     </svg>
     <div class="cap">The pattern for the whole year. The notebook never holds logic you'd want to reuse.</div>
   </div>
+  <div data-post><script type="application/json">{"title": "Notebook, script or module: an architecture decision, not a style choice", "format": "LinkedIn post", "hook": "The fastest way to make analysis code rot is to put reusable logic in a notebook.", "angle": "Treat the split between module, notebook and tests like firmware library vs. test procedure vs. verification protocol.", "show": "The three-box diagram from this lesson, redrawn with your own file names.", "ask": "Where do you draw the line between exploration and production code in engineering analysis?", "why": "Opinionated but defensible; data scientists and embedded engineers will disagree in useful ways."}</script></div>
 </div></section>
 
 <section class="band" id="s-state" data-t="Why notebooks lie"><div class="wrap">
@@ -78,7 +80,8 @@
     <div data-cards><script type="application/json">[
       {"title":"I don't like notebooks","note":"Joel Grus, JupyterCon 2018 · the hidden-state case, funny and sharp","url":"https://www.youtube.com/watch?v=7jiPeIFXb6U"},
       {"title":"Ten simple rules for Jupyter notebooks","note":"Rule et al. 2019 · read all ten (15 min)","url":"https://arxiv.org/abs/1810.08055"}]</script></div>
-  </div>
+    <div data-post><script type="application/json">{"title": "Only 4 % of notebooks reproduce their own results", "format": "Article", "hook": "A 2019 study re-ran 863,878 public Jupyter notebooks: 24 % ran without errors and only 4 % reproduced their saved results.", "angle": "What a hardware V&V engineer sees in that number: it is a verification problem, and it has the same five controls we use on test benches.", "show": "The five failure modes and controls table, plus a GIF of the hidden-state demo (run a cell twice, watch the number change).", "ask": "Which of the five failure modes has bitten you, and what control fixed it?", "why": "A striking, cited number plus a practical checklist gets saved and shared; the closing question invites war stories."}</script></div>
+</div>
 </div></section>
 
 <section class="band" id="s-git" data-t="Git as CM"><div class="wrap">
@@ -101,7 +104,8 @@
     <div data-cards><script type="application/json">[
       {"title":"Git explained in 100 seconds","note":"Fireship · the whole model in under two minutes","url":"https://www.youtube.com/watch?v=hwP7WQkmECE"},
       {"title":"Version control and Git","note":"MIT Missing Semester · full lecture, the snapshot model done properly","url":"https://www.youtube.com/watch?v=9K8lB61dl3Y"}]</script></div>
-  </div>
+    <div data-post><script type="application/json">{"title": "Git is configuration management, and engineers already know it", "format": "LinkedIn post", "hook": "If you have ever signed an ECO, you already understand Git better than most tutorials explain it.", "angle": "Map baseline, configuration item, change record and design review to tag, file, commit and pull request.", "show": "The mapping table and one real commit message from your drone-network repo in the 'area: what changed — why' form.", "ask": "What CM habit from hardware would you force on every software team?", "why": "Bridges two communities that rarely talk; hardware people feel seen, software people get a new lens."}</script></div>
+</div>
 </div></section>
 
 <section class="band" id="s-data" data-t="Open data"><div class="wrap">
@@ -146,7 +150,8 @@ print(f"A node-way gap  : {haversine_km(50, 10, 50.0005, 10.0005)*1000:.0f} m")
     <div data-cards><script type="application/json">[
       {"title":"Overpass Turbo: downloading OSM features","note":"Step-by-step tutorial · see the query before you code it","url":"https://www.youtube.com/watch?v=Q0R23jMtO4U"},
       {"title":"Overpass API language guide","note":"OSM wiki · skim bounding boxes and \"out center\" (5 min)","url":"https://wiki.openstreetmap.org/wiki/Overpass_API/Language_Guide"}]</script></div>
-  </div>
+    <div data-post><script type="application/json">{"title": "Ask an AI for hospitals on a map, and it quietly loses half of them", "format": "LinkedIn post", "hook": "I asked an AI assistant for an OpenStreetMap query to find hospitals. It ran, it looked right, and it silently dropped every hospital mapped as a campus outline.", "angle": "AI output fails in plausible ways; the defence is a small fixture with a known answer, not more prompting.", "show": "Before/after counts (2 vs 6 on the test fixture) and the two-line fix (add way and relation, use out center).", "ask": "What is your smallest test that has caught an AI mistake?", "why": "Concrete, reproducible, slightly surprising AI failure stories draw strong engagement from both AI enthusiasts and sceptics."}</script></div>
+</div>
 </div></section>
 
 <section class="band" id="s-example" data-t="Worked example"><div class="wrap">
@@ -186,7 +191,8 @@ for crit in weights:
 </script></div>
     <h3>First sizing numbers</h3>
     <p>Suppose your region returns 24 hospitals, median pair distance 18 km, and 61 % of pairs within a 20 km one-way range. Then one central hub can't reach every site direct with a small multicopter, so hub-and-spoke vs. mesh (C1, week 7) is a real decision for this region. Check it on the map at the top: set 20 km and drag the hub around.</p>
-  </div>
+    <div data-post><script type="application/json">{"title": "The weight that flips the decision", "format": "Article", "hook": "I scored three regions for a medical drone network. The winner changed when one weight moved from 2 to 1.", "angle": "A weighted score is only useful with its sensitivity: show which weight flips the answer, and the debate moves to the right place.", "show": "The scoring table, the bar chart, and the ten-line Python sweep that prints which weights flip the winner.", "ask": "Have you seen a decision matrix used to justify a choice already made? How would you stop that?", "why": "Everyone has sat through a rigged decision matrix; the method is simple enough to adopt the next day."}</script></div>
+</div>
 </div></section>
 
 <section class="band" id="s-watch" data-t="Watch & read"><div class="wrap col">
@@ -207,6 +213,7 @@ for crit in weights:
   <div data-check id="c1"><script type="application/json">{"q":"You re-run a notebook and get a different hospital count than last week. Name three possible causes and the control for each.","a":"(a) OSM data changed: cache the raw download, record the date, commit the cache. (b) Hidden state, a cleaning cell edited but not re-run: restart and run all before committing. (c) Library behaviour changed: versions in requirements.txt. Also fine: an unrecorded change to the bounding box or dedupe threshold."}</script></div>
   <div data-check id="c2"><script type="application/json">{"q":"Why is \"commit early, commit often\" good advice, but \"commit the data\" sometimes bad advice?","a":"Small commits make each change reviewable and reversible, like small ECOs. Git keeps every version forever, so large or re-downloadable data bloats the repo. Commit small, hard-to-reproduce data (the cached Overpass JSON); for large data commit the script and the download date."}</script></div>
   <div data-check id="c3"><script type="application/json">{"q":"Why is straight-line distance an acceptable first metric for drones but not for ambulances?","a":"Drones fly close to the great-circle path, so it is a fair lower bound; airspace, wind and routing corrections come later. Ambulances follow roads, where network distance is often 1.3–2× straight-line and time depends on traffic."}</script></div>
+  <div data-post><script type="application/json">{"title": "Straight-line distance: right for drones, wrong for ambulances", "format": "LinkedIn post", "hook": "The first number in any drone-delivery pitch is a straight-line distance. Here is when that is honest and when it isn't.", "angle": "Great-circle distance is a lower bound for drones (wind, airspace, terrain add to it) and a bad proxy for road vehicles.", "show": "A map of your region with circles vs. a road-network isochrone for one hospital.", "ask": "Which correction factor would you apply first for a real drone route: wind, airspace or terrain?", "why": "Practical, visual, and it invites operators and planners to share real-world ratios."}</script></div>
 </div></section>
 
 <section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
@@ -221,4 +228,5 @@ for crit in weights:
   <h3>Key terms</h3>
   <p>notebook, kernel, hidden state, module, unit test, commit, branch, remote, tag, baseline, <code>.gitignore</code>, provenance, ODbL, Overpass QL, node / way / relation, great-circle (haversine) distance, sensitivity of a weighted score.</p>
   <p>Map data © OpenStreetMap contributors (ODbL).</p>
+  <div data-post><script type="application/json">{"title": "My rule for AI in engineering: AI drafts, a fixture decides", "format": "LinkedIn post", "hook": "This year I am building a full systems-architecture case study with AI as a pair. One rule so far: nothing it writes counts until it passes a test I wrote first.", "angle": "Verification-first AI use, from someone whose day job is V&V.", "show": "Your ai-use-log excerpt: what the AI wrote, what was wrong, how the test caught it.", "ask": "What is your verification rule for AI-written code or analysis?", "why": "Positions you as a practitioner with a method, not a hype account; the question invites senior engineers to share theirs."}</script></div>
 </div></section>

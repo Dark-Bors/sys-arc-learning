@@ -1,11 +1,36 @@
 {
  "F0": {
   "1": [
-   {"id": "f0-w01-s1", "kind": "lesson", "title": "Every number needs a history", "hours": 2.5, "src": "content/f0/w01-s1.html"},
-   {"id": "f0-w01-exam", "kind": "exam", "title": "Week 1 exam", "hours": 1, "src": "content/f0/w01-exam.json"}
+   {
+    "id": "f0-w01-s1",
+    "kind": "lesson",
+    "title": "Every number needs a history",
+    "hours": 2.5,
+    "src": "content/f0/w01-s1.html"
+   },
+   {
+    "id": "f0-w01-exam",
+    "kind": "exam",
+    "title": "Week 1 exam",
+    "hours": 1,
+    "src": "content/f0/w01-exam.json"
+   }
   ],
   "3": [
-   {"id": "f0-w03-mission", "kind": "assignment", "title": "Mission M1: one drone, 99 % reliable", "hours": 6, "src": "content/f0/w03-mission.json"}
+   {
+    "id": "f0-w03-mission",
+    "kind": "assignment",
+    "title": "Mission M1: one drone, 99 % reliable",
+    "hours": 6,
+    "src": "content/f0/w03-mission.json"
+   },
+   {
+    "id": "f0-w03-drill",
+    "kind": "drill",
+    "title": "Drill D1: lost link over a school",
+    "hours": 0.5,
+    "src": "content/f0/w03-drill.json"
+   }
   ]
  }
 }

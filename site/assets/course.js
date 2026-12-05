@@ -7,7 +7,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('sa:' + k); return v == null ? d : JSON.parse(v) } catch (e) { return d } },
   set(k, v) { try { localStorage.setItem('sa:' + k, JSON.stringify(v)) } catch (e) { } }
 };
-const C = window.Course = { $, $$, esc, store, widgets: {}, cat: null, page: null };
+const C = window.Course = { $, $$, esc, store, widgets: {}, cat: null, page: null, views: {}, homeExtras: [], hydrateHooks: [] };
 
 /* ---------------- AI (Claude via the artifact runtime) ---------------- */
 const LEARNER = "Learner: senior hardware engineer in medtech who leads HW/FW/RF system integration; strong in V&V and test; new to formal architecture, MBSE, tradespace and management. Self-study master's-level Systems Architecture program, 52 weeks, 10 h/week. Anchor system: a medical-supply delivery drone network under both FAA and EASA rules. Never ask for or use employer information.";
@@ -178,6 +178,7 @@ C.hydrate = (root, pageId) => {
     const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { C.section = en.target.id; paint() } }), { rootMargin: '-40% 0px -55% 0px' });
     secs.forEach(s => io.observe(s)); C.page.io = io; paint();
   }
+  C.hydrateHooks.forEach(f => { try { f(root, pageId) } catch (e) { console.error(e) } });
 };
 C.lessonProgress = (id, n) => { const d = store.get('done:' + id, {}); return Object.values(d).filter(Boolean).length / (n || 1) };
 
@@ -208,14 +209,14 @@ function mentor() {
 
 /* ---------------- views ---------------- */
 const main = () => $('#view');
-const kindName = { lesson: 'Lesson', lab: 'Lesson B + Lab', studio: 'Project studio', exam: 'Exam', assignment: 'Assignment', review: 'Review' };
-function topNav(active) {
+const kindName = C.kindName = { lesson: 'Lesson', lab: 'Lesson B + Lab', studio: 'Project studio', exam: 'Exam', assignment: 'Assignment', drill: 'Crisis drill', review: 'Review' };
+const topNav = C.topNav = function (active) {
   $$('.top nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + active));
 }
 function home() {
   topNav('home');
   const now = C.weekNow(), m0 = C.cat.modules;
-  const weekState = n => { for (const m of m0) for (const w of m.weeks) if (w.week === n) { const ps = w.pages || []; const graded = ps.filter(p => G.get(p.id)).length; return { ps, done: ps.length && graded === ps.filter(p => p.kind === 'exam' || p.kind === 'assignment').length && graded > 0, m } } return { ps: [] } };
+  const weekState = n => { for (const m of m0) for (const w of m.weeks) if (w.week === n) { const ps = w.pages || []; const graded = ps.filter(p => G.get(p.id)).length; return { ps, done: ps.length && graded === ps.filter(p => ['exam', 'assignment', 'drill'].includes(p.kind)).length && graded > 0, m } } return { ps: [] } };
   let cells = '';
   for (let n = 1; n <= 52; n++) { const s = weekState(n); cells += `<a class="wk${s.ps.length ? ' ready' : ''}${s.done ? ' done' : ''}${n === now ? ' now' : ''}" href="#mod-${s.m?.code.toLowerCase()}" title="Week ${n}">${n}</a>` }
   const grades = Object.values(G.all), avg = grades.length ? grades.reduce((a, g) => a + g.pct, 0) / grades.length : null;
@@ -226,8 +227,8 @@ function home() {
     <div class="readout"><div><b>Week ${now}</b>where you are</div><div><b>${grades.length}</b>graded items</div><div><b>${avg == null ? '—' : C.pct(avg)}</b>average mark</div></div>
     <div class="year" aria-label="52-week map">${cells}</div>
     <div class="legend"><span><i style="background:var(--tealbg)"></i>content ready</span><span><i style="background:var(--teal)"></i>graded</span><span><i style="background:var(--rule)"></i>built one module ahead of you</span><span><i style="outline:2px solid var(--warn)"></i>this week</span></div>
-  </div></header>
-  <section class="band"><div class="wrap"><h2>Modules</h2><div class="mods">${m0.map(m => { const ps = m.weeks.flatMap(w => w.pages || []), g = ps.filter(p => G.get(p.id)).length, gr = ps.filter(p => p.kind === 'exam' || p.kind === 'assignment').length; return `<a class="mod" href="#mod-${m.code.toLowerCase()}"><span class="code">${esc(m.code)} · ${esc(m.track)} · weeks ${m.week_start}–${m.week_end}</span><span class="t">${esc(m.title)}</span><span class="s">${ps.length ? ps.length + ' pages ready' : 'Built before you reach it'}</span><span class="meter"><i style="width:${gr ? g / gr * 100 : 0}%"></i></span></a>` }).join('')}</div></div></section>`;
+  </div></header>${C.homeExtras.map(f => { try { return f() } catch (e) { console.error(e); return '' } }).join('')}
+  <section class="band"><div class="wrap"><h2>Modules</h2><div class="mods">${m0.map(m => { const ps = m.weeks.flatMap(w => w.pages || []), g = ps.filter(p => G.get(p.id)).length, gr = ps.filter(p => ['exam', 'assignment', 'drill'].includes(p.kind)).length; return `<a class="mod" href="#mod-${m.code.toLowerCase()}"><span class="code">${esc(m.code)} · ${esc(m.track)} · weeks ${m.week_start}–${m.week_end}</span><span class="t">${esc(m.title)}</span><span class="s">${ps.length ? ps.length + ' pages ready' : 'Built before you reach it'}</span><span class="meter"><i style="width:${gr ? g / gr * 100 : 0}%"></i></span></a>` }).join('')}</div></div></section>`;
 }
 function modView(code) {
   const m = C.cat.modules.find(x => x.code.toLowerCase() === code); if (!m) return notFound();
@@ -243,7 +244,7 @@ function modView(code) {
 function gradebook() {
   topNav('grades');
   const rows = [];
-  C.cat.modules.forEach(m => m.weeks.forEach(w => (w.pages || []).filter(p => p.kind === 'exam' || p.kind === 'assignment').forEach(p => rows.push({ m, w, p, g: G.get(p.id) }))));
+  C.cat.modules.forEach(m => m.weeks.forEach(w => (w.pages || []).filter(p => ['exam', 'assignment', 'drill'].includes(p.kind)).forEach(p => rows.push({ m, w, p, g: G.get(p.id) }))));
   const done = rows.filter(r => r.g), avg = done.length ? done.reduce((a, r) => a + r.g.best, 0) / done.length : null;
   main().innerHTML = `<section class="band"><div class="wrap">
     <div class="crumb"><a href="#home">Home</a> › Gradebook</div>
@@ -268,6 +269,7 @@ async function pageView(id) {
     const crumb = `<div class="crumb"><a href="#home">Home</a> › <a href="#mod-${m.code.toLowerCase()}">${esc(m.code)} ${esc(m.title)}</a> › Week ${w.week}</div>`;
     if (p.kind === 'exam') { const d = await C.fetchJSON(p.src); C.exam(main(), d, f, crumb) }
     else if (p.kind === 'assignment') { const d = await C.fetchJSON(p.src); C.assignment(main(), d, f, crumb) }
+    else if (p.kind === 'drill') { const d = await C.fetchJSON(p.src); C.drill(main(), d, f, crumb) }
     else { const html = await C.fetchText(p.src); main().innerHTML = html.replace('<!--crumb-->', crumb); C.hydrate(main(), id) }
     document.title = p.title + ' · ' + m.code;
     // prev / next
@@ -280,10 +282,12 @@ async function pageView(id) {
 function route() {
   C.page?.io?.disconnect(); C.page = null; C.section = null;
   const h = location.hash.slice(1) || 'home';
-  if (h === 'home') home(); else if (h === 'grades') gradebook(); else if (h.startsWith('mod-')) modView(h.slice(4)); else pageView(h);
+  if (h === 'home') home(); else if (h === 'grades') gradebook(); else if (C.views[h]) { C.page = { id: h, title: C.views[h].title }; C.views[h](main()) } else if (h.startsWith('mod-')) modView(h.slice(4)); else pageView(h);
+  C.emit('route', h);
   window.scrollTo(0, 0);
 }
-C.on('grades', () => { const h = location.hash.slice(1) || 'home'; if (h === 'home' || h === 'grades' || h.startsWith('mod-')) route() });
+C.on('grades', () => { const h = location.hash.slice(1) || 'home'; if (h === 'home' || h === 'grades' || h.startsWith('mod-') || C.views[h]?.live) route() });
+C.route = route; C.main = main;
 
 (async () => {
   mentor();

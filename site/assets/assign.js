@@ -111,6 +111,7 @@ C.assignment = (root, A, f, crumb) => {
       r.dims = r.dims.map(d => ({ score: Math.max(1, Math.min(4, Math.round(+d.score || 1))), evidence: String(d.evidence || '') }));
       st.mark = r; save(); const { avg, pass } = showMark(r);
       C.grades.save(A.id, { kind: 'assignment', title: A.title, pct: Math.round(avg / 4 * 100), pass, rubric: r.dims.map(d => d.score), hints: st.hints });
+      C.recordRubric?.(A.skills || [], (avg - 1) / 3, A.id);
     } catch (x) { $('#markOut').innerHTML = `<div class="result bad">${esc(AI.why(x))}</div>` }
     e.target.disabled = false;
   };
