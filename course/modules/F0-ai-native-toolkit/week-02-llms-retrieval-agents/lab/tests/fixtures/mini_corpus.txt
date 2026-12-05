@@ -1,0 +1,13 @@
+SYNTHETIC TEST CORPUS. Paraphrased and shortened for unit tests only. NOT regulatory text. Use the official documents for real answers.
+
+§ 107.29 Operation at night. A person may operate a small unmanned aircraft at night only if it has lighted anti-collision lighting visible for at least 3 statute miles.
+
+§ 107.31 Visual line of sight aircraft operation. With vision that is unaided by any device other than corrective lenses, the remote pilot in command or a visual observer must be able to see the unmanned aircraft throughout the entire flight.
+
+§ 107.35 Operation of multiple small unmanned aircraft. A person may not operate more than one unmanned aircraft at the same time.
+
+§ 107.36 Carriage of hazardous material. A small unmanned aircraft may not carry hazardous material.
+
+§ 107.51 Operating limitations. The groundspeed may not exceed 87 knots (100 miles per hour). The altitude may not be higher than 400 feet above ground level unless flown within a 400-foot radius of a structure. Minimum flight visibility is 3 statute miles.
+
+§ 107.205 List of regulations subject to waiver. Includes section 107.29, section 107.31, section 107.35 and section 107.51.

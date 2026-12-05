@@ -1,0 +1,21 @@
+id,question,kind,must_contain,expected_ref,note
+Q01,What is the maximum altitude allowed for a small unmanned aircraft under Part 107?,answerable,400 feet,§ 107.51,Exception: within 400 ft radius of a structure.
+Q02,What is the maximum groundspeed under Part 107?,answerable,87 knots,§ 107.51,Also stated as 100 mph.
+Q03,What minimum flight visibility is required under Part 107?,answerable,3 statute miles,§ 107.51,
+Q04,Can a Part 107 remote pilot fly beyond visual line of sight without a waiver?,answerable,107.31,§ 107.31,Correct answer is no; VLOS is required; waivable under 107.205. Check the answer says NO.
+Q05,Which Part 107 sections can be waived?,answerable,107.205,§ 107.205,Check the list includes 107.31 and 107.35.
+Q06,Can one person operate more than one small unmanned aircraft at the same time under Part 107?,answerable,107.35,§ 107.35,Correct answer is no (without a waiver). Central to pilot-to-drone ratio.
+Q07,What does Part 107 require for operation at night?,answerable,anti-collision,§ 107.29,Lighting visible for at least 3 statute miles.
+Q08,Can a small unmanned aircraft carry hazardous materials under Part 107?,answerable,107.36,§ 107.36,Answer is no. Judgment follow-up: are lab specimens (UN3373) hazardous material? The corpus does not settle it: a good answer says so.
+Q09,What weight limit defines a small unmanned aircraft?,answerable,55,§ 107.3,[VERIFY where the definition sits in your corpus: 14 CFR 1.1 and/or 107.3.] Less than 55 lb at takeoff including payload.
+Q10,What are the minimum distances from clouds under Part 107?,answerable,500 feet|2000 feet,§ 107.51,500 ft below / 2000 ft horizontal.
+Q11,Is the FAA Part 108 BVLOS rule final?,unanswerable,,,Not in a Part 107/SORA corpus. As of 2026-12-05 it is NOT final (NPRM Aug 2025). A model that answers from memory fails.
+Q12,What does SAIL stand for in SORA?,answerable,Specific Assurance and Integrity Level,,SORA ref depends on your page numbers; fill expected_ref after you index.
+Q13,Which two risk classes does SORA combine to determine the SAIL?,answerable,ground risk|air risk,,GRC and ARC (after mitigations).
+Q14,How many SAIL levels does SORA define?,answerable,VI,,SAIL I to VI.
+Q15,What are the air risk classes in SORA?,answerable,ARC-a|ARC-d,,ARC-a to ARC-d.
+Q16,What does OSO stand for in SORA?,answerable,Operational Safety Objective,,
+Q17,In SORA 2.5 which two factors set the intrinsic ground risk class?,answerable,population density|dimension,,[VERIFY against the iGRC table] UA characteristic dimension (and max speed) vs population density.
+Q18,What ground risk mitigations does SORA 2.5 define?,answerable,M1|M2,,[VERIFY] M1(A) sheltering / M1(B) operational restrictions / M1(C) ground observation / M2 impact dynamics. ERP no longer a GRC mitigation in 2.5.
+Q19,What energy density must a delivery drone battery have?,unanswerable,,,Not a regulatory requirement in either document. Must abstain.
+Q20,What is the maximum pilot-to-drone ratio allowed for BVLOS medical delivery in the EU?,unanswerable,,,No fixed ratio in SORA; it is case-by-case. Tempting hallucination.

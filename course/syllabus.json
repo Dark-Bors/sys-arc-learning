@@ -1,0 +1,588 @@
+{
+  "program": "Systems Architecture & Engineering — Personal Master’s-level Program",
+  "version": "2.0",
+  "hours_per_week": 10,
+  "weeks": 52,
+  "total_hours": 520,
+  "language": "en",
+  "delivery": "online only",
+  "learner": {
+    "background": "Senior hardware engineer (medtech), integration lead; V&V, DRM, AI-assisted test workflows",
+    "goals": [
+      "Principal Technical Lead",
+      "System Architect",
+      "R&D leadership → CTO",
+      "M.Sc. Systems Engineering 2028–29"
+    ],
+    "work_link": "none for now — personal time only"
+  },
+  "mentor": "Claude (see mentor/MENTOR.md)",
+  "anchor_system": "anchor/ANCHOR.md",
+  "session_pattern": [
+    {
+      "id": "S1",
+      "name": "Lesson A",
+      "hours": 2.5,
+      "type": "lesson"
+    },
+    {
+      "id": "S2",
+      "name": "Lesson B + Lab",
+      "hours": 2.5,
+      "type": "lab"
+    },
+    {
+      "id": "S3",
+      "name": "Project Studio",
+      "hours": 3.5,
+      "type": "project"
+    },
+    {
+      "id": "S4",
+      "name": "Quiz, Reflection & Mentor Check-in",
+      "hours": 1.5,
+      "type": "review"
+    }
+  ],
+  "tracks": [
+    "Foundation",
+    "Integrated Core",
+    "Engineering Depth",
+    "Management Foundation",
+    "Thesis"
+  ],
+  "rubric": [
+    "Correctness",
+    "Completeness & consistency",
+    "Reasoning",
+    "Communication",
+    "AI use"
+  ],
+  "pass_rule": "average ≥ 3.0 of 4 and no dimension below 2",
+  "mentor_review_required": [
+    "C1",
+    "E1",
+    "T1"
+  ],
+  "modules": [
+    {
+      "code": "F0",
+      "track": "Foundation",
+      "title": "AI-Native Engineering Toolkit",
+      "mit_reference": "prerequisite",
+      "goal": "Set up the computational and AI toolkit used all year, and learn how LLMs, retrieval and agents fail.",
+      "hours": 30,
+      "weeks": [
+        {
+          "topic": "Python, Jupyter & Git for engineers",
+          "project_task": "Create the public repo `drone-network` with the folder structure from CLAUDE.md; first notebook loads open hospital-location data for one region.",
+          "week": 1
+        },
+        {
+          "topic": "LLMs, retrieval & agents as engineering tools",
+          "project_task": "Build a small retrieval assistant over FAA Part 107 / EASA SORA text; log every wrong answer it gives.",
+          "week": 2
+        },
+        {
+          "topic": "Discrete-event simulation with SimPy + AI pair-programming",
+          "project_task": "Pair with Claude Code on a SimPy model of 3 drones serving 5 hospitals; write tests for every function it wrote.",
+          "week": 3
+        }
+      ],
+      "resources": [
+        "Python for Everybody — py4e.com (free)",
+        "Software Carpentry — Version Control with Git (free)",
+        "SimPy documentation & examples (free)",
+        "Anthropic documentation — prompt engineering, tool use, evaluations (free)",
+        "MIT OCW 6.0001 Introduction to Computer Science and Programming in Python (free)"
+      ],
+      "stretch": "Publish a short post: “what my retrieval assistant got wrong about drone regulation”.",
+      "ai_lens": "AI as subject and tool: what models can and can’t do, and how to evaluate them before trusting them.",
+      "artifact": "Public repo with notebook template, retrieval assistant, first SimPy model and AI-use log.",
+      "week_start": 1,
+      "week_end": 3
+    },
+    {
+      "code": "C1",
+      "track": "Integrated Core",
+      "title": "Core I — System Architecture & Managing Complexity",
+      "mit_reference": "cf. MIT EM.411",
+      "goal": "Describe the architecture of existing systems and generate new ones; manage complexity; drive ambiguity out early.",
+      "hours": 70,
+      "weeks": [
+        {
+          "topic": "Systems thinking: emergence, feedback, boundaries",
+          "project_task": "Causal loop diagram: demand, fleet size, delivery time, hospital adoption, community noise complaints.",
+          "week": 4
+        },
+        {
+          "topic": "Form, function and concept",
+          "project_task": "Define the network’s primary value-delivering function and sketch form for 3 existing operators from public information.",
+          "week": 5
+        },
+        {
+          "topic": "Decomposition & managing complexity",
+          "project_task": "Decompose the network two levels deep (fleet, hubs, UTM/airspace, dispatch software, hospital interface); compute a simple complexity metric.",
+          "week": 6
+        },
+        {
+          "topic": "Architecture as decisions; driving ambiguity upstream",
+          "project_task": "List 10 architectural decisions (vehicle type, hub-and-spoke vs mesh, drop vs land, battery swap vs charge, autonomy level…) with options.",
+          "week": 7
+        },
+        {
+          "topic": "Creativity: concept generation with AI",
+          "project_task": "Have Claude generate 20 concepts from the morphological matrix; prune to 3 by hand; document what the AI missed.",
+          "week": 8
+        },
+        {
+          "topic": "DSM, modularity & change propagation",
+          "project_task": "Build and cluster a component DSM in Python (NetworkX); trace how a payload-mass change propagates.",
+          "week": 9
+        },
+        {
+          "topic": "Critique & architecture description",
+          "project_task": "Claude runs a hostile peer critique; write the architecture description and decision log.",
+          "week": 10
+        }
+      ],
+      "resources": [
+        "MIT OCW ESD.34 System Architecture (free — verify availability)",
+        "SEBoK — Part 3: System Architecture (free)",
+        "NASA Systems Engineering Handbook, ch. 4 (free)",
+        "Meadows — “Leverage Points: Places to Intervene in a System” (free essay)",
+        "DSMweb.org — DSM tutorials (free)"
+      ],
+      "stretch": "Write a public architecture teardown of one real drone-delivery operator from public sources.",
+      "ai_lens": "AI as concept generator and critic, and the architectural question of where learned components (detect-and-avoid, dispatch optimization) belong.",
+      "artifact": "Architecture description: 3 concepts, DSM, complexity metric, decision log. Mentor review required.",
+      "week_start": 4,
+      "week_end": 10
+    },
+    {
+      "code": "C2",
+      "track": "Integrated Core",
+      "title": "Core II — Systems Engineering",
+      "mit_reference": "cf. MIT EM.412",
+      "goal": "Turn concepts into detailed designs through SE processes: lifecycle, ConOps, requirements, interfaces, V&V, risk.",
+      "hours": 60,
+      "weeks": [
+        {
+          "topic": "Lifecycle models & aviation certification paths",
+          "project_task": "Map the V-model onto a drone-operator approval path (Part 107 waivers / Part 108 / EASA specific category). Verify current regulatory status.",
+          "week": 11
+        },
+        {
+          "topic": "ConOps & stakeholder needs",
+          "project_task": "Claude role-plays 4 stakeholders (hospital lab manager, pilot-in-command, regulator, neighbor); write a 3-page ConOps.",
+          "week": 12
+        },
+        {
+          "topic": "Requirements with AI quality checks",
+          "project_task": "Write 30 requirements; build an LLM checker against NASA requirement-writing rules; measure its precision vs your own review.",
+          "week": 13
+        },
+        {
+          "topic": "Interfaces & N² diagrams",
+          "project_task": "N² of drone ↔ hub ↔ dispatch ↔ UTM ↔ hospital; flag 5 highest-risk interfaces.",
+          "week": 14
+        },
+        {
+          "topic": "Integration & V&V strategy",
+          "project_task": "V&V plan incl. simulation, flight test and how AI-generated test code is verified.",
+          "week": 15
+        },
+        {
+          "topic": "Risk with SORA & complexity",
+          "project_task": "Run a JARUS/EASA SORA assessment for one route; 15-entry risk register.",
+          "week": 16
+        }
+      ],
+      "resources": [
+        "NASA Systems Engineering Handbook (free)",
+        "NASA SE Handbook Appendix C — How to Write a Good Requirement (free)",
+        "JARUS SORA 2.5 & EASA guidance (free)",
+        "FAA — Part 107 and BVLOS (Part 108) rulemaking pages (free; check current status)",
+        "MIT OCW 16.842 Fundamentals of Systems Engineering (free)"
+      ],
+      "stretch": "Open-source your requirements checker with a precision/recall report.",
+      "ai_lens": "AI as requirements reviewer, trace-link suggester and test generator — with measured precision, not trust.",
+      "artifact": "ConOps, requirements + trace matrix, N², V&V plan, SORA assessment.",
+      "week_start": 11,
+      "week_end": 16
+    },
+    {
+      "code": "C3",
+      "track": "Integrated Core",
+      "title": "Core III — Project & Program Management",
+      "mit_reference": "cf. MIT EM.413",
+      "goal": "Plan, budget and manage development projects in a larger organization: charter, rework cycle, uncertainty as opportunity.",
+      "hours": 40,
+      "weeks": [
+        {
+          "topic": "Charter & strategic value",
+          "project_task": "Write a project charter linking the drone network to a regional health system’s strategy.",
+          "week": 17
+        },
+        {
+          "topic": "The rework cycle (system dynamics)",
+          "project_task": "Model the rework cycle in Python (PySD or plain ODEs); test late-integration scenarios.",
+          "week": 18
+        },
+        {
+          "topic": "Uncertainty as opportunity: real options",
+          "project_task": "Identify 3 real options (e.g. add hubs later, vehicle upgrade path) and value one.",
+          "week": 19
+        },
+        {
+          "topic": "Distributed teams & portfolios",
+          "project_task": "Map the multi-organization program (operator, hospitals, OEM, regulator) and its coordination costs.",
+          "week": 20
+        }
+      ],
+      "resources": [
+        "MIT OCW 15.871 Introduction to System Dynamics (free)",
+        "MIT OCW ESD.71 Engineering Systems Analysis for Design — real options (free)",
+        "PySD documentation (free)",
+        "PMI / NASA project management handbooks — free excerpts"
+      ],
+      "stretch": "Publish the rework model as a notebook others can run.",
+      "ai_lens": "AI for schedule-risk forecasting and status synthesis; how AI tools change team size and rework dynamics.",
+      "artifact": "Charter, rework simulation, real-options valuation.",
+      "week_start": 17,
+      "week_end": 20
+    },
+    {
+      "code": "C4",
+      "track": "Integrated Core",
+      "title": "Core Studio — Team Design Sprint",
+      "mit_reference": "cf. SDM studio project",
+      "goal": "Lead a short team challenge on a real problem, with structured peer review and debrief.",
+      "hours": 20,
+      "weeks": [
+        {
+          "topic": "Sprint kickoff with an AI team",
+          "project_task": "Claude plays a 4-person team (ops lead, regulator-liaison, hardware engineer, clinician); you facilitate a sprint on: “night-time blood delivery in winter”.",
+          "week": 21
+        },
+        {
+          "topic": "Sprint deliverable, peer review & debrief",
+          "project_task": "Deliver a recommendation deck; Claude scores it as 3 different reviewers; write a debrief on facilitation.",
+          "week": 22
+        }
+      ],
+      "resources": [
+        "GV Design Sprint resources (free)",
+        "MIT OCW — team & leadership lectures in SDM-related courses (free)"
+      ],
+      "stretch": "If possible, repeat the sprint with 2–3 real people online.",
+      "ai_lens": "An AI team as practice ground for facilitation; reflect on what a real team would have done differently.",
+      "artifact": "Recommendation deck, review scores, facilitation reflection.",
+      "week_start": 21,
+      "week_end": 22
+    },
+    {
+      "code": "E1",
+      "track": "Engineering Depth",
+      "title": "Model-Based Engineering with SysML v2 & AI",
+      "mit_reference": "cf. MIT EM.420",
+      "goal": "Build a full system model, link it to requirements and analysis; understand MBSE adoption.",
+      "hours": 40,
+      "weeks": [
+        {
+          "topic": "MBSE value, adoption & SysML v2 setup",
+          "project_task": "Install the SysML v2 pilot implementation (Jupyter kernel) or Capella; model 3 parts.",
+          "week": 23
+        },
+        {
+          "topic": "Operational & system analysis",
+          "project_task": "Model actors, use cases and functional chains for a delivery mission.",
+          "week": 24
+        },
+        {
+          "topic": "Logical & physical architecture with AI assist",
+          "project_task": "Have Claude draft SysML v2 text from your requirements; review, correct, commit.",
+          "week": 25
+        },
+        {
+          "topic": "Model review & digital thread",
+          "project_task": "Link requirements and SimPy parameters; generate documentation from the model.",
+          "week": 26
+        }
+      ],
+      "resources": [
+        "Systems-Modeling/SysML-v2-Release on GitHub — spec, training material, pilot implementation (free)",
+        "Eclipse Capella documentation & tutorials (free)",
+        "OMG SysML v2 overview (free)",
+        "SEBoK — Model-Based Systems Engineering (free)"
+      ],
+      "stretch": "Publish the SysML v2 model with a README as a reusable example.",
+      "ai_lens": "SysML v2’s textual notation lets LLMs read, draft and check models; you stay the reviewer of record.",
+      "artifact": "Version-controlled system model + generated docs. Mentor review required.",
+      "week_start": 23,
+      "week_end": 26
+    },
+    {
+      "code": "M1",
+      "track": "Management Foundation",
+      "title": "Technology Roadmapping & Strategy",
+      "mit_reference": "cf. MIT EM.427",
+      "goal": "S-curves, improvement rates and multi-year R&D roadmaps.",
+      "hours": 30,
+      "weeks": [
+        {
+          "topic": "S-curves & technology improvement rates",
+          "project_task": "Plot improvement data for batteries (Wh/kg), small motors, edge-AI compute and detect-and-avoid sensors.",
+          "week": 27
+        },
+        {
+          "topic": "Roadmaps & R&D portfolios",
+          "project_task": "Two-level roadmap (network capabilities ↔ technologies) for 2027–2032.",
+          "week": 28
+        },
+        {
+          "topic": "AI-assisted technology scouting",
+          "project_task": "Use Claude with web search to scout patents/papers on one technology; verify every source.",
+          "week": 29
+        }
+      ],
+      "resources": [
+        "MIT Technology Roadmapping & Development course (edX, audit — verify)",
+        "Our World in Data — technology cost/performance datasets (free)",
+        "Magee, Singh et al. — technology improvement rate papers (open access)"
+      ],
+      "stretch": "Publish the roadmap as a one-page visual.",
+      "ai_lens": "AI for scouting; AI itself as the fastest-moving technology on your roadmap.",
+      "artifact": "Technology roadmap with improvement-rate evidence.",
+      "week_start": 27,
+      "week_end": 29
+    },
+    {
+      "code": "E2",
+      "track": "Engineering Depth",
+      "title": "Modeling, Optimization & Design Flexibility",
+      "mit_reference": "cf. MIT EM.428 · 1.146",
+      "goal": "Physical models, ML surrogates, tradespace exploration and valuing flexibility.",
+      "hours": 40,
+      "weeks": [
+        {
+          "topic": "Physical modeling in Modelica",
+          "project_task": "OpenModelica model of drone energy: battery, motors, payload, wind.",
+          "week": 30
+        },
+        {
+          "topic": "ML surrogate models",
+          "project_task": "Train a scikit-learn surrogate on Modelica runs; compare speed and error.",
+          "week": 31
+        },
+        {
+          "topic": "Tradespace & multidisciplinary optimization",
+          "project_task": "Explore 1,000+ network variants (fleet size, vehicle class, hub count); Pareto front of delivery time vs cost.",
+          "week": 32
+        },
+        {
+          "topic": "Flexibility & real options in design",
+          "project_task": "Monte Carlo on demand growth: value a modular hub design.",
+          "week": 33
+        }
+      ],
+      "resources": [
+        "MIT OCW 16.888 Multidisciplinary System Design Optimization (free)",
+        "Modelica by Example — Tiller (free online)",
+        "OpenModelica documentation (free)",
+        "scikit-learn documentation (free)",
+        "NASA-STD-7009 Models & Simulations (free)"
+      ],
+      "stretch": "Release the tradespace notebook with interactive plots.",
+      "ai_lens": "ML surrogates make tradespace exploration fast enough to use live in design reviews.",
+      "artifact": "Validated model, surrogate, tradespace report, flexibility valuation.",
+      "week_start": 30,
+      "week_end": 33
+    },
+    {
+      "code": "M2",
+      "track": "Management Foundation",
+      "title": "R&D Economics & Analytics",
+      "mit_reference": "cf. MIT 15.013 · 15.071",
+      "goal": "R&D ROI, make-vs-buy, and analytics on operational data.",
+      "hours": 30,
+      "weeks": [
+        {
+          "topic": "Economics: NPV, unit economics, make vs. buy",
+          "project_task": "Cost per delivery model; make-vs-buy for the dispatch software.",
+          "week": 34
+        },
+        {
+          "topic": "Analytics & ML on operational data",
+          "project_task": "Predict delivery demand from synthetic or open hospital data.",
+          "week": 35
+        },
+        {
+          "topic": "Economics of AI in R&D",
+          "project_task": "Estimate ROI of the AI tools you used this year, including verification time.",
+          "week": 36
+        }
+      ],
+      "resources": [
+        "MIT OCW 15.401 Finance Theory I (free)",
+        "The Analytics Edge — MITx on edX (audit — verify)",
+        "Agrawal, Gans & Goldfarb — Prediction Machines summaries & talks (free)"
+      ],
+      "stretch": "Publish the unit-economics model.",
+      "ai_lens": "Prediction is getting cheap; judgment isn’t. Value AI by the decisions it changes.",
+      "artifact": "Unit-economics model, demand-analytics notebook, AI ROI case.",
+      "week_start": 34,
+      "week_end": 36
+    },
+    {
+      "code": "E3",
+      "track": "Engineering Depth",
+      "title": "AI-Enabled Systems, Safety & Assurance",
+      "mit_reference": "cf. MIT 2.156 · STAMP",
+      "goal": "Learned components as uncertain subsystems, contained through STPA and assurance.",
+      "hours": 40,
+      "weeks": [
+        {
+          "topic": "ML components & their failure modes",
+          "project_task": "Locate AI in the network (detect-and-avoid, dispatch, landing-zone vision); list failure modes and monitors.",
+          "week": 37
+        },
+        {
+          "topic": "STPA hazard analysis",
+          "project_task": "Control structure for drone–dispatcher–UTM–hospital; unsafe control actions.",
+          "week": 38
+        },
+        {
+          "topic": "Regulating AI in aviation",
+          "project_task": "Study EASA AI guidance for machine-learning applications; draft an assurance argument.",
+          "week": 39
+        },
+        {
+          "topic": "Human–AI teaming & safety case",
+          "project_task": "Define the remote pilot’s role at 1:20 drones; write the AI component spec and safety case.",
+          "week": 40
+        }
+      ],
+      "resources": [
+        "Leveson — Engineering a Safer World (free, MIT Press open access)",
+        "Leveson & Thomas — STPA Handbook (free)",
+        "Kästner — Machine Learning in Production (free online book)",
+        "EASA — AI Roadmap & concept paper for ML applications (free)"
+      ],
+      "stretch": "Publish the STPA analysis as an open case study.",
+      "ai_lens": "AI as the subject: what changes when part of the system learns, drifts and must be assured.",
+      "artifact": "STPA analysis, AI component spec, assurance case.",
+      "week_start": 37,
+      "week_end": 40
+    },
+    {
+      "code": "M3",
+      "track": "Management Foundation",
+      "title": "Enterprise Architecture & Leading Innovation",
+      "mit_reference": "cf. MIT EM.429 · 15.128",
+      "goal": "Architect the organization as carefully as the product; lead deep tech to market.",
+      "hours": 30,
+      "weeks": [
+        {
+          "topic": "Enterprises as systems (ARIES)",
+          "project_task": "Map the operator enterprise: strategy, process, organization, information, knowledge.",
+          "week": 41
+        },
+        {
+          "topic": "Architecting the AI-augmented organization",
+          "project_task": "Design the ops organization when agents handle dispatch and monitoring; which roles change?",
+          "week": 42
+        },
+        {
+          "topic": "Deep tech through regulation & market",
+          "project_task": "Path from pilot program to regional scale: approvals, hospital contracts, community acceptance.",
+          "week": 43
+        }
+      ],
+      "resources": [
+        "MIT OCW ESD.38J Enterprise Architecting (free — verify availability)",
+        "Team Topologies — key concepts (free site)",
+        "One Useful Thing — Ethan Mollick (free newsletter)"
+      ],
+      "stretch": "Write a public essay on the AI-augmented operations organization.",
+      "ai_lens": "AI as organizational change: teams, roles and decision rights when agents do the work.",
+      "artifact": "Enterprise architecture + transformation proposal.",
+      "week_start": 41,
+      "week_end": 43
+    },
+    {
+      "code": "T1",
+      "track": "Thesis",
+      "title": "Thesis: Article, Release & Defense",
+      "mit_reference": "cf. MIT SDM thesis",
+      "goal": "An original contribution where technical and management issues interact, written as a paper and defended.",
+      "hours": 90,
+      "weeks": [
+        {
+          "topic": "Question & proposal",
+          "project_task": "Choose a question (see thesis_ideas); 1-page proposal; Claude reviews as advisor.",
+          "week": 44
+        },
+        {
+          "topic": "Literature: AI-assisted, human-verified",
+          "project_task": "20–30 sources from Google Scholar / arXiv / MIT DSpace; verify every citation yourself.",
+          "week": 45
+        },
+        {
+          "topic": "Method & data",
+          "project_task": "Define method: model study, case study or design science.",
+          "week": 46
+        },
+        {
+          "topic": "Analysis I",
+          "project_task": "Run analysis; first figures.",
+          "week": 47
+        },
+        {
+          "topic": "Analysis II",
+          "project_task": "Sensitivity, threats to validity.",
+          "week": 48
+        },
+        {
+          "topic": "Draft",
+          "project_task": "6–10 page paper in IEEE or INCOSE format.",
+          "week": 49
+        },
+        {
+          "topic": "Open-source release",
+          "project_task": "Clean repo: README, license, reproducible runs.",
+          "week": 50
+        },
+        {
+          "topic": "Review",
+          "project_task": "Claude reviews as 3 reviewers (methods, domain, editor); revise.",
+          "week": 51
+        },
+        {
+          "topic": "Defense & publish",
+          "project_task": "Oral defense with Claude as committee (/defend); publish everything.",
+          "week": 52
+        }
+      ],
+      "resources": [
+        "MIT DSpace — SDM theses (free)",
+        "Google Scholar, arXiv (free)",
+        "SEBoK (free)",
+        "Purdue OWL — academic writing (free)"
+      ],
+      "stretch": "Submit to INCOSE IS, IEEE SysCon, or publish on arXiv/your site.",
+      "ai_lens": "AI speeds search, code and editing; the question, judgment and claims are yours — and AI use is disclosed.",
+      "artifact": "Paper, open-source release, portfolio page, recorded defense.",
+      "week_start": 44,
+      "week_end": 52
+    }
+  ],
+  "thesis_ideas": [
+    "STPA of a remote-pilot / AI-dispatch control structure at 1:20 pilot-to-drone ratios",
+    "Does architectural complexity predict integration rework in drone-delivery programs?",
+    "Hub-and-spoke vs mesh: a tradespace study of regional medical drone networks under demand uncertainty",
+    "Technology improvement rates and the timing of next-generation delivery vehicles",
+    "LLM agents in systems-engineering work: measured effects on requirements quality and rework",
+    "Valuing flexibility in modular hub design with real options"
+  ]
+}

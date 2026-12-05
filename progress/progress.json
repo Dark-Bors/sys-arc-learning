@@ -1,0 +1,9 @@
+{
+  "start_date": "YYYY-MM-DD",
+  "hours_per_week": 10,
+  "anchor_region": "",
+  "weeks": {},
+  "quizzes": [],
+  "artifacts": {},
+  "notes": "weeks: {\"01\": {\"sessions\": {\"S1\": {\"done\": true, \"hours\": 2.5}}}}"
+}

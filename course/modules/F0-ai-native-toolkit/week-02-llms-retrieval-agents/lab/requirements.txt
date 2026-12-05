@@ -1,0 +1,6 @@
+# F0 week 2 lab. Python 3.11+.
+anthropic>=2.17      # Claude API SDK; credentials via `ant auth login` or ANTHROPIC_API_KEY
+pypdf>=4.0           # PDF -> text
+pandas>=2.2
+jupyterlab>=4.2
+pytest>=8.0

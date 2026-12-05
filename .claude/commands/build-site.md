@@ -1,0 +1,1 @@
+Build a static course website from course/ into site/ (MkDocs Material unless the learner prefers otherwise): navigation by track → module → week → session, progress-free, search enabled, figures embedded. Use the visual direction from reference/ (warm paper background #f5f3ee, ink #1f1d1a, accent oklch(0.5 0.13 35), Source Serif 4 + IBM Plex Sans/Mono).
