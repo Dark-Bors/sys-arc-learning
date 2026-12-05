@@ -26,10 +26,24 @@
        "src": "content/f0/w01-s1.html"
       },
       {
+       "id": "f0-w01-s2",
+       "kind": "lesson",
+       "title": "Tests are the specification",
+       "hours": 2.5,
+       "src": "content/f0/w01-s2.html"
+      },
+      {
+       "id": "f0-w01-s3",
+       "kind": "assignment",
+       "title": "Studio 1: a public repo anyone can rerun",
+       "hours": 3.5,
+       "src": "content/f0/w01-s3.json"
+      },
+      {
        "id": "f0-w01-exam",
        "kind": "exam",
-       "title": "Week 1 exam",
-       "hours": 1,
+       "title": "Week 1 exam (S4 review)",
+       "hours": 1.5,
        "src": "content/f0/w01-exam.json"
       }
      ]
@@ -38,7 +52,36 @@
      "week": 2,
      "topic": "LLMs, retrieval & agents as engineering tools",
      "task": "Build a small retrieval assistant over FAA Part 107 / EASA SORA text; log every wrong answer it gives.",
-     "pages": []
+     "pages": [
+      {
+       "id": "f0-w02-s1",
+       "kind": "lesson",
+       "title": "Calibrate the instrument before you trust it",
+       "hours": 2.5,
+       "src": "content/f0/w02-s1.html"
+      },
+      {
+       "id": "f0-w02-s2",
+       "kind": "lesson",
+       "title": "The prompt is a specification",
+       "hours": 2.5,
+       "src": "content/f0/w02-s2.html"
+      },
+      {
+       "id": "f0-w02-s3",
+       "kind": "assignment",
+       "title": "Studio 2: what my regulation assistant gets wrong",
+       "hours": 3.5,
+       "src": "content/f0/w02-s3.json"
+      },
+      {
+       "id": "f0-w02-exam",
+       "kind": "exam",
+       "title": "Week 2 exam (S4 review)",
+       "hours": 1.5,
+       "src": "content/f0/w02-exam.json"
+      }
+     ]
     },
     {
      "week": 3,

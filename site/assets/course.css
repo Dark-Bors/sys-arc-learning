@@ -204,3 +204,5 @@ body.has-ai .ai-off{display:none}
 .gs-quests summary{cursor:pointer;font-weight:600}.gs-quests ol{margin:8px 0 0;padding-left:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 20px}
 .gs-quests li small{color:var(--mute)}.gs-quests li.done b{color:var(--ok)}
 @media (max-width:760px){.gs-areas{grid-template-columns:repeat(2,minmax(0,1fr))}.gs-areas>div::after{display:none}}
+pre.code{background:var(--code);color:var(--codeink);padding:12px 14px;border-radius:8px;font:13.5px/1.5 "JetBrains Mono",monospace}pre.code code{background:none;color:inherit;padding:0;font:inherit}
+.tb td code{font-size:12.5px}

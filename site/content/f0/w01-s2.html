@@ -1,0 +1,208 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 2 of 4 · Lesson B + Lab · 2.5 h</div>
+    <h1>Tests are the specification</h1>
+    <p class="lede">Before you trust the hospital notebook, you read its tests: they are the shortest exact statement of what the code must do. Then you run the lab on your own region and leave with a distance matrix you can defend.</p>
+    <div class="meta"><span><b>Prereq</b> S1, Python 3.11+, Git</span><span><b>Deliverable</b> <code>01-hospitals.ipynb</code> on your region, tests green</span></div>
+    <ol class="obj">
+      <li>Read a test file as a requirements list: known value, invariant, rule, edge case.</li>
+      <li>Do the five pandas moves this lab needs.</li>
+      <li>Compute a haversine distance by hand and match the code.</li>
+      <li>Run the lab on real OpenStreetMap data, with every cleaning assumption written down.</li>
+    </ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="testbench"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-tests" data-t="Tests as spec"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>A test is a requirement with its verification attached</h2>
+  <p>You know this from V&amp;V: a requirement nobody can verify is a wish. A unit test is the software version of a requirement plus its test method in one line. <code>test_clean_drops_missing_geometry_and_merges_duplicate_campus</code> says, in executable form, "a hospital mapped as a point and as an outline counts once". In C2 you will formalise exactly this pairing.</p>
+  <p>Good engineering tests check one of four things:</p>
+  <table class="stack"><thead><tr><th>Kind</th><th>Example in this lab</th><th>What it catches</th></tr></thead><tbody>
+    <tr><td>Known value</td><td>1° of latitude ≈ 111.19 km</td><td>Wrong formula, wrong units</td></tr>
+    <tr><td>Invariant</td><td>Distance matrix is symmetric with a zero diagonal</td><td>Indexing and copy errors</td></tr>
+    <tr><td>Rule</td><td>Rows with no position are dropped</td><td>A requirement silently not met</td></tr>
+    <tr><td>Edge case</td><td><code>"beds": "n/a"</code> becomes missing, not a crash</td><td>Messy real data</td></tr>
+  </tbody></table>
+  <p>The test bench at the top of the page has the lab's eight tests and one you can add. Tick each "AI bug" and see which tests catch it. Two lessons hide in the last two bugs: a test suite only catches what it checks, and a good test does <em>not</em> fail for a difference that doesn't matter.</p>
+  <div class="why"><b>Why this matters for an architect.</b> Your later models (energy, reliability, airspace) will be wrong in ways that look plausible. The defence is the same as on a test bench: a small fixture with a known answer, checked automatically on every change.</div>
+  <p>Here is a tiny test runner in plain Python, with an AI-written <code>clean()</code> that has a bug. Run it, read the failure, fix the function, run again.</p>
+  <div class="runner" data-runner id="py-tests"><script type="text/plain">
+import math
+R = 6371.0088
+def haversine_km(lat1, lon1, lat2, lon2):
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = p2 - p1, math.radians(lon2 - lon1)
+    a = math.sin(dp/2)**2 + math.cos(p1)*math.cos(p2)*math.sin(dl/2)**2
+    return 2 * R * math.asin(math.sqrt(a))
+
+# AI-written. It looks fine. Is it?
+def clean(rows, dedupe_km=0.2):
+    keep = []
+    for r in rows:
+        if r["lat"] is None:
+            continue
+        if any(k["name"] == r["name"] for k in keep):   # <- read this line
+            continue
+        keep.append(r)
+    return keep
+
+FIX = [dict(id="node/1", lat=50.0, lon=10.0, name="General Hospital A"),
+       dict(id="way/2", lat=50.0005, lon=10.0005, name="General Hospital A"),
+       dict(id="way/3", lat=50.1, lon=10.2, name="Clinic Hospital B"),
+       dict(id="way/6", lat=None, lon=None, name="Broken Geometry D")]
+
+def test_known_value():
+    assert abs(haversine_km(0, 0, 1, 0) - 111.19) < 0.05
+def test_drops_no_position():
+    assert "way/6" not in [r["id"] for r in clean(FIX)]
+def test_merges_campus():
+    assert len(clean(FIX)) == 2
+def test_same_name_far_apart_stays_two():   # the test YOU add
+    far = [dict(id="n/1", lat=50.0, lon=10.0, name="St. Mary"),
+           dict(id="n/2", lat=50.3, lon=10.0, name="St. Mary")]  # ~33 km apart
+    assert len(clean(far)) == 2
+
+for t in [test_known_value, test_drops_no_position, test_merges_campus, test_same_name_far_apart_stays_two]:
+    try:
+        t(); print("PASSED", t.__name__)
+    except AssertionError:
+        print("FAILED", t.__name__)
+# Fix clean(): merge only when names match AND the distance is under dedupe_km.
+</script></div>
+  <div data-cards><script type="application/json">[
+    {"title":"Unit testing your code with the unittest module","note":"Corey Schafer · the classic walkthrough; pytest is the same idea with less ceremony","url":"https://www.youtube.com/watch?v=6tNS--WetLI"},
+    {"title":"pytest: Get started","note":"Official docs · install, first test, asserting exceptions (10 min)","url":"https://docs.pytest.org/en/stable/getting-started.html"}]</script></div>
+  <div data-post><script type="application/json">{"title": "The bug every one of my tests missed", "format": "LinkedIn post", "hook": "I injected seven plausible AI-written bugs into a small data pipeline. The test suite caught five. The two it missed taught me more.", "angle": "One miss was harmless (a test should not fail for a difference that doesn't matter); the other needed a test only someone who knows the real data would write.", "show": "A screenshot of the test-bench table with the two green rows highlighted.", "ask": "What is the test you only knew to write because you knew the real world behind the data?", "why": "Counter-intuitive result plus a concrete artefact; invites domain experts to share their own 'only an insider would test this' cases."}</script></div>
+</div></section>
+
+<section class="band" id="s-pandas" data-t="pandas in five moves"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>pandas in five moves</h2>
+  <p>A <code>DataFrame</code> is a table with named columns. This lab needs five moves, and every later module reuses them.</p>
+<pre class="code"><code>import pandas as pd
+df = pd.DataFrame(rows)                    # 1. build: list of dicts → table
+df[["name", "beds"]]                       # 2. select columns
+df[df.beds &gt; 200]                          # 3. filter rows
+df.dropna(subset=["lat", "lon"])           # 4. drop rows missing key fields
+df.beds.describe()                         # 5. first sanity check on numbers
+# illustrative output for 4 hospitals:
+#  count    3.0   ← 3, not 4: one bed count was "n/a" → NaN
+#  mean   303.3
+#  min    150.0
+#  max    420.0</code></pre>
+  <p>Missing values are <code>NaN</code> (numbers) or <code>None</code>; test them with <code>.isna()</code>, never with <code>== None</code>. The <code>count</code> line of <code>describe()</code> is the fastest way to notice that a column has holes.</p>
+  <div class="note"><b>Python in the browser.</b> The runners on this page use the standard library only, so they load fast. pandas runs in your local lab (<code>pip install -r requirements.txt</code>).</div>
+  <div data-cards><script type="application/json">[
+    {"title":"10 minutes to pandas","note":"Official user guide · the core moves with examples","url":"https://pandas.pydata.org/docs/user_guide/10min.html"},
+    {"title":"Complete Python Pandas Data Science Tutorial","note":"Keith Galli · long, practical; watch the filtering and missing-data parts","url":"https://www.youtube.com/watch?v=2uvysYbKdjM"}]</script></div>
+  <div data-post><script type="application/json">{"title": "The most useful line of code in any data review", "format": "LinkedIn post", "hook": "Before I look at any chart from a new dataset, I run one line: df.describe(). It has caught more bad data than any dashboard.", "angle": "The count row exposes missing values, the min/max expose unit errors; an engineer's incoming-inspection habit applied to data.", "show": "A describe() output from your hospital data with the count gap circled.", "ask": "What is your one-line sanity check before trusting a dataset?", "why": "Short, practical, instantly reusable tip; easy to comment with alternatives."}</script></div>
+</div></section>
+
+<section class="band" id="s-hav" data-t="Haversine by hand"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>Haversine: once by hand, then trust the code</h2>
+  <p>The great-circle distance between two points on a sphere of radius R, with latitude φ and longitude λ in radians:</p>
+  <p style="font:16px 'JetBrains Mono';background:var(--paper);padding:12px 16px;border-radius:8px">a = sin²(Δφ/2) + cos φ₁ · cos φ₂ · sin²(Δλ/2)<br>d = 2R · asin(√a)</p>
+  <p>Against the true ellipsoid it is off by under about 0.5 %, far below every other uncertainty in this project. R = 6371.0088 km is the IUGG mean radius.</p>
+  <h3>Worked example: Hospital A (50.000, 10.000) to Hospital B (50.100, 10.200)</h3>
+  <ol>
+    <li>Δφ = 0.1° = 0.0017453 rad; Δλ = 0.2° = 0.0034907 rad.</li>
+    <li>sin²(Δφ/2) = (0.00087266)² = 7.6154 × 10⁻⁷.</li>
+    <li>cos 50.0° · cos 50.1° = 0.64279 × 0.64145 = 0.41231.</li>
+    <li>sin²(Δλ/2) = (0.0017453)² = 3.0462 × 10⁻⁶; × 0.41231 = 1.2560 × 10⁻⁶.</li>
+    <li>a = 7.6154 × 10⁻⁷ + 1.2560 × 10⁻⁶ = 2.0175 × 10⁻⁶; √a = 0.0014204.</li>
+    <li>d = 2 × 6371.0088 × asin(0.0014204) ≈ <b>18.10 km</b>.</li>
+  </ol>
+  <p>A flat "degrees × 111 km" shortcut gives √(11.1² + 22.2²) ≈ 24.8 km: 37 % too long, because a degree of longitude shrinks by cos(latitude). Now check the hand result, and two invariants, in code:</p>
+  <div class="runner" data-runner id="py-hav"><script type="text/plain">
+import math
+R = 6371.0088
+def haversine_km(lat1, lon1, lat2, lon2):
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = p2 - p1, math.radians(lon2 - lon1)
+    a = math.sin(dp/2)**2 + math.cos(p1)*math.cos(p2)*math.sin(dl/2)**2
+    return 2 * R * math.asin(math.sqrt(a))
+
+print(f"A→B haversine : {haversine_km(50.0, 10.0, 50.1, 10.2):.2f} km   (hand: 18.10)")
+print(f"A→B flat      : {math.hypot(0.1*111, 0.2*111):.2f} km   (ignores cos(lat))")
+
+sites = {"A": (50.0, 10.0), "B": (50.1, 10.2), "C": (49.9, 10.15), "E": (50.05, 9.8)}
+names = list(sites)
+dm = [[haversine_km(*sites[i], *sites[j]) for j in names] for i in names]
+print("\n      " + "".join(f"{n:>8}" for n in names))
+for n, row in zip(names, dm):
+    print(f"{n:>6}" + "".join(f"{d:8.2f}" for d in row))
+assert all(dm[i][i] == 0 for i in range(len(names))), "diagonal"
+assert all(dm[i][j] == dm[j][i] for i in range(len(names)) for j in range(len(names))), "symmetry"
+print("\ninvariants hold: zero diagonal, symmetric")
+# Try: how many pairs are within a 20 km drone range?
+</script></div>
+  <div class="why"><b>Straight-line is a lower bound.</b> A drone flies close to the great circle, but airspace, terrain and wind add distance and time. You will correct it in C2 (airspace) and E2 (wind and energy). Write <code>RANGE_KM = 20</code> as a placeholder with that sentence next to it.</div>
+  <div data-post><script type="application/json">{"title": "A 37 % error hiding in the simplest distance formula", "format": "LinkedIn post", "hook": "Multiply degree differences by 111 km and you get a distance. At 50° north it is 37 % too long, and it still looks reasonable.", "angle": "Plausible-looking wrong numbers are the dangerous kind; one hand calculation and one known-value test remove them.", "show": "Your hand calculation next to the code output: 18.10 km vs 24.8 km.", "ask": "What is the most plausible-looking wrong number you have caught in a review?", "why": "A specific, checkable error with a percentage; engineers love sharing their own near misses."}</script></div>
+</div></section>
+
+<section class="band" id="s-lab" data-t="Lab"><div class="wrap col">
+  <div class="time">75 min</div>
+  <h2>Lab: from a test fixture to your region</h2>
+  <p>Goal: run the notebook on the synthetic fixture, then on your own region; clean the data with written assumptions; produce a distance matrix and the first network summary. Starter code is in <code>course/modules/F0-ai-native-toolkit/week-01-python-jupyter-git/lab/</code>.</p>
+  <h3>Setup</h3>
+<pre class="code"><code>python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python -m pytest -q tests          # expect: 8 passed
+jupyter lab</code></pre>
+  <h3>Steps</h3>
+  <ol>
+    <li><b>Run the tests.</b> <code>python -m pytest -q tests</code> → <code>8 passed</code>.</li>
+    <li><b>Run the notebook offline.</b> <i>Kernel → Restart Kernel and Run All Cells.</i> Expect <code>6 elements</code>, then <code>6 raw -&gt; 4 sites</code>, a 4×4 matrix and a scatter plot.</li>
+    <li><b>Explain 6 → 4</b> in a markdown cell: which two elements were dropped, and by which rule? (Check yourself below.)</li>
+    <li><b>Find your bounding box</b> in <a href="https://overpass-turbo.eu/" target="_blank" rel="noopener">overpass-turbo.eu</a> or openstreetmap.org → Export → "Manually select a different area". Note south, west, north, east to 3 decimals.</li>
+    <li><b>Fetch real data.</b> Set <code>OFFLINE = False</code>, <code>REGION</code>, <code>BBOX</code>; run all. The first run caches <code>data/raw/hospitals_overpass.json</code>; later runs read the cache.</li>
+    <li><b>Cross-check 10 hospitals</b> against an official register for your country. How many does OSM have? How many OSM entries are not acute hospitals? Record the numbers.</li>
+    <li><b>Adjust cleaning rules</b> if needed. Each change gets a row in the assumptions table <em>and</em> a new or changed test.</li>
+    <li><b>Restart and run all</b> one last time. Save.</li>
+  </ol>
+  <table class="stack"><thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody>
+    <tr><td>0 elements</td><td>Box order wrong</td><td>Overpass wants <b>south, west, north, east</b></td></tr>
+    <tr><td>HTTP 429 or 504</td><td>Shared public server is busy</td><td>Wait a minute; your cache means you only need one good run</td></tr>
+    <tr><td><code>ModuleNotFoundError</code></td><td>Kernel is not your venv</td><td>Select the venv kernel, or <code>pip install ipykernel</code> inside it</td></tr>
+    <tr><td>Count changes between runs</td><td>Live query, no cache, or hidden state</td><td>Read from cache; restart and run all</td></tr>
+  </tbody></table>
+  <h3>Verify</h3>
+  <ul>
+    <li><code>pytest</code> passes, including any test you added.</li>
+    <li>Restart and run all completes on real data.</li>
+    <li>The notebook states region, bounding box, download date, raw count, cleaned count and every cleaning assumption.</li>
+    <li>Your 10-hospital cross-check is recorded with numbers.</li>
+    <li>Diagonal is 0; the largest distance is plausible (check one pair on a map).</li>
+  </ul>
+  <div class="note"><b>Extend (optional).</b> Add labs and blood banks as a second site type (check the OSM wiki for the right tag in your country); they are the real origins of most medical drone flights. Or write a test that fails if <code>clean_hospitals</code> returns two sites closer than the dedupe distance.</div>
+  <div data-cards><script type="application/json">[
+    {"title":"Overpass turbo","note":"Draw your box, run the query, see the result on a map","url":"https://overpass-turbo.eu/"},
+    {"title":"Tag:amenity=hospital","note":"OSM wiki · how hospitals are tagged, and what is not a hospital","url":"https://wiki.openstreetmap.org/wiki/Tag:amenity%3Dhospital"}]</script></div>
+  <div data-post><script type="application/json">{"title": "I checked OpenStreetMap against the official hospital list for my region", "format": "Article", "hook": "Open data is the starting point of most drone-delivery studies. I checked 10 hospitals in my region against the official register. Here is what was missing, duplicated or mislabelled.", "angle": "Data provenance as an engineering control: raw cached and dated, cleaning in code, every assumption tested.", "show": "Your raw → cleaned counts, the 10-hospital cross-check table and the assumptions table.", "ask": "How do you validate open data before you build on it?", "why": "Original data from your own region is unique content; planners, GIS people and drone operators all have opinions on it."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Check yourself</h2>
+  <div data-check id="s2c1"><script type="application/json">{"q":"The fixture has 6 elements and cleaning returns 4 sites. Which two were removed, and by which rule?","a":"way/6 has no position at all, so rule A1 (drop rows with no lat/lon) removes it. way/2 is the campus outline of node/1, 55 m away with the same name, so rule A2 (merge same-name points closer than 0.2 km, keep the one with more information) removes it."}</script></div>
+  <div data-check id="s2c2"><script type="application/json">{"q":"An AI rewrites haversine_km and forgets math.radians. Which of the lab's tests fails, and which ones still pass? What does that tell you about invariant tests?","a":"test_haversine_known_value fails (the 1° ≈ 111.19 km check). The symmetry and zero-diagonal test still passes because a wrong formula can still be symmetric. Invariants catch structural errors; only a known value catches a wrong formula. You need both kinds."}</script></div>
+  <div data-check id="s2c3"><script type="application/json">{"q":"Why does a change to a cleaning rule need both a new row in the assumptions table and a new or changed test?","a":"The table records the decision and its reason for a human reader (the change record). The test makes the rule executable, so a later change that breaks it fails loudly. Together they are the requirement plus its verification, kept in step."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>AI lens: tests first, then let the AI write code</h2>
+  <p>The rule from now on: if an AI writes or changes code, it gets a test <b>before</b> you trust its output, and the change goes in <code>progress/ai-use-log.md</code> (what you asked, what it produced, how you tested it, what you changed). One specific check this week: if an AI touches <code>build_overpass_query</code>, <code>test_query_asks_for_all_element_types_and_centres</code> must still pass.</p>
+  <div data-prompts><script type="application/json">[
+    {"title":"Turn a requirement into tests, not code","text":"Here is a function's docstring and my existing tests (below). Propose 3 more pytest tests: one known value, one invariant, one edge case from messy real-world data. For each, say what bug it would catch. Do not change the function.\n\n[paste function + tests]"},
+    {"title":"Write the code against my tests","text":"Implement the function below so that the tests pass unchanged. Use only the standard library and pandas. After the code, list any assumption you made that the tests do not pin down.\n\n[paste signature, docstring and tests]"},
+    {"title":"Review my cleaning assumptions","text":"Here is the assumptions table from my hospital-data notebook and the counts before and after cleaning (below). Act as a sceptical data reviewer: which assumption is weakest, what real-world case would break it, and what test would expose that? Do not rewrite the table.\n\n[paste table and counts]"}]</script></div>
+  <div data-post><script type="application/json">{"title": "Tests first is how I keep an AI coding agent honest", "format": "LinkedIn post", "hook": "I stopped asking AI to write code and then checking it. I write the tests first and ask the AI to make them pass.", "angle": "Test-first turns the AI from a source of plausible code into a constrained implementer; the tests are the spec a V&V engineer would write anyway.", "show": "One of your tests and the AI's first (failing) attempt from your ai-use-log.", "ask": "Do you write tests before or after your AI assistant writes the code?", "why": "A clear stance on a hot topic, with evidence; it splits opinion and pulls in comments."}</script></div>
+</div></section>
