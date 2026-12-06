@@ -59,4 +59,28 @@ W.stake = el => {
   }
   el.addEventListener('input', draw); draw();
 };
+/* ---------- W13: requirement checker (rules after NASA SE Handbook Appendix C) ---------- */
+// Same rules as the S2 runner (py-reqlint).
+C.reqRules = [
+  ['no "shall"', 'Use "shall" for binding requirements (Appendix C: shall, will, should have distinct meanings).', r => !/\bshall\b/i.test(r)],
+  ['vague term', 'Unverifiable or open-ended wording. Replace with a number and a condition.', r => /\b(fast|quick|robust|user[- ]friendly|easy|flexible|adequate|sufficient|minimi[sz]e|maximi[sz]e|as appropriate|etc\.?|but not limited to)\b/i.test(r)],
+  ['and/or', 'Ambiguous: does it mean both, either, or one of them?', r => /\band\/or\b/i.test(r)],
+  ['TBD', 'Open value. Use TBR with a best estimate and an owner, or resolve it.', r => /\bTBD\b/.test(r)],
+  ['negative statement', 'State what the system shall do where possible; keep genuine prohibitions.', r => /\bshall not\b/i.test(r)],
+  ['two thoughts', 'One requirement, one thought. Split it.', r => (r.match(/\bshall\b/gi) || []).length > 1],
+  ['passive voice', 'Say who or what performs the action.', r => /\bshall be \w+ed\b/i.test(r)]];
+W.reqlint = el => {
+  const EX = ['The drone shall be fast and robust.', 'The system shall deliver urgent samples to the lab within 30 minutes of the request (95th percentile).',
+    'The dispatch software shall log every flight and shall alert the pilot on lost link.', 'The system should minimise noise.', 'The drone shall carry a payload of TBD kg.', 'Landing stations shall be inspected daily.'];
+  el.innerHTML = `<label style="font-size:14px">Try an example <select class="ex" style="max-width:100%">${EX.map(e => `<option>${esc(e)}</option>`).join('')}</select></label>
+    <textarea class="rq" rows="3" style="width:100%;margin-top:8px" aria-label="Requirement text"></textarea><div class="rout" style="font-size:14px;margin-top:6px"></div>
+    <div class="cap">A rule checker catches wording problems fast. It cannot tell whether a requirement is right, necessary or verifiable in practice; that is your review. Session 2 measures how often it is wrong.</div>`;
+  const ta = $('.rq', el);
+  function draw() {
+    const r = ta.value, hits = C.reqRules.filter(x => x[2](r));
+    $('.rout', el).innerHTML = !r.trim() ? '' : hits.length ? hits.map(h => `<div class="why" style="margin:4px 0"><b>${esc(h[0])}.</b> ${esc(h[1])}</div>`).join('') : '<div style="color:var(--teal)"><b>No rule fired.</b> Now ask: is it necessary, feasible, traceable to a need, and how will it be verified?</div>';
+  }
+  $('.ex', el).onchange = () => { ta.value = $('.ex', el).value; draw() };
+  ta.addEventListener('input', draw); ta.value = EX[0]; draw();
+};
 })();

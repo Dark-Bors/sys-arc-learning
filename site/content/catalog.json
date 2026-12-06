@@ -714,7 +714,56 @@
      "week": 13,
      "topic": "Requirements with AI quality checks",
      "task": "Write 30 requirements; build an LLM checker against NASA requirement-writing rules; measure its precision vs your own review.",
-     "pages": []
+     "pages": [
+      {
+       "id": "c2-w13-s1",
+       "kind": "lesson",
+       "title": "Thirty requirements a tester can use",
+       "hours": 2.5,
+       "src": "content/c2/w13-s1.html",
+       "question": "What makes a requirement good, and how do I write thirty of them for the network?",
+       "done": {
+        "s-hook": "you have run the examples through the checker",
+        "s-good": "you can name the six properties",
+        "s-rules": "you can explain NASA's main wording rules",
+        "s-types": "you can classify a requirement by type and level",
+        "s-example": "you can turn a need into an allocated, verifiable requirement",
+        "s-verify": "you can assign one of four verification methods",
+        "s-check": "you can split and quantify a compound requirement",
+        "s-ai": "you know why the AI checker must be measured"
+       }
+      },
+      {
+       "id": "c2-w13-s2",
+       "kind": "lesson",
+       "title": "Measure the checker, trace the requirements",
+       "hours": 2.5,
+       "src": "content/c2/w13-s2.html",
+       "question": "How do I measure an AI reviewer and keep traceability alive?",
+       "done": {
+        "s-checker": "you can compute precision and recall from the runner's counts",
+        "s-trace": "you can name the four kinds of trace gap",
+        "s-llm": "you have labelled before running the AI",
+        "s-lab": "requirements.yaml, labels and reports are committed",
+        "s-check": "you can say how to use a high-precision, low-recall checker",
+        "s-ai": "you have the structured-check prompt ready"
+       }
+      },
+      {
+       "id": "c2-w13-s3",
+       "kind": "assignment",
+       "title": "Studio 13: thirty requirements and a checker you can trust (or not)",
+       "hours": 3.5,
+       "src": "content/c2/w13-s3.json"
+      },
+      {
+       "id": "c2-w13-exam",
+       "kind": "exam",
+       "title": "Week 13 exam (S4 review)",
+       "hours": 1.5,
+       "src": "content/c2/w13-exam.json"
+      }
+     ]
     },
     {
      "week": 14,

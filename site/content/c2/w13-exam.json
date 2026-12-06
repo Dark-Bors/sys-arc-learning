@@ -1,0 +1,201 @@
+{
+ "id": "c2-w13-exam",
+ "title": "Week 13 exam: requirements, checkers and traceability",
+ "minutes": 60,
+ "pass": 70,
+ "intro": "Ten items on requirements: wording rules, types, verification methods, checker metrics and traceability, plus a critique of AI-written requirements and a design review with a late change.",
+ "items": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "req"
+   ],
+   "stem": "Which requirement is best written?",
+   "options": [
+    "The drone shall be robust in bad weather.",
+    "The drone shall operate in sustained winds up to 10 m/s.",
+    "The drone should handle wind and/or rain.",
+    "The drone shall be tested in wind as appropriate."
+   ],
+   "answer": 1,
+   "why": "One thought, a number and a condition; the others use vague terms, 'should', 'and/or' or 'as appropriate'."
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "req"
+   ],
+   "stem": "Per NASA Appendix C, an uncertain value is best written as:",
+   "options": [
+    "TBD",
+    "A best estimate marked TBR with an owner",
+    "Left blank",
+    "'as required'"
+   ],
+   "answer": 1,
+   "why": "Minimise TBD; TBR carries an estimate that can be reviewed."
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "req"
+   ],
+   "stem": "'Between 22:00 and 07:00, the dispatch software shall plan routes only along approved night corridors' is best verified by:",
+   "options": [
+    "Test of motor noise",
+    "Inspection of route plans (and demonstration)",
+    "Analysis of battery life",
+    "No verification needed"
+   ],
+   "answer": 1,
+   "why": "The requirement constrains planned routes; inspect plans and demonstrate in operation."
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "aieval",
+    "data"
+   ],
+   "stem": "A checker flags 10 requirements; 6 really have defects. There were 12 defective requirements in total. Precision and recall are:",
+   "options": [
+    "0.6 and 0.5",
+    "0.5 and 0.6",
+    "0.6 and 0.6",
+    "0.5 and 0.5"
+   ],
+   "answer": 0,
+   "why": "Precision 6/10 = 0.6; recall 6/12 = 0.5."
+  },
+  {
+   "id": "q5",
+   "type": "multi",
+   "points": 2,
+   "skills": [
+    "req",
+    "cm"
+   ],
+   "stem": "Which are trace gaps a script can find in requirements.yaml? Select all that apply.",
+   "options": [
+    "A requirement with no need",
+    "A need with no requirement",
+    "A test that verifies no requirement",
+    "A requirement that is technically wrong",
+    "A requirement with no verification activity"
+   ],
+   "answers": [
+    0,
+    1,
+    2,
+    4
+   ],
+   "why": "Correctness needs human or analysis review; links can be checked mechanically."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "points": 2,
+   "skills": [
+    "data",
+    "aieval"
+   ],
+   "stem": "On 30 labelled requirements an LLM checker gives tp = 9, fp = 3, fn = 6. What is its recall? (2 decimals)",
+   "answer": 0.6,
+   "tol": 0.01,
+   "unit": "",
+   "why": "Recall = 9 / (9 + 6) = 0.60."
+  },
+  {
+   "id": "q7",
+   "type": "order",
+   "points": 2,
+   "skills": [
+    "req",
+    "aieval"
+   ],
+   "stem": "Put the steps for evaluating an AI requirements checker in order.",
+   "items": [
+    "Write the requirements",
+    "Label each requirement yourself",
+    "Run the checker with structured output",
+    "Compute precision and recall against your labels",
+    "Review disagreements and record any label changes with reasons",
+    "Decide how the checker will be used"
+   ],
+   "why": "Labels must come before AI output, or the measurement is contaminated."
+  },
+  {
+   "id": "q8",
+   "type": "open",
+   "points": 3,
+   "skills": [
+    "aieval",
+    "lead"
+   ],
+   "stem": "In 100–160 words, answer the CTO: should the team use an AI requirements reviewer, and how?",
+   "rubric": [
+    "Reports precision and recall with counts",
+    "Explains what each number means for the team's workflow",
+    "Recommends a specific role (pre-review flagger, gate, or not at all)",
+    "Names the failure the team must watch for",
+    "Plain language"
+   ],
+   "model": "Yes, as a first-pass flagger, not as a reviewer. On our 30 requirements, labelled by me before running any AI, the AI checker flagged 12, of which 9 were real defects (precision 0.75), and it found 9 of the 15 real defects (recall 0.6). So when it flags something, it is usually right and worth fixing before review; but it misses about four in ten problems, so a human review is still required. The simple rule checker found more wording problems but raised more false alarms. I recommend running both before each review, and never treating 'no flags' as approval. We should re-measure when we change the prompt or the model, using the same labelled set."
+  },
+  {
+   "id": "q9",
+   "type": "critique",
+   "points": 3,
+   "skills": [
+    "aieval",
+    "req"
+   ],
+   "stem": "An AI drafted these requirements. Find what is wrong, why it matters and how to fix it.",
+   "artifact": "R1: The drone shall be user-friendly and safe.\nR2: The system shall deliver samples fast and/or reliably.\nR3: The drone shall use a Pixhawk flight controller.\nR4: The battery shall last TBD minutes.\nR5: The dispatch software shall log flights and shall notify the hospital and shall update the USS.\n(no needs, no methods)",
+   "flaws": [
+    "R1 vague and unverifiable (user-friendly, safe)",
+    "R2 vague ('fast') and ambiguous 'and/or'",
+    "R3 states how, not what (a design decision)",
+    "R4 TBD with no estimate or owner",
+    "R5 three thoughts in one",
+    "No trace to needs and no verification methods"
+   ],
+   "model": "R1: define the safety and usability aspects with numbers or move to analysis. R2: split into delivery time (number, percentile) and reliability (rate), no and/or. R3: move to an ADR unless a constraint forces it. R4: give a best estimate marked TBR with an owner. R5: split into three. Add a need ID and a verification method to each."
+  },
+  {
+   "id": "q10",
+   "type": "board",
+   "points": 4,
+   "skills": [
+    "req",
+    "aieval",
+    "lead"
+   ],
+   "topic": "Design review: requirements and checker (Studio 13)",
+   "bring": "Your requirements.yaml and req-check-wk13.md.",
+   "stem": "Chief engineer: Pick your hardest requirement and tell me how you will verify it. Then tell me how far I can trust your AI checker.",
+   "turns": 4,
+   "inject_at": 1,
+   "changes": [
+    "The lab changes its target: 20 minutes for the most urgent samples, 45 for routine.",
+    "A new model version of your AI checker is released; your team wants to switch tomorrow.",
+    "The regulator requires lost-link behaviour to be traced to a safety objective.",
+    "Half your requirements turn out to have no planned test before integration."
+   ],
+   "rubric": [
+    "States the requirement and its verification precisely",
+    "Traces the late change to needs, requirements and tests",
+    "Explains the effect on checker trust or the trace",
+    "Proposes a response with its trade-off",
+    "Says what to re-measure or re-trace"
+   ]
+  }
+ ]
+}

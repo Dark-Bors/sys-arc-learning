@@ -1,0 +1,286 @@
+{
+ "id": "c2-w13-s3",
+ "title": "Studio 13: thirty requirements and a checker you can trust (or not)",
+ "hours": 3.5,
+ "mode": "AI as reviewer under measurement: you label first, then score it",
+ "summary": "Write 30 system requirements for the network in requirements.yaml, traced to week 12 needs, with a verification method and planned tests for each. Build an LLM checker against NASA's requirement-writing rules and measure its precision and recall against your own review. Report trace gaps.",
+ "figure": "reqlint",
+ "repo_path": "docs/",
+ "scenario": [
+  "The test lead joins the project and asks for requirements they can plan tests against, and the CTO asks whether the team can use an AI reviewer to speed up requirement reviews.",
+  "You deliver both: a traced requirements file, and a measured answer about the AI reviewer.",
+  "Label the requirements yourself before you see any AI output."
+ ],
+ "inputs": [
+  {
+   "title": "From S1 and S2",
+   "list": [
+    "NASA Appendix C rules and the six properties.",
+    "The rule checker and trace runners.",
+    "Your week 12 needs (IDs)."
+   ]
+  },
+  {
+   "title": "Requirement mix to aim for",
+   "table": {
+    "head": [
+     "Type",
+     "At least"
+    ],
+    "rows": [
+     [
+      "Functional",
+      "8"
+     ],
+     [
+      "Performance",
+      "8"
+     ],
+     [
+      "Interface",
+      "4"
+     ],
+     [
+      "Environmental",
+      "3"
+     ],
+     [
+      "Constraint (regulatory)",
+      "3"
+     ]
+    ]
+   }
+  }
+ ],
+ "schema_title": "One entry in requirements.yaml",
+ "schema": "- id: R07\n  text: The drone shall transmit its position to the USS at least once per second while airborne.\n  type: interface\n  need: [N11]\n  method: test\n  tests: [T-FLT-04]\n  status: draft",
+ "tasks": [
+  "Write docs/requirements.yaml with 30 requirements in the format above, every one traced to at least one need.",
+  "Label every requirement yourself in docs/req-labels-wk13.csv (columns id, defect, rule) before running any AI.",
+  "Run the rule checker and an LLM checker with structured output; compute precision and recall of each against your labels.",
+  "Run the trace check; fix or explain every gap in docs/trace-wk13.md.",
+  "Write docs/req-check-wk13.md: metrics table, three disagreements, and your recommendation to the CTO on using each checker.",
+  "Log the AI use and the label changes you made (with reasons) in ai-use-log.md."
+ ],
+ "acceptance": [
+  "30 requirements, each with need, type, method and tests.",
+  "Requirements follow NASA's rules, or deviations are explained.",
+  "Human labels exist for all 30 and were made first.",
+  "Precision and recall for both checkers, with counts.",
+  "Trace gaps fixed or explained.",
+  "A clear recommendation for the CTO."
+ ],
+ "ai": {
+  "encouraged": [
+   "Claude drafts requirements from needs",
+   "Claude as an LLM checker with JSON output"
+  ],
+  "required": [
+   "Label first",
+   "Measure precision and recall",
+   "Explain every label you changed after seeing AI output"
+  ],
+  "forbidden": [
+   "Grading the AI against labels it suggested",
+   "Requirements copied from the AI without rewriting"
+  ]
+ },
+ "prompts": [
+  {
+   "title": "Structured requirement check",
+   "text": "You are a requirements reviewer applying NASA SE Handbook Appendix C. For each requirement below, return one JSON object per line: {\"id\": ..., \"defect\": true|false, \"rule\": one of [no shall, vague term, and/or, TBD, negative statement, two thoughts, passive voice, how-not-what, unverifiable, none], \"quote\": the offending words or \"\"}. No other text.\n\n[paste requirements]"
+  }
+ ],
+ "deliverables": [
+  {
+   "file": "requirements.yaml",
+   "what": "30 traced requirements."
+  },
+  {
+   "file": "req-labels-wk13.csv",
+   "what": "Your labels: id, defect, rule."
+  },
+  {
+   "file": "req-check-wk13.md",
+   "what": "Checker metrics, disagreements, recommendation."
+  },
+  {
+   "file": "trace-wk13.md",
+   "what": "Trace gaps and how each was resolved."
+  },
+  {
+   "file": "ai-use-log.md",
+   "what": "AI use and label changes with reasons."
+  }
+ ],
+ "checker": "spec",
+ "checks": [
+  {
+   "file": "requirements.yaml",
+   "re": "^-\\s*id:\\s*R\\d+",
+   "flags": "im",
+   "min": 30,
+   "ok": "30 requirements are present.",
+   "bad": "Write at least 30 requirements as YAML entries (- id: R01 ...)."
+  },
+  {
+   "file": "requirements.yaml",
+   "re": "^\\s*need:\\s*\\[\\s*N",
+   "flags": "im",
+   "min": 30,
+   "ok": "Every requirement traces to a need.",
+   "bad": "Every requirement needs at least one need ID: need: [N02]."
+  },
+  {
+   "file": "requirements.yaml",
+   "re": "^\\s*method:\\s*(test|analysis|inspection|demonstration)",
+   "flags": "im",
+   "min": 30,
+   "ok": "Every requirement has a verification method.",
+   "bad": "Give every requirement a method: test, analysis, inspection or demonstration."
+  },
+  {
+   "file": "requirements.yaml",
+   "re": "^\\s*tests:\\s*\\[\\s*T",
+   "flags": "im",
+   "min": 25,
+   "ok": "Most requirements have planned tests.",
+   "bad": "Plan verification activities (tests: [T-...]) for nearly every requirement."
+  },
+  {
+   "file": "requirements.yaml",
+   "re": "\\bshall\\b",
+   "min": 30,
+   "ok": "Requirements use 'shall'.",
+   "bad": "Use 'shall' for binding requirements."
+  },
+  {
+   "file": "requirements.yaml",
+   "re": "\\b(fast|robust|user[- ]friendly|easy|flexible|as appropriate|and/or)\\b",
+   "max": 0,
+   "ok": "No banned vague terms found.",
+   "bad": "Vague terms found (fast, robust, and/or ...). Replace with numbers and conditions."
+  },
+  {
+   "file": "requirements.yaml",
+   "re": "\\bTBD\\b",
+   "max": 0,
+   "advisory": true,
+   "ok": "No TBDs.",
+   "bad": "TBD found. Use TBR with a best estimate and an owner."
+  },
+  {
+   "file": "requirements.yaml",
+   "re": "type:\\s*interface",
+   "min": 4,
+   "ok": "Interface requirements are present.",
+   "bad": "Add at least 4 interface requirements."
+  },
+  {
+   "file": "requirements.yaml",
+   "re": "type:\\s*environment",
+   "min": 3,
+   "ok": "Environmental requirements are present.",
+   "bad": "Add at least 3 environmental requirements."
+  },
+  {
+   "file": "req-labels-wk13.csv",
+   "csv": {
+    "min_rows": 30,
+    "cols": [
+     "id",
+     "defect",
+     "rule"
+    ]
+   },
+   "ok": "Labels cover all requirements.",
+   "bad": "Label all 30 requirements with columns id, defect, rule."
+  },
+  {
+   "file": "req-check-wk13.md",
+   "re": "precision",
+   "min": 2,
+   "ok": "Precision is reported for both checkers.",
+   "bad": "Report precision for the rule and LLM checkers."
+  },
+  {
+   "file": "req-check-wk13.md",
+   "re": "recall",
+   "min": 2,
+   "ok": "Recall is reported for both checkers.",
+   "bad": "Report recall for both checkers."
+  },
+  {
+   "file": "req-check-wk13.md",
+   "re": "recommend",
+   "ok": "There is a recommendation.",
+   "bad": "Recommend how to use each checker."
+  },
+  {
+   "file": "trace-wk13.md",
+   "re": "gap|orphan|no need|no test",
+   "ok": "Trace gaps are discussed.",
+   "bad": "List trace gaps and how each was resolved."
+  },
+  {
+   "file": "ai-use-log.md",
+   "re": "label",
+   "ok": "Label changes are logged.",
+   "bad": "Log any label you changed after seeing AI output, with the reason."
+  }
+ ],
+ "hints": [
+  {
+   "title": "I cannot reach 30 without padding",
+   "tiers": [
+    "Go through the ConOps scenarios one by one; each step implies requirements.",
+    "Contingency scenarios are rich: lost link, blocked pad, weather, damaged sample.",
+    "Interfaces from week 6 give interface requirements; week 11 gives regulatory constraints."
+   ]
+  },
+  {
+   "title": "The LLM output is not valid JSON",
+   "tiers": [
+    "Ask for one JSON object per line and nothing else.",
+    "Parse line by line and count unparseable lines as checker failures.",
+    "Report the failure rate; it is part of the checker's quality."
+   ]
+  },
+  {
+   "title": "My labels and the AI disagree a lot",
+   "tiers": [
+    "Look at the disagreements one by one.",
+    "Some will be your mistakes: change the label and write why.",
+    "Others are the rule being ambiguous (prohibitions, passive voice). Note them; they are findings."
+   ]
+  }
+ ],
+ "rubric": [
+  [
+   "Requirements meet the six properties and NASA rules; metrics computed correctly",
+   "Vague, compound or unverifiable requirements; wrong metrics"
+  ],
+  [
+   "YAML, labels, metrics and trace report agree",
+   "Counts in the report do not match the files"
+  ],
+  [
+   "Disagreements analysed; recommendation fits the checker's measured behaviour",
+   "Metrics without interpretation"
+  ],
+  [
+   "Recommendation to the CTO clear and short",
+   "Needs the data to be understood"
+  ],
+  [
+   "Labels made first; AI measured, not trusted",
+   "AI used as ground truth"
+  ]
+ ],
+ "skills": [
+  "req",
+  "aieval",
+  "data",
+  "cm"
+ ]
+}
