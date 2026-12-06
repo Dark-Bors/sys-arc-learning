@@ -227,7 +227,7 @@ C.checkers.spec = (files, A) => {
       return;
     }
     const n = (t.match(new RegExp(c.re, (c.flags || 'i').replace('g', '') + 'g')) || []).length;
-    pass = n >= (c.min || 1);
+    pass = c.max != null ? n <= c.max : n >= (c.min || 1);   // max: flag text that should NOT appear
     add(pass ? true : c.advisory ? null : false, (pass ? c.ok : c.bad) + (c.min > 1 ? ` (${n} found, ${c.min} needed)` : ''));
   });
   const ok = checks.filter(c => c.ok === true).length, no = checks.filter(c => c.ok === false).length;

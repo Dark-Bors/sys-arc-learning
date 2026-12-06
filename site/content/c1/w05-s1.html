@@ -1,0 +1,135 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 1 of 4 · Lesson · 2.5 h</div>
+    <h1>Three operators, three answers to the same job</h1>
+    <p class="lede">Every medical drone operator does the same job: get a medical item to a clinician fast. Yet their aircraft and sites look completely different. This lesson gives you the words to see why: function (what the system does), form (what it is) and concept (how form is mapped to function).</p>
+    <div class="meta"><span><b>Prereq</b> Week 4 (boundary and loops)</span><span><b>Deliverable</b> your network's value function and a form sketch of three real operators</span></div>
+    <ol class="obj">
+      <li>Write a function as process + operand, and separate solution-neutral from solution-specific.</li>
+      <li>List the form of a system as objects, and tell instrument objects from operands.</li>
+      <li>Describe a concept as the mapping from function to form.</li>
+      <li>Check a concept for consistency and name the internal functions it creates.</li>
+    </ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="formfn"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-hook" data-t="Hook"><div class="wrap col">
+  <div class="time">5 min</div>
+  <h2>Same job, different machines</h2>
+  <p>Try the figure above. Pick a fixed-wing aircraft and a tether: the figure tells you the concept is inconsistent, because a fixed-wing aircraft cannot hover. Pick a fixed-wing with a parachute drop from hubs and you get something close to one real operator. Pick a station landing, point-to-point, and you get close to another.</p>
+  <p>The job did not change. The <b>concept</b> did, and each concept dragged in its own set of parts, risks and costs. Choosing the concept is the first and most expensive decision an architect makes. This week is about making it on purpose.</p>
+  <div data-post><script type="application/json">{"title": "Same job, three machines", "format": "LinkedIn post", "hook": "Three medical drone operators do the same job and built three very different systems. This week I am learning to explain why, using function, form and concept.", "angle": "The concept, not the component, decides most of a system's cost and risk.", "show": "A three-column sketch: parachute drop from hubs, tether from hover, landing at a station.", "ask": "In your field, which early concept choice locked in the most later cost?", "why": "A clear visual comparison of public systems; easy to agree or disagree with."}</script></div>
+</div></section>
+
+<section class="band" id="s-function" data-t="Function"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>Function is a process acting on an operand</h2>
+  <p>In Crawley's framing (MIT, <i>System Architecture</i>), a function has two parts: a <b>process</b> (a verb: transport, store, sense) and an <b>operand</b> (the thing changed: a sample, a drug, information). "Fly" is not a function of the network; it is a process with no operand. "Transport a blood sample" is.</p>
+  <p>The function that matters most is the <b>value-related function</b>: the one whose operand changes in the way the beneficiary pays for. For the hospital, the value is not that a drone flew. It is that a sample reached the lab in time for a decision.</p>
+  <table class="stack"><thead><tr><th>Level</th><th>Statement</th><th>Why it matters</th></tr></thead><tbody>
+    <tr><td>Solution-neutral</td><td>Move time-critical medical items between hospital sites within a target time</td><td>Leaves every concept open: drone, courier, pneumatic tube, robot van</td></tr>
+    <tr><td>Solution-specific</td><td>Transport the item by air with an uncrewed aircraft</td><td>The concept is now chosen; what it costs and risks follows from that</td></tr>
+    <tr><td>Too specific</td><td>Drop a sample box by parachute from a fixed-wing drone</td><td>Fine as a concept, wrong as a need statement: it hides alternatives</td></tr>
+  </tbody></table>
+  <div class="why"><b>Why start solution-neutral?</b> If the need statement already says "drone", nobody will ask whether a courier on a bike beats it for the two closest sites. A good architect writes the need so the obvious answer has to win on merit.</div>
+  <div data-post><script type="application/json">{"title": "Fly is not a function", "format": "LinkedIn post", "hook": "\"The drone flies\" is not a function. \"Transport a blood sample to the lab in time for a decision\" is. The difference decides what you will test.", "angle": "Process plus operand forces you to name the value, and the value names the test.", "show": "The three-row table: solution-neutral, solution-specific, too specific.", "ask": "What is the operand of the product you work on?", "why": "One crisp idea that engineers outside aviation can apply the same day."}</script></div>
+</div></section>
+
+<section class="band" id="s-form" data-t="Form"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>Form is what the system is</h2>
+  <p>Form is the set of objects that exist, can be pointed at, and are there before the system does anything: aircraft, hubs, landing stations, dispatch software, sample boxes, trained staff, procedures. Form has structure: objects connect and contain each other.</p>
+  <p>Two kinds of object matter for the drone network:</p>
+  <ul>
+    <li><b>Instrument objects</b> are the form that performs a process and is not consumed by it: the drone, the station, the software.</li>
+    <li><b>Operands</b> are what the process changes: the sample (its location and condition), the request (its status).</li>
+  </ul>
+  <p>Form also includes things you might forget because they are not hardware: the dispatch procedure, the hand-over checklist, the trained nurse at the ward. If removing it would stop a process, it is form.</p>
+  <div data-check><script type="application/json">{"q": "Is the flight route between Hub and Hospital 3 form, function or operand?", "a": "It is form: an object (information) that exists before any flight and is used as an instrument by the process 'navigate'. It is not changed by the flight, so it is not an operand."}</script></div>
+  <div data-post><script type="application/json">{"title": "Procedures are form too", "format": "LinkedIn post", "hook": "When I list the form of a drone delivery network, the hand-over checklist sits next to the aircraft. If removing it stops a process, it is part of the system.", "angle": "Architecture includes people and procedures, not just hardware.", "show": "A form list for the network with hardware, software, people and procedures in four colours.", "ask": "Which non-hardware part of your system is most often left off the block diagram?", "why": "Speaks to medtech and aviation readers who live with procedures."}</script></div>
+</div></section>
+
+<section class="band" id="s-concept" data-t="Concept"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>Concept: the mapping from function to form</h2>
+  <p>A <b>concept</b> is a product or system vision that maps function to form: it names a specific process and the instrument form that performs it. "Air transport by fixed-wing drone with parachute delivery" is a concept. It is still abstract, but it already decides most of the architecture.</p>
+  <pre class="mermaid" aria-label="Three concepts for the same value function">flowchart LR
+  N["Need: move a medical item\nbetween sites in time"] --> A["Concept A\nfixed-wing + parachute\nfrom hubs"]
+  N --> B["Concept B\nhover + tether\nfrom a loading station"]
+  N --> C["Concept C\nland on a station\nat each site"]
+  A --> A1["Creates: launch, recovery,\nclear drop zone"]
+  B --> B1["Creates: hover hold,\nwinch, snag release"]
+  C --> C1["Creates: precision landing,\nstation at every site,\non-site charging"]</pre>
+  <p>Notice the bottom row. Each concept creates <b>internal functions</b> the beneficiary never asked for. Nobody at the lab wants a winch; the tether concept needs one. Every internal function needs form, and every piece of form costs mass, money, certification effort or risk. That is why the concept choice dominates cost.</p>
+  <div data-post><script type="application/json">{"title": "Nobody asked for a winch", "format": "LinkedIn post", "hook": "The hospital lab wants a sample in time. It never asked for a winch, a catapult or a landing pad. Each drone concept creates its own internal functions, and they carry most of the cost.", "angle": "Concepts create internal functions; count them before you commit.", "show": "The three-concept diagram with the internal functions each one creates.", "ask": "What internal function in your product costs more than the user-facing one?", "why": "A memorable line plus a diagram; strong systems-thinking signal."}</script></div>
+</div></section>
+
+<section class="band" id="s-example" data-t="Worked example"><div class="wrap col">
+  <div class="time">35 min</div>
+  <h2>Worked example: three operators from public information</h2>
+  <p>Here is the form sketch the studio asks for, done for you once. Everything comes from the operators' own public pages or a dated news report; nothing is inside knowledge. Marketing pages change and round numbers, so each row names its source.</p>
+  <table class="stack"><thead><tr><th></th><th>Zipline Platform 1</th><th>Wing</th><th>Matternet (M3, announced)</th></tr></thead><tbody>
+    <tr><td>Vehicle form</td><td>Fixed-wing (image caption on the fact sheet; Wikipedia: "forward flight lift only")</td><td>Vertical lift motors plus separate cruise motors</td><td>Not stated on the pages used</td></tr>
+    <tr><td>Hand-over</td><td>Parachute delivery from 60–80 ft</td><td>Order lowered on a tether</td><td>Lands on a station whose platform sits at 2.1 m</td></tr>
+    <tr><td>Network form</td><td>Distribution hubs, hub-and-spoke</td><td>Staff load at a pickup station</td><td>Stations at customer sites; no central hub</td></tr>
+    <tr><td>Payload</td><td>4 lb</td><td>Up to 5 lb</td><td>Up to 11 lb (5 kg)</td></tr>
+    <tr><td>Reach</td><td>"120+ miles roundtrip"</td><td>Up to 12 miles round trip</td><td>10-mile service radius</td></tr>
+    <tr><td>Source and date</td><td>Zipline fact sheet, July 2023</td><td>Wing technology page, read 2026</td><td>Matternet station page; DroneXL, 29 Oct 2026 (M3 has no FAA type certificate; service targeted for H2 2027)</td></tr>
+  </tbody></table>
+  <p><b>Reading it as an architect.</b> The value function is the same in every column. The concepts differ in two linked choices: <i>can the aircraft hover?</i> and <i>where does the hand-over happen?</i> Fixed-wing gives long reach but forces a drop. Hover allows a tether or a landing, at the cost of hover energy. Landing at a station puts form (and a charger, and a maintenance task) at every hospital. Zipline's own Platform 2 moved to a tether (fact sheet), which tells you that operators revisit the concept as the market changes.</p>
+  <div class="why"><b>Be careful with these numbers.</b> They are marketing figures from different years and are not measured the same way: "roundtrip" and "service radius" are not comparable. In your studio, quote, date and cite every figure, and do not rank operators on them.</div>
+  <div data-cards><script type="application/json">[
+    {"title": "Zipline fact sheet", "note": "Zipline · Platform 1 and Platform 2 specifications, July 2023", "url": "https://www.zipline.com/about/zipline-fact-sheet"},
+    {"title": "How drone delivery works", "note": "Wing · aircraft, tether and pickup station", "url": "https://wing.com/resource-hub/articles/how-drone-delivery-works"},
+    {"title": "Matternet landing station", "note": "Matternet · station-based, hub-free concept", "url": "https://www.matternet.com/our-system-landing-station"},
+    {"title": "Matternet and Swisslog Translogic deal (news)", "note": "DroneXL, 29 Oct 2026 · M3 figures and certification status", "url": "https://dronexl.co/2026/10/29/matternet-swisslog-translogic-2300-hospitals-m3-no-faa-certificate/"}]</script></div>
+  <div data-post><script type="application/json">{"title": "Hover or not: the choice behind every medical drone", "format": "Article (600 words)", "hook": "I compared three medical drone operators using only their public pages. The value they deliver is identical. Two linked choices explain almost every difference.", "angle": "Whether the aircraft hovers, and where the hand-over happens, decide most of the architecture.", "show": "The comparison table with sources and dates, and a note that marketing numbers are not comparable.", "ask": "Which hand-over concept would you pick for hospital-to-lab samples, and why?", "why": "Shows analysis of public information with careful sourcing, a credible expert signal."}</script></div>
+</div></section>
+
+<section class="band" id="s-consistency" data-t="Consistency"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>Is the concept consistent?</h2>
+  <p>A concept is a bundle of choices, and the choices must work together. Use the figure at the top to test three combinations and write one line on each:</p>
+  <ol>
+    <li>Fixed-wing + tether: inconsistent. The hand-over needs hover, and the vehicle cannot hover.</li>
+    <li>Multirotor + parachute + hubs: consistent, but why drop if you can hover? Ask what the drop buys (no hover energy at the site, no tether hardware) and what it costs (drop-zone clearance, packaging that survives impact).</li>
+    <li>Station landing + hubs: consistent, but now you have both hubs <i>and</i> stations. Is that double infrastructure worth it?</li>
+  </ol>
+  <p>The test is always the same: for each choice, list the internal functions it creates, then check that some form performs each one and that no two choices fight. This is the habit that the design review board will probe from now on.</p>
+  <div data-check><script type="application/json">{"q": "A colleague proposes multirotor drones that land on the hospital roof, organised hub-and-spoke. Name two internal functions this creates and one question you would ask.", "a": "Internal functions: precision landing on a roof pad; unloading the payload at the roof (and getting it to the lab); returning to the hub with enough energy (or charging on the roof). Question: who unloads at the roof and how fast does the sample reach the lab from there? The roof may add minutes that the flight saved."}</script></div>
+  <div data-post><script type="application/json">{"title": "A concept is a bundle that must agree with itself", "format": "LinkedIn post", "hook": "Fixed-wing plus tether sounds like a fine drone concept until you remember a fixed-wing aircraft cannot hover. Concept checks catch these before the slides do.", "angle": "List the internal functions each choice creates and check they agree.", "show": "Three combinations from the concept builder: one inconsistent, two consistent with questions.", "ask": "What is the most expensive inconsistent concept you have seen get approved?", "why": "Concrete and slightly provocative; invites war stories."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Check yourself</h2>
+  <div data-check><script type="application/json">{"q": "Rewrite 'The drone network shall fly blood samples' as a value-related function with a clear operand and outcome.", "a": "Transport a blood sample (operand) from the ward to the hospital lab (change of location) within the clinically required time, intact and identified (condition). The process is transport; the value is the sample at the lab, usable, in time."}</script></div>
+  <div data-check><script type="application/json">{"q": "Why is it a mistake to compare Zipline's '120+ miles roundtrip' with Matternet's '10-mile service radius' and conclude Zipline flies 12 times further?", "a": "They measure different things: a round-trip distance for one aircraft versus a service radius for an offering. They come from different years and marketing pages, and neither says under what payload, wind or reserve. You can only say the concepts target different reach, and you must cite and date each figure."}</script></div>
+  <div data-check><script type="application/json">{"q": "Your network adds a cold box that keeps blood products at 2–6 °C. Is the temperature-control function value-related or internal?", "a": "It becomes part of the value-related function, because the beneficiary pays for the item to arrive usable. The operand's condition (temperature) is part of the value. The cold box is the instrument form."}</script></div>
+  <div data-post><script type="application/json">{"title": "Three questions I now ask about any system", "format": "LinkedIn post", "hook": "What is the operand? What changes about it that someone pays for? Which form performs that change? Three questions from this week of my systems architecture study.", "angle": "A short, reusable checklist from Crawley's function-form-concept framing.", "show": "The three questions applied to a hospital drone network in one line each.", "ask": "Which of the three is hardest to answer for your product?", "why": "Practical and shareable; positions you as learning in public."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>AI lens: research assistant, not a source</h2>
+  <p>This week the AI helps you gather operator information. LLMs are useful for finding where an operator publishes specifications. They are dangerous as a source: they mix product generations, round numbers and invent figures that sound right. The rule for the studio is simple: <b>every figure in your table has a URL and a date that you opened yourself.</b></p>
+  <div data-prompts><script type="application/json">[
+    {"title": "Find primary sources", "text": "I am comparing the architecture (vehicle form, how the payload reaches the ground, hub or station network, payload, range) of medical drone delivery operators. For [operator], list the operator's own public pages or official documents where these are stated, with URLs. Do not state any figures yourself; I will read the pages."},
+    {"title": "Challenge my concept reading", "text": "Here is my function-form-concept table for three drone delivery operators, with sources (below). Act as a systems architect. 1) Where have I confused function and form? 2) Which internal functions does each concept create that I have not listed? 3) Which comparison in my table is unfair because the figures measure different things?\n\n[paste your table]"}]</script></div>
+  <p><b>Verify:</b> open every URL the AI gives you. If a page does not say the figure, the figure does not go in your table.</p>
+  <div data-post><script type="application/json">{"title": "AI found the sources; I read them", "format": "LinkedIn post", "hook": "For my drone operator comparison, I used AI to find primary sources and banned it from stating any figure. Every number in the table has a URL and a date I opened myself.", "angle": "A simple rule that keeps AI-assisted research honest.", "show": "Your table's source column, and one AI-suggested figure the page did not support.", "ask": "What is your rule for AI-assisted technical research?", "why": "Verified AI use is the core theme of your expert profile."}</script></div>
+</div></section>
+
+<section class="band" id="s-read" data-t="Go deeper"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Go deeper (pick one)</h2>
+  <div data-cards><script type="application/json">[
+    {"title": "MIT OCW ESD.34 System Architecture (IAP 2007)", "note": "Free lecture notes by Ed Crawley · the function-form-concept lectures are the source of this week", "url": "https://ocw.mit.edu/courses/esd-34-system-architecture-january-iap-2007/"},
+    {"title": "SEBoK: Functional Architecture", "note": "Systems Engineering Body of Knowledge · functions, inputs and outputs, decomposition", "url": "https://sebokwiki.org/wiki/Functional_Architecture"},
+    {"title": "Crawley, Cameron and Selva: System Architecture (optional, paid)", "note": "Pearson textbook · chapters on function, form and concept", "url": "https://www.pearson.com/store/en-us/p/systems-architecture-strategy-and-product-development-for-complex-systems/P200000003288"}]</script></div>
+  <div data-post><script type="application/json">{"title": "Free systems architecture lectures I am using", "format": "LinkedIn post", "hook": "MIT's free ESD.34 lecture notes on system architecture are the backbone of this week's study: function, form and concept, applied to a hospital drone network.", "angle": "Pointing others to good free material builds trust.", "show": "One slide-style summary of function, form and concept in your own words.", "ask": "What free resource taught you the most about architecture?", "why": "Helpful, low-risk post that grows your network among learners."}</script></div>
+</div></section>

@@ -50,4 +50,44 @@ W.loops = el => {
   }
   el.addEventListener('input', draw); draw();
 };
+
+/* ---------- W5: concept builder (function → form), checked for consistency ---------- */
+// Public examples are from operators' own pages as cited in the W5 lesson; qualitative only.
+W.formfn = el => {
+  const V = { fw: 'Fixed-wing', mr: 'Multirotor', hy: 'Hybrid VTOL (lift + cruise motors)' };
+  const H = { para: 'Parachute drop', teth: 'Lower on a tether while hovering', land: 'Land on a station at the site' };
+  const N = { hub: 'Hub-and-spoke (central hubs)', p2p: 'Point-to-point between site stations' };
+  const opt = o => Object.entries(o).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  el.innerHTML = `<div class="row" style="flex-wrap:wrap;gap:12px">
+     <label>Vehicle form<br><select class="v">${opt(V)}</select></label>
+     <label>Hand-over at the hospital<br><select class="h">${opt(H)}</select></label>
+     <label>Network form<br><select class="n">${opt(N)}</select></label></div>
+   <div class="ffout" style="margin-top:12px"></div><div class="cap">Qualitative teaching aid. "Closest public example" uses operators' own public pages (see the worked example); it is not an endorsement or a full description.</div>`;
+  const internal = {
+    fw: ['launch (catapult or similar)', 'recover the aircraft (no hover)', 'cruise efficiently'],
+    mr: ['take off and land vertically', 'hover', 'cruise (short range)'],
+    hy: ['take off and land vertically', 'hover', 'transition to wing-borne cruise'],
+    para: ['release payload', 'slow the payload (parachute)', 'keep the drop zone clear'],
+    teth: ['hold hover above the site', 'winch payload down and up', 'detect tether snag and release'],
+    land: ['land precisely on a pad', 'swap or unload payload', 'charge or swap battery at the site'],
+    hub: ['stage, pack and launch at the hub', 'return to hub'],
+    p2p: ['host a station at each site', 'route between any two sites'] };
+  const example = (v, h, n) =>
+    v === 'fw' && h === 'para' && n === 'hub' ? 'Zipline Platform 1: fixed-wing, parachute delivery from 60–80 ft, distribution hubs (Zipline fact sheet, 2023).' :
+    v === 'hy' && h === 'teth' && n === 'hub' ? 'Wing: vertical lift plus separate cruise motors, order lowered on a tether, staff load at a pickup station (Wing technology page). Zipline Platform 2 also lowers on a tether (fact sheet).' :
+    h === 'land' && n === 'p2p' ? 'Matternet: landing station at the customer site with a platform at 2.1 m, no central hub (Matternet station page).' : 'None in this lesson’s three operators. That is not a flaw: it may be white space, or there may be a reason nobody does it.';
+  function draw() {
+    const v = $('.v', el).value, h = $('.h', el).value, n = $('.n', el).value, issues = [];
+    if (v === 'fw' && h !== 'para') issues.push(`A fixed-wing aircraft cannot hover, so it cannot ${h === 'teth' ? 'hold position over a tether' : 'land on a small station pad'}. The concept is inconsistent.`);
+    if (h === 'para' && n === 'p2p') issues.push('Point-to-point means every site hosts a station, yet a parachute drop never needs the drone to stop there. Who launches the next flight?');
+    if (v === 'mr' && n === 'hub') issues.push('Not wrong, but a multirotor cruises inefficiently, so hub-and-spoke service radius shrinks. Check range against your hospital map.');
+    const fns = [...internal[v], ...internal[h], ...internal[n]];
+    $('.ffout', el).innerHTML = `<p style="margin:0 0 6px"><b>Concept:</b> transport the medical item (operand) by air using a ${V[v].toLowerCase()}, hand it over by ${H[h].toLowerCase()}, organised as ${N[n].toLowerCase()}.</p>
+      <p style="margin:0 0 6px"><b>Internal functions this concept creates</b> (each needs form, so each costs mass, money or risk):</p>
+      <ul style="margin:0 0 6px">${fns.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+      ${issues.map(i => `<div class="why" style="margin:6px 0">${esc(i)}</div>`).join('')}
+      <p style="margin:6px 0 0"><b>Closest public example:</b> ${esc(example(v, h, n))}</p>`;
+  }
+  el.addEventListener('change', draw); draw();
+};
 })();

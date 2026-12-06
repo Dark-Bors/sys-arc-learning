@@ -1,0 +1,143 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 2 of 4 · Lesson B + Lab · 2.5 h</div>
+    <h1>A function–form model you can query</h1>
+    <p class="lede">A table of functions and parts is easy to draw and hard to check. In this session you turn it into a small model: processes, operands and instruments as data. Then a few lines of Python find the gaps a review board would find.</p>
+    <div class="meta"><span><b>Prereq</b> Session 1 of this week</span><span><b>Deliverable</b> docs/formfn-wk05.md and a function-to-form matrix from your own model</span></div>
+    <ol class="obj">
+      <li>Describe the network with operands, processes and instrument objects.</li>
+      <li>Decompose function and form together, level by level (the zigzag).</li>
+      <li>Find processes with no form and form with no process.</li>
+      <li>Trace the value path of the operand from first to last state.</li>
+    </ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="formfn"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-opm" data-t="Object–process view"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>Objects and processes</h2>
+  <p>Object Process Methodology (OPM, standardised as ISO 19450) draws a system with just two building blocks: <b>objects</b> (things that exist) and <b>processes</b> (things that happen and change objects). Every process links to an operand it changes and to the instruments that perform it. You do not need the full notation; the idea is enough to make your model checkable.</p>
+  <pre class="mermaid" aria-label="Object-process view of one sample delivery">flowchart LR
+  S1(["Sample: at ward"]) --> P1["pack"] --> S2(["Sample: packed"])
+  S2 --> P2["fly"] --> S3(["Sample: in flight"])
+  S3 --> P3["hand over"] --> S4(["Sample: at lab"])
+  BOX["sample box"] -.instrument.-> P1
+  D["drone"] -.instrument.-> P2
+  D -.instrument.-> P3
+  ST["landing station"] -.instrument.-> P3</pre>
+  <p>Rounded boxes are the operand in each state; square boxes are processes; dotted links are instruments. Read it left to right and you have the value path: the chain of state changes the hospital pays for.</p>
+  <div data-post><script type="application/json">{"title": "Two building blocks for any system", "format": "LinkedIn post", "hook": "Objects and processes: that is all Object Process Methodology needs to describe a system. I used it to draw how a blood sample moves through a drone network.", "angle": "A minimal notation that makes the value path visible.", "show": "The object-process diagram of one sample delivery.", "ask": "Do you model what your product changes, or only what it contains?", "why": "Introduces a lesser-known standard with a clear picture."}</script></div>
+</div></section>
+
+<section class="band" id="s-model" data-t="The model in Python"><div class="wrap col">
+  <div class="time">30 min</div>
+  <h2>Make the model answer questions</h2>
+  <p>The same view as data. Run it. It prints the function-to-form matrix, then two gap checks and the value path. There are two planted gaps: a process with no instrument and a piece of form that does nothing.</p>
+  <div class="runner" data-runner id="py-formfn"><script type="text/plain">
+# Function-form model of the drone network (object-process style). Stdlib only.
+# A process changes the state of an operand; instruments are the form that performs it.
+operand = "blood sample"
+states = ["at ward", "packed", "in flight", "at lab", "result sent"]
+
+processes = [  # (process, from state, to state, instruments)
+    ("pack",      "at ward",   "packed",      ["sample box", "ward nurse"]),
+    ("dispatch",  "packed",    "packed",      ["dispatch software"]),
+    ("fly",       "packed",    "in flight",   ["drone", "flight software", "hub"]),
+    ("hand over", "in flight", "at lab",      ["drone", "landing station"]),
+    ("analyse",   "at lab",    "result sent", []),      # who does this? (gap on purpose)
+]
+forms = ["drone", "flight software", "hub", "landing station", "dispatch software",
+         "sample box", "ward nurse", "camera gimbal"]   # one orphan on purpose
+
+# 1) Function-to-form matrix
+names = [p[0] for p in processes]
+w = max(len(f) for f in forms)
+print("form".ljust(w), " ".join(n[:9].ljust(9) for n in names))
+for f in forms:
+    print(f.ljust(w), " ".join(("X" if f in p[3] else ".").ljust(9) for p in processes))
+
+# 2) Gaps: processes with no form, forms with no process
+print("\nprocess with no instrument:", [p[0] for p in processes if not p[3]])
+print("form with no process (orphan):", [f for f in forms if not any(f in p[3] for p in processes)])
+
+# 3) Value path: does the chain of processes take the operand from first to last state?
+s, path = states[0], []
+while s != states[-1]:
+    step = next((p for p in processes if p[1] == s and p[2] != s), None)
+    if step is None:
+        print("value path BROKEN at state:", s); break
+    path.append(step[0]); s = step[2]
+else:
+    print("value path:", " -&gt; ".join(path), "| delivers:", operand, states[-1])
+
+# 4) Which form carries the most functions? (a hint about where complexity sits)
+load = sorted(((sum(f in p[3] for p in processes), f) for f in forms), reverse=True)
+print("busiest form:", load[0][1], "in", load[0][0], "processes")
+
+# Try: give "analyse" an instrument ("lab analyser"), delete "camera gimbal",
+# then change "hand over" to use ["drone", "tether winch"] and add "tether winch" to forms.
+</script></div>
+  <p><b>What to notice.</b> The value path passes even though "analyse" has no instrument: the path check looks at operand states, the gap check looks at form. You need both. The orphan "camera gimbal" is typical of real projects: form that was added for a reason nobody wrote down. Either give it a function or remove it.</p>
+  <div data-post><script type="application/json">{"title": "Ten lines of Python that find orphan parts", "format": "LinkedIn post", "hook": "I wrote my drone network's functions and parts as data. A few lines of Python then found a process with no hardware and a part with no purpose.", "angle": "Turning an architecture table into data makes reviews mechanical where they should be.", "show": "The function-to-form matrix printout with the two gaps highlighted.", "ask": "How do you find orphan parts in your designs today?", "why": "Concrete, reproducible and useful to hardware engineers."}</script></div>
+</div></section>
+
+<section class="band" id="s-zigzag" data-t="Zigzag decomposition"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>Decompose function and form together</h2>
+  <p>Function and form should be decomposed in step: break a function into sub-functions, then choose the form for each, then break that form down and ask what functions its parts perform. This back-and-forth is often called the <b>zigzag</b>. It stops you from designing parts for functions nobody needs, or listing functions no part can perform.</p>
+  <table class="stack"><thead><tr><th>Level</th><th>Function</th><th>Form chosen</th></tr></thead><tbody>
+    <tr><td>0</td><td>Transport a sample to the lab in time</td><td>Drone network</td></tr>
+    <tr><td>1</td><td>Pack · dispatch · fly · hand over</td><td>Sample box · dispatch software · drone · landing station</td></tr>
+    <tr><td>2 (under "fly")</td><td>Lift · propel · navigate · communicate · contain energy</td><td>Rotors · motors · flight computer + GNSS · radio link · battery</td></tr>
+    <tr><td>2 (under "hand over")</td><td>Land · secure · release payload · signal arrival</td><td>Pad + guidance markers · latch · release mechanism · station display</td></tr>
+  </tbody></table>
+  <p>Two rules: go only two levels deep this week (week 6 is about decomposition), and at each level ask "what could perform this function instead?" before you write the form. That question is where alternative concepts come from.</p>
+  <div data-check><script type="application/json">{"q": "At level 2 under 'fly' you chose 'battery' for 'contain energy'. What is one alternative form, and what function would it add?", "a": "A hybrid fuel-electric power unit, or a swappable battery. The fuel option adds 'store and handle fuel' and 'manage exhaust and heat'. The swappable battery adds 'swap battery' at the hub or station, which needs form (a swap station) and a procedure."}</script></div>
+  <div data-post><script type="application/json">{"title": "The zigzag: decompose function and form together", "format": "LinkedIn post", "hook": "Decompose the functions, pick the form, then ask what the form's parts do. Going back and forth like this stopped me listing parts for functions nobody needs.", "angle": "Paired decomposition keeps architecture honest at every level.", "show": "The two-level table for the drone network.", "ask": "Do your block diagrams and function lists come from the same decomposition?", "why": "Practical method with a simple table; easy to adopt."}</script></div>
+</div></section>
+
+<section class="band" id="s-lab" data-t="Lab"><div class="wrap col">
+  <div class="time">50 min</div>
+  <h2>Lab: your own function–form model</h2>
+  <ol>
+    <li><b>Model.</b> Create <code>notebooks/05-formfn.ipynb</code> with the runner code. Replace the processes and forms with your own network, two levels deep under "fly" and "hand over". Use the concept you lean towards today; you can change it later.</li>
+    <li><b>Clean it.</b> Run it until it reports no process without an instrument and no orphan form, or until every remaining gap has a written reason.</li>
+    <li><b>Matrix.</b> Paste the matrix into <code>docs/formfn-wk05.md</code> under a heading "Function-to-form matrix", with one line on which form carries the most processes and why that matters.</li>
+    <li><b>Value path.</b> Add the value path as a Mermaid flowchart (operand states and processes, as in the object-process view).</li>
+    <li>Commit: <code>model: wk05 function-form model</code>.</li>
+  </ol>
+  <h3>Verify</h3>
+  <ul>
+    <li>Every process has an operand and at least one instrument, or a written reason why not.</li>
+    <li>No orphan form remains without a reason.</li>
+    <li>The value path runs from the first to the last state of the operand.</li>
+    <li>The notebook runs top to bottom from a fresh kernel.</li>
+  </ul>
+  <div class="note"><b>Extend (optional).</b> Add a second operand, the request record (states: created, accepted, in progress, closed), and its processes. Which form now carries the most processes?</div>
+  <div data-cards><script type="application/json">[
+    {"title": "Mermaid: flowchart syntax", "note": "Official docs · shapes, dotted links, subgraphs", "url": "https://mermaid.js.org/syntax/flowchart.html"},
+    {"title": "SEBoK: Logical Architecture", "note": "Systems Engineering Body of Knowledge · functional, behavioural and temporal views", "url": "https://sebokwiki.org/wiki/Logical_Architecture"}]</script></div>
+  <div data-post><script type="application/json">{"title": "My drone network as a queryable model", "format": "LinkedIn post", "hook": "This week my drone network's architecture became a small data model. It tells me which part carries the most functions, and which process nothing performs.", "angle": "Models you can query beat diagrams you can only look at.", "show": "Your cleaned matrix and the value-path diagram.", "ask": "What is the smallest model that has changed one of your design decisions?", "why": "Shows progression from drawing to modelling; MBSE-adjacent signal."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Check yourself</h2>
+  <div data-check><script type="application/json">{"q": "Your model says the drone is an instrument of 6 of 9 processes. Is that good or bad?", "a": "Neither by itself, but it is a warning. The drone concentrates function, so a change to it ripples widely and a failure stops most processes. Ask whether some functions (for example hand-over or payload release) belong in the station instead. Week 9's DSM will measure this properly."}</script></div>
+  <div data-check><script type="application/json">{"q": "Why does the value path check not catch the missing instrument for 'analyse'?", "a": "Because it only follows operand states from first to last. A process can change the state on paper with no form to perform it. The gap check on instruments catches that; you need both checks."}</script></div>
+  <div data-post><script type="application/json">{"title": "When one part carries too many functions", "format": "LinkedIn post", "hook": "My model showed one component performing most of the network's processes. That is efficient on paper and fragile in practice.", "angle": "Function concentration is a design signal worth measuring.", "show": "The busiest-form line from your model.", "ask": "How do you decide when to move a function from one part to another?", "why": "Invites design discussion from hardware and systems peers."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>AI lens: let the AI fill the gaps, then check each one</h2>
+  <p>Give the AI your model and ask it to propose instruments for processes that have none and to explain your orphan form. Treat each answer as a hypothesis. A good suggestion names a real part and the process it performs; a bad one adds form without a function, which is exactly the problem you are trying to remove.</p>
+  <div data-prompts><script type="application/json">[
+    {"title": "Fill and challenge the model", "text": "Here is my function-form model of a hospital drone delivery network as Python data (below). 1) For each process with no instrument, suggest at most two forms that could perform it and the internal functions each would create. 2) For each orphan form, say which process it might serve or recommend removing it. 3) Point out any process that is really two processes. Keep answers short.\n\n[paste your processes and forms]"}]</script></div>
+  <p><b>Verify:</b> add each accepted suggestion to the model and re-run. A suggestion that creates a new orphan or a new gap is rejected.</p>
+  <div data-post><script type="application/json">{"title": "Re-run the model to test the AI's suggestion", "format": "LinkedIn post", "hook": "When an AI suggested parts for my drone network model, I added each one and re-ran the gap check. Two suggestions created new gaps and were rejected.", "angle": "The model is the referee for AI suggestions.", "show": "One accepted and one rejected suggestion with the re-run output.", "ask": "What do you use to referee AI design suggestions?", "why": "Concrete, verifiable AI use story."}</script></div>
+</div></section>

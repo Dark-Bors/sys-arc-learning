@@ -55,6 +55,8 @@ Put new widgets for a week in `site/assets/wNN.js` (or `<code>.js`), register wi
 
 `assignment.json` fields are shown in the template. Each studio gets a JS checker in `site/assets/assign.js` (`C.checkers.<name> = files => ({summary, checks, metrics})`) that reads the uploaded text files and checks what can be checked mechanically. Checks return `ok: true | false | null` (null = advisory).
 
+From C1 on, most studios use the generic checker: set `"checker": "spec"` and list `checks`, each `{file, re, flags?, min?, max?, ok, bad, advisory?, csv?: {min_rows, cols}}`. A check passes when the regex matches at least `min` times (default 1), or at most `max` times when `max` is given (use `max: 0` to flag text that should not appear). The spec checker also requires every non-optional deliverable and scans for secrets.
+
 ## Exams
 
 Item types: `board` (design review: `topic`, `stem`, `bring`, `changes` = late requirement changes, one injected after the first answer, `turns`, `rubric`; required in every S4 exam from C1 onward), `mcq` (certainty-marked), `multi`, `numeric` (`tol` or `tol_pct`), `estimate` (`factor`), `order`, `open` (rubric), `critique` (artifact + flaws), `viva` (AI examiner, `turns`). Tag every item with `skills` from `site/content/skills.json`; the spaced-review queue and skills map use them. Compute every numeric answer in code before writing it.

@@ -265,7 +265,57 @@
      "week": 5,
      "topic": "Form, function and concept",
      "task": "Define the network’s primary value-delivering function and sketch form for 3 existing operators from public information.",
-     "pages": []
+     "pages": [
+      {
+       "id": "c1-w05-s1",
+       "kind": "lesson",
+       "title": "Three operators, three answers to the same job",
+       "hours": 2.5,
+       "src": "content/c1/w05-s1.html",
+       "question": "What is my network for, and how do I describe the way a system turns that purpose into parts?",
+       "done": {
+        "s-hook": "you have tried three combinations in the concept builder, including one inconsistent one",
+        "s-function": "you can write the network's value function as process + operand, neutral and specific",
+        "s-form": "you can list the network's form and tell instruments from operands",
+        "s-concept": "you can name the internal functions each of the three concepts creates",
+        "s-example": "you can explain the three operators' concepts and why their figures are not comparable",
+        "s-consistency": "you have written one line on each of the three combinations",
+        "s-check": "you have answered all three questions in your own words",
+        "s-ai": "you know your rule for AI-found figures: URL and date or it stays out",
+        "s-read": "you have opened one of the three resources and noted one idea"
+       }
+      },
+      {
+       "id": "c1-w05-s2",
+       "kind": "lesson",
+       "title": "A function–form model you can query",
+       "hours": 2.5,
+       "src": "content/c1/w05-s2.html",
+       "question": "How do I turn a function-form table into a model that finds gaps for me?",
+       "done": {
+        "s-opm": "you can read the object-process diagram as a value path",
+        "s-model": "the runner has run and you can explain both planted gaps",
+        "s-zigzag": "you can decompose 'fly' and 'hand over' two levels deep with alternatives",
+        "s-lab": "your own model runs clean and the matrix and value path are committed",
+        "s-check": "you have answered both questions in your own words",
+        "s-ai": "you have re-run the model on at least one AI suggestion"
+       }
+      },
+      {
+       "id": "c1-w05-s3",
+       "kind": "assignment",
+       "title": "Studio 5: what your network is for, and how others built theirs",
+       "hours": 3.5,
+       "src": "content/c1/w05-s3.json"
+      },
+      {
+       "id": "c1-w05-exam",
+       "kind": "exam",
+       "title": "Week 5 exam (S4 review)",
+       "hours": 1.5,
+       "src": "content/c1/w05-exam.json"
+      }
+     ]
     },
     {
      "week": 6,
