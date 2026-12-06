@@ -175,4 +175,40 @@ W.decisions = el => {
   }
   el.addEventListener('input', draw); draw();
 };
+/* ---------- W8: morphological matrix + AI-style generation of 20 concepts ---------- */
+// Rows and rules match the S2 runner and week 7 (simplified teaching constraints).
+const MORPH = [['Vehicle', ['fixed-wing', 'multirotor', 'hybrid VTOL']], ['Hand-over', ['parachute', 'tether', 'land at station']],
+  ['Network', ['hub-and-spoke', 'point-to-point', 'mixed']], ['Energy', ['swap battery', 'charge in place']],
+  ['Pilots', ['1 per drone', '1 for many']], ['Detect & avoid', ['onboard', 'ground surveillance', 'procedures only']]];
+C.morphWhy = v => {   // v = array of option indexes; returns reason string or ''
+  if (v[0] === 0 && v[1] !== 0) return 'fixed-wing cannot hover for a tether or a station landing';
+  if (v[1] === 0 && v[2] === 1) return 'parachute drop with no hub: who relaunches the aircraft?';
+  if (v[4] === 1 && v[5] === 2) return 'one pilot for many drones cannot rely on procedures alone';
+  if (v[0] === 0 && v[3] === 1 && v[2] !== 0) return 'fixed-wing charging needs launch and recovery, assumed only at hubs';
+  return '';
+};
+W.morph = el => {
+  let pick = [2, 1, 0, 0, 1, 0], list = [];
+  el.innerHTML = `<table class="stack mm" style="font-size:14px"></table><div class="mres" style="margin:8px 0"></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="pri g20">Generate 20 concepts</button><span class="kept" style="color:var(--mute);font-size:14px"></span></div>
+    <ol class="glist" style="font-size:14px;margin-top:8px"></ol>
+    <div class="cap">Click a cell to choose an option per row. "Generate 20" samples like a careless generator would, without checking the rules, so you can practise pruning. The rules are simplified teaching constraints.</div>`;
+  const name = v => v.map((o, r) => MORPH[r][1][o]).join(' · ');
+  function draw() {
+    $('.mm', el).innerHTML = MORPH.map((r, i) => `<tr><th style="width:120px">${r[0]}</th>${r[1].map((o, j) => `<td data-r="${i}" data-o="${j}" style="cursor:pointer;${pick[i] === j ? 'background:var(--tealbg,#e3f1ef);font-weight:600' : ''}">${o}</td>`).join('')}${r[1].length < 3 ? '<td></td>' : ''}</tr>`).join('');
+    const why = C.morphWhy(pick);
+    $('.mres', el).innerHTML = why ? `<div class="why" style="margin:0"><b>Infeasible:</b> ${esc(why)}.</div>` : `<b>Concept:</b> ${esc(name(pick))}`;
+    $('.glist', el).innerHTML = list.map((v, i) => { const w = C.morphWhy(v); return `<li><label><input type="checkbox" data-k="${i}"> ${esc(name(v))}</label>${w ? ` <span style="color:var(--warn)">(${esc(w)})</span>` : ''}</li>` }).join('');
+    count();
+  }
+  const count = () => { const n = $$('.glist input:checked', el).length; $('.kept', el).textContent = list.length ? `${list.length} generated, ${list.filter(v => C.morphWhy(v)).length} infeasible, you kept ${n}${n > 3 ? ': prune to 3' : ''}` : '' };
+  el.addEventListener('click', e => { const td = e.target.closest('td[data-r]'); if (td) { pick[+td.dataset.r] = +td.dataset.o; draw() } });
+  el.addEventListener('change', count);
+  $('.g20', el).onclick = () => { const seen = new Set(); list = [];
+    // a generator biased towards popular options, as LLMs often are: first option of each row twice as likely
+    while (list.length < 20) { const v = MORPH.map(r => { const w = r[1].map((_, j) => j === 0 ? 2 : 1), s = w.reduce((a, b) => a + b); let x = Math.random() * s; return w.findIndex(q => (x -= q) < 0) });
+      const k = v.join(); if (!seen.has(k)) { seen.add(k); list.push(v) } }
+    draw() };
+  draw();
+};
 })();

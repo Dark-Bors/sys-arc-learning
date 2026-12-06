@@ -431,7 +431,56 @@
      "week": 8,
      "topic": "Creativity: concept generation with AI",
      "task": "Have Claude generate 20 concepts from the morphological matrix; prune to 3 by hand; document what the AI missed.",
-     "pages": []
+     "pages": [
+      {
+       "id": "c1-w08-s1",
+       "kind": "lesson",
+       "title": "Twenty concepts, then three",
+       "hours": 2.5,
+       "src": "content/c1/w08-s1.html",
+       "question": "How do I generate many concepts, use AI without narrowing my thinking, and prune fairly?",
+       "done": {
+        "s-hook": "you have generated 20 concepts in the figure and seen the infeasible ones",
+        "s-diverge": "you can name divergent and convergent activities",
+        "s-morph": "you can build a matrix from your decisions and state its weakness",
+        "s-aigen": "you know how to audit AI concepts for coverage",
+        "s-example": "you can explain the three pruning passes and four blind spots",
+        "s-check": "you have answered both questions",
+        "s-ai": "you have both prompts ready",
+        "s-read": "you have opened the reading"
+       }
+      },
+      {
+       "id": "c1-w08-s2",
+       "kind": "lesson",
+       "title": "Screen, improve, then score",
+       "hours": 2.5,
+       "src": "content/c1/w08-s2.html",
+       "question": "How do I compare concepts fairly and report what the choice depends on?",
+       "done": {
+        "s-pugh": "you can explain the datum and the rules of a Pugh screen",
+        "s-model": "the runner has run and you can explain why the ranking flipped",
+        "s-improve": "you have improved one concept from its minuses",
+        "s-lab": "your concept funnel is committed",
+        "s-check": "you can say why the datum changes",
+        "s-ai": "the AI has argued for one rejected concept"
+       }
+      },
+      {
+       "id": "c1-w08-s3",
+       "kind": "assignment",
+       "title": "Studio 8: twenty concepts, three survivors, and what the AI missed",
+       "hours": 3.5,
+       "src": "content/c1/w08-s3.json"
+      },
+      {
+       "id": "c1-w08-exam",
+       "kind": "exam",
+       "title": "Week 8 exam (S4 review)",
+       "hours": 1.5,
+       "src": "content/c1/w08-exam.json"
+      }
+     ]
     },
     {
      "week": 9,

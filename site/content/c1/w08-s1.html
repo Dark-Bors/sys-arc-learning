@@ -1,0 +1,92 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 1 of 4 · Lesson · 2.5 h</div>
+    <h1>Twenty concepts, then three</h1>
+    <p class="lede">Good architectures come from choosing among many concepts, not from polishing the first one. This lesson shows how to generate concepts systematically with a morphological matrix, how to use AI as a generator without letting it narrow your thinking, and how to prune to three by hand.</p>
+    <div class="meta"><span><b>Prereq</b> Week 7 (decisions and options)</span><span><b>Deliverable</b> a morphological matrix for the network and a first list of generated concepts</span></div>
+    <ol class="obj"><li>Separate divergent (generate) and convergent (select) thinking.</li><li>Build a morphological matrix from your architectural decisions.</li><li>Use an AI generator and find what it missed.</li><li>Prune a concept list with stated rules.</li></ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="morph"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-hook" data-t="Hook"><div class="wrap col">
+  <div class="time">5 min</div>
+  <h2>The first idea is rarely the best one</h2>
+  <p>Press <b>Generate 20 concepts</b> in the figure. You get twenty combinations from the matrix. Some are impossible, and the generator did not notice. Most repeat the same popular options, because this generator, like many AI tools, favours the common choice. Your job this week is to get the breadth from the generator and the judgement from yourself.</p>
+  <div data-post><script type="application/json">{"title": "Twenty concepts, then three", "format": "LinkedIn post", "hook": "This week I generated twenty architecture concepts for a hospital drone network, most with AI help, and pruned them to three by hand. The interesting part was what the AI never suggested.", "angle": "Use AI for breadth; keep the pruning and the blind-spot hunt human.", "show": "The 20-item list with the three survivors highlighted.", "ask": "What do your AI tools never suggest?", "why": "Topical and specific; invites practitioners to share."}</script></div>
+</div></section>
+
+<section class="band" id="s-diverge" data-t="Diverge, then converge"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>Two modes of thinking, kept apart</h2>
+  <p>Concept generation works best in two separate phases. In the <b>divergent</b> phase you aim for quantity and variety and do not judge. In the <b>convergent</b> phase you apply criteria and cut. Mixing them early kills ideas before they are understood, and teams fixate on the first concept that sounds plausible (often the one a competitor already flies).</p>
+  <ul><li><b>Divergent:</b> morphological matrix, analogies from other industries, extreme options ("what if no hubs at all?"), AI generation.</li>
+    <li><b>Convergent:</b> feasibility rules, screening against a datum (Pugh), weighted scoring, then real trade studies.</li></ul>
+  <div data-check><script type="application/json">{"q": "Name one divergent and one convergent activity you already do in your engineering work.", "a": "Divergent: listing all possible root causes in a failure investigation before testing any. Convergent: ranking test failures by severity and probability. The same separation applies to concepts."}</script></div>
+  <div data-post><script type="application/json">{"title": "Don't judge ideas while you generate them", "format": "LinkedIn post", "hook": "Generating and judging concepts in the same meeting kills good ideas early. Separating the two phases is the oldest trick in design, and still underused in engineering.", "angle": "Divergent then convergent, on purpose.", "show": "The two lists of methods.", "ask": "How does your team keep idea generation and judgement apart?", "why": "Simple, broadly useful advice."}</script></div>
+</div></section>
+
+<section class="band" id="s-morph" data-t="Morphological matrix"><div class="wrap col">
+  <div class="time">30 min</div>
+  <h2>A matrix of decisions and options</h2>
+  <p>Fritz Zwicky's morphological analysis lists the dimensions of a problem as rows and the options for each as cells. A concept is one choice per row. You already have the rows: your week 7 decisions. The figure uses six of them; that gives 3 × 3 × 3 × 2 × 2 × 3 = 324 combinations, of which the four teaching rules make some infeasible.</p>
+  <p>The matrix has two strengths. It forces you to consider combinations you would never think of, and it makes the space explicit so you can see which regions nobody has explored. It has one weakness: it only contains options someone wrote down. A missing row or option is invisible.</p>
+  <div class="why"><b>Rows must be independent decisions.</b> If two rows always move together (for example "hand-over" and "station at hospital"), merge them. If one row's options only make sense for one option of another row, add a rule.</div>
+  <div data-cards><script type="application/json">[{"title": "Morphological analysis (problem-solving)", "note": "Wikipedia · overview of Zwicky's method and its uses", "url": "https://en.wikipedia.org/wiki/Morphological_analysis_(problem-solving)"}, {"title": "Tom Ritchey: General Morphological Analysis", "note": "Swedish Morphological Society paper (archive.org PDF) · method in depth", "url": "https://ia600207.us.archive.org/27/items/ritchey_swemorph_Gma/gma.pdf"}]</script></div>
+  <div data-post><script type="application/json">{"title": "A matrix that finds ideas you would not", "format": "LinkedIn post", "hook": "Six architectural decisions with two or three options each give a drone network 324 concept combinations. A morphological matrix shows them all, including the ones nobody has tried.", "angle": "Make the concept space explicit before choosing.", "show": "Your morphological matrix with one unusual concept highlighted.", "ask": "Have you used a morphological matrix in your work?", "why": "Classic method, fresh application."}</script></div>
+</div></section>
+
+<section class="band" id="s-aigen" data-t="AI as a generator"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>What AI generators do well and badly</h2>
+  <table class="stack"><thead><tr><th>Does well</th><th>Does badly</th></tr></thead><tbody>
+    <tr><td>Produces many combinations fast</td><td>Tends to repeat the common, well-documented options</td></tr>
+    <tr><td>Names options from other industries if you ask</td><td>Does not check your feasibility rules unless forced to</td></tr>
+    <tr><td>Writes a readable one-line description of each</td><td>Rarely adds a row (a new dimension) you did not give it</td></tr>
+  </tbody></table>
+  <p>So prompt it in a way that works against its bias: give it the matrix, demand coverage (every option used at least twice), ask for a few "wild" concepts that break one rule on purpose, and ask it separately which dimension is missing from your matrix. Then <b>audit the output</b>: count how often each option appears. If one option dominates, the generator narrowed your search.</p>
+  <div data-check><script type="application/json">{"q": "You ask an AI for 20 concepts and 15 use 'multirotor'. What do you do?", "a": "Treat it as a coverage failure. Count the options, then prompt again requiring each vehicle option in at least five concepts, or generate the missing ones yourself from the matrix. Note it in the AI-use log as a bias you corrected."}</script></div>
+  <div data-post><script type="application/json">{"title": "Audit your AI's ideas for coverage", "format": "LinkedIn post", "hook": "When I asked an AI for drone network concepts, most of them used the same popular options. Counting option frequency took a minute and exposed the bias.", "angle": "A one-minute audit makes AI ideation more useful.", "show": "A small bar chart of option frequency in the AI's list.", "ask": "Do you check AI brainstorms for bias?", "why": "Practical, measurable AI-use habit."}</script></div>
+</div></section>
+
+<section class="band" id="s-example" data-t="Worked example"><div class="wrap col">
+  <div class="time">40 min</div>
+  <h2>Worked example: from 20 to 3</h2>
+  <p>Suppose the generator gives you twenty concepts. Prune in three passes, writing the rule for each pass before you apply it:</p>
+  <ol>
+    <li><b>Feasibility.</b> Remove concepts that break a physics or regulatory rule (fixed-wing with tether; one pilot for many drones with procedures only). Typically several go.</li>
+    <li><b>Must-haves.</b> Remove concepts that fail a stakeholder must-have, for example "no equipment on hospital roofs" removes station landing for some sites.</li>
+    <li><b>Screening against a datum.</b> Pick one concept as the reference (the datum) and rate the rest better, same or worse on five criteria. Keep the few that are not clearly worse, and look at how to improve the ones with one fatal minus (Session 2).</li>
+  </ol>
+  <p>A typical result for the network: (A) hybrid VTOL with tether from hubs, (B) fixed-wing with parachute from hubs, (E) multirotor with tether from hubs. Notice they share "hubs": that is a finding. Either hubs really dominate for this region, or the generator and your rules quietly removed the alternatives. Check which before you commit.</p>
+  <h3>What the generator missed</h3>
+  <p>Always ask what is not in the list. For the drone network, common blind spots are: a different <b>operand</b> (move the test, not the sample: point-of-care testing at the clinic), a <b>non-drone</b> concept (scheduled courier for the closest sites), a <b>hybrid network</b> (drones for urgent items only), and a new <b>row</b> (who owns the aircraft: operator, hospital or leasing company).</p>
+  <div data-post><script type="application/json">{"title": "What the AI never suggested", "format": "Article (600 words)", "hook": "I generated twenty concepts for a hospital drone network with AI help. The most useful idea came from asking what was missing: move the test, not the sample.", "angle": "Blind-spot hunting is the human half of AI-assisted design.", "show": "The three survivors and the four blind spots.", "ask": "What is the 'move the test, not the sample' in your field?", "why": "Original insight with broad resonance; strong article material."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Check yourself</h2>
+  <div data-check><script type="application/json">{"q": "Why must the pruning rules be written before you apply them?", "a": "So that you cannot shape the rule to keep a favourite concept. Writing the rule first makes the pruning reviewable and repeatable, and exposes rules that are really preferences."}</script></div>
+  <div data-check><script type="application/json">{"q": "All three survivors use hubs. Give two possible explanations.", "a": "Either hubs genuinely suit the region (sites far apart, need for central staff and charging), or the generator and rules were biased against alternatives (too few point-to-point concepts generated, or a rule that unfairly penalises stations). Check option coverage and the rules before concluding."}</script></div>
+  <div data-post><script type="application/json">{"title": "When every finalist looks the same", "format": "LinkedIn post", "hook": "All three of my final drone network concepts used hubs. Before celebrating, I checked whether the generator or my rules had quietly removed the alternatives.", "angle": "Convergence can be a finding or a bias; check which.", "show": "The coverage count behind the shortlist.", "ask": "How do you know your shortlist is not just your bias?", "why": "Thought-provoking, invites reflection."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>AI lens: prompts that fight the bias</h2>
+  <div data-prompts><script type="application/json">[{"title": "Generate with coverage", "text": "Here is my morphological matrix for a hospital drone delivery network (rows = decisions, cells = options) and my feasibility rules (below). Generate 20 distinct concepts, one option per row. Constraints: every option must appear in at least 2 concepts; include 3 'wild' concepts that deliberately break one rule and say which. Output a table only.\n\n[paste matrix and rules]"}, {"title": "Find the missing dimension", "text": "Here is my morphological matrix for a hospital drone delivery network (below). Do not generate concepts. Name up to three dimensions (rows) or options that are missing, each with one sentence on why it could change which concept wins."}]</script></div>
+  <p><b>Verify:</b> count option frequency in the output. Check each concept against your rules yourself; do not trust the AI's own feasibility claims.</p>
+  <div data-post><script type="application/json">{"title": "Two prompts for better AI brainstorming", "format": "LinkedIn post", "hook": "Two prompts improved my AI-assisted concept generation: one that demands coverage of every option, and one that asks only what dimension is missing.", "angle": "Prompt against the model's bias toward common answers.", "show": "Both prompts, shortened.", "ask": "What prompt trick improved your AI brainstorming?", "why": "Useful, copyable, on-theme."}</script></div>
+</div></section>
+
+<section class="band" id="s-read" data-t="Go deeper"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Go deeper</h2>
+  <div data-cards><script type="application/json">[{"title": "Decision and Selection (open textbook chapter)", "note": "University of Arkansas Pressbooks · Pugh matrix and weighted decision matrices", "url": "https://uark.pressbooks.pub/mechanicaldesign/chapter/decision-and-selection/"}]</script></div>
+  <div data-post><script type="application/json">{"title": "Reading on concept selection", "format": "LinkedIn post", "hook": "This week's reading: an open textbook chapter on Pugh matrices and weighted scoring, applied to choosing a drone network concept.", "angle": "Point peers to good free material.", "show": "One sentence you took from the chapter.", "ask": "What is your go-to concept selection method?", "why": "Keeps posting rhythm; helpful."}</script></div>
+</div></section>
+
