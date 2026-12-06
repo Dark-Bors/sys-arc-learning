@@ -241,4 +241,21 @@ W.dsm = el => {
   }
   el.addEventListener('change', draw); draw();
 };
+/* ---------- W10: architecture description coverage (concerns × views) ---------- */
+W.adcheck = el => {
+  const V = [['V1', 'Context and loops', 'wk 4'], ['V2', 'Function and form', 'wk 5'], ['V3', 'Decomposition and complexity', 'wk 6'], ['V4', 'Decisions (ADRs)', 'wk 7'], ['V5', 'Concept selection', 'wk 8'], ['V6', 'Modules and change', 'wk 9']];
+  const K = [['Lab manager', 'Samples arrive usable in time', ['V1', 'V2', 'V5']], ['Regulator', 'Risk to people on the ground', ['V4', 'V5']], ['Executive', 'Cost per delivery', ['V3', 'V5']],
+    ['Hospital facilities', 'Equipment and space on site', ['V2', 'V6']], ['Community', 'Noise and flight frequency', ['V1']], ['Operations manager', 'Staffing and pilots', ['V4']], ['Hospital IT', 'Integration with lab systems', ['V3', 'V6']]];
+  el.innerHTML = `<div style="font-size:14px">Tick the views you have finished:</div><div class="row vs" style="flex-wrap:wrap;gap:6px 14px;font-size:14px">${V.map(v => `<label><input type="checkbox" value="${v[0]}" checked> ${v[0]} ${v[1]} <span style="color:var(--mute)">(${v[2]})</span></label>`).join('')}</div>
+    <table class="stack" style="font-size:13px;margin-top:8px"><thead><tr><th>Stakeholder</th><th>Concern</th>${V.map(v => `<th title="${v[1]}">${v[0]}</th>`).join('')}<th>Covered?</th></tr></thead><tbody class="cb"></tbody></table>
+    <div class="readout ar"></div><div class="cap">A view "addresses" a concern when a stakeholder could answer their question by reading it. The mapping here is a starting point; your own AD will differ.</div>`;
+  function draw() {
+    const on = new Set($$('.vs input:checked', el).map(i => i.value));
+    let gaps = 0;
+    $('.cb', el).innerHTML = K.map(k => { const ok = k[2].some(v => on.has(v)); if (!ok) gaps++;
+      return `<tr><td>${k[0]}</td><td>${k[1]}</td>${V.map(v => `<td style="text-align:center">${k[2].includes(v[0]) ? (on.has(v[0]) ? '●' : '○') : ''}</td>`).join('')}<td style="color:${ok ? 'var(--teal)' : 'var(--warn)'}">${ok ? 'yes' : 'GAP'}</td></tr>` }).join('');
+    $('.ar', el).innerHTML = `<div><b>${on.size}/6</b>views finished</div><div><b>${K.length - gaps}/${K.length}</b>concerns covered</div><div><b>${gaps}</b>gaps</div>`;
+  }
+  el.addEventListener('change', draw); draw();
+};
 })();

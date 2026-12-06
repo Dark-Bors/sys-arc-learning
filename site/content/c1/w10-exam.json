@@ -1,0 +1,229 @@
+{
+ "id": "c1-w10-exam",
+ "title": "Week 10 exam: architecture description and critique (C1 close)",
+ "minutes": 75,
+ "pass": 70,
+ "intro": "Eleven items closing C1: architecture description concepts, critique handling, and two design-review items. The second board covers the whole module.",
+ "items": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "arch"
+   ],
+   "stem": "In ISO/IEC/IEEE 42010 terms, 'component DSM' as a kind of model with its conventions is a:",
+   "options": [
+    "View",
+    "Viewpoint (or model kind)",
+    "Concern",
+    "Stakeholder"
+   ],
+   "answer": 1,
+   "why": "The convention is the viewpoint or model kind; your network's DSM is a view."
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "arch",
+    "lead"
+   ],
+   "stem": "The best test of an architecture description is whether:",
+   "options": [
+    "It follows a template exactly",
+    "Each stakeholder can find the answer to their concern",
+    "It is under 10 pages",
+    "It contains every diagram made"
+   ],
+   "answer": 1,
+   "why": "Coverage of concerns is the purpose; templates and length serve it."
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "lead"
+   ],
+   "stem": "A reviewer finding is right, but fixing it now costs more than it is worth. Your response is:",
+   "options": [
+    "Reject it",
+    "Ignore it",
+    "Accept the risk, with a reason and a revisit trigger",
+    "Fix it anyway"
+   ],
+   "answer": 2,
+   "why": "Accepting a risk is legitimate when it is explicit and has a trigger."
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "lead",
+    "aieval"
+   ],
+   "stem": "Why run a blind critique round before giving the reviewer your rationale?",
+   "options": [
+    "To save time",
+    "So weak claims are judged on the views alone, as a new reader would",
+    "Because rationale is confidential",
+    "To make the AI faster"
+   ],
+   "answer": 1,
+   "why": "Rationale can mask weak claims; a blind round exposes them."
+  },
+  {
+   "id": "q5",
+   "type": "multi",
+   "points": 2,
+   "skills": [
+    "arch",
+    "cm"
+   ],
+   "stem": "What should every ADR in the decision log carry? Select all that apply.",
+   "options": [
+    "Status",
+    "Concerns it addresses",
+    "Revisit trigger",
+    "The reviewer's name",
+    "Link to the full ADR"
+   ],
+   "answers": [
+    0,
+    1,
+    2,
+    4
+   ],
+   "why": "Status, traceability, trigger and link; the reviewer belongs in the critique record."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "points": 2,
+   "skills": [
+    "aieval",
+    "data"
+   ],
+   "stem": "An AI review produced 12 findings: 5 valid and specific, 4 generic, 3 wrong. What percentage were valid and specific? (whole number)",
+   "answer": 42,
+   "tol": 1,
+   "unit": "%",
+   "why": "5 / 12 = 41.7 %, about 42 %. Track this across the year."
+  },
+  {
+   "id": "q7",
+   "type": "order",
+   "points": 2,
+   "skills": [
+    "arch",
+    "lead"
+   ],
+   "stem": "Put the steps for preparing an AD for review in order.",
+   "items": [
+    "List stakeholders and concerns with IDs",
+    "Assemble views and state what each addresses",
+    "Write the decision log with triggers",
+    "Lint for coverage, triggers and labels",
+    "Run blind then full critique",
+    "Respond to every finding and tag the version"
+   ],
+   "why": "Readers first, then content, rationale, mechanical checks, critique, closure."
+  },
+  {
+   "id": "q8",
+   "type": "open",
+   "points": 3,
+   "skills": [
+    "arch",
+    "lead"
+   ],
+   "stem": "In 100–160 words, write the board summary of your drone network architecture: what it is, the three key decisions, and the top three open risks.",
+   "rubric": [
+    "States the concept in one sentence (vehicle, hand-over, network)",
+    "Names three decisions with one-line reasons",
+    "Names three open risks with when they will be addressed",
+    "Labels simulated or estimated content",
+    "Plain language a board can act on"
+   ],
+   "model": "We propose a hub-and-spoke network of hybrid VTOL drones that lower items on a tether at each hospital, supervised by one pilot per several drones. Three decisions shape it: hybrid aircraft, because hovering at the hospital and range between hubs both matter; hubs, because hospitals do not want equipment on site; and one pilot for many drones, because staffing is our largest running cost. Three risks remain open. First, approval for one pilot supervising many drones depends on rules that are not final; we will confirm the status in the next phase. Second, delivery times come from a simulation, not from flights; the design phase includes a validation plan. Third, cost per delivery is not yet estimated; the trade study in the next phase will provide it."
+  },
+  {
+   "id": "q9",
+   "type": "critique",
+   "points": 3,
+   "skills": [
+    "aieval",
+    "lead"
+   ],
+   "stem": "Here is a critique response written with AI help. Find what is wrong, why it matters and how to fix it.",
+   "artifact": "F1 'Delivery times unvalidated' -> Rejected: the model is good.\nF2 'No cost view' -> Fixed.\nF3 'One pilot for many drones may not be approvable' -> Rejected: Part 108 allows it.\nF4 'DSM likelihoods made up' -> (no response)\nF5 'Noise view missing' -> Accepted.",
+   "flaws": [
+    "F1 rejected on opinion, not evidence",
+    "F2 marked fixed with no description of the change or where",
+    "F3 rejection asserts a rule that was not final (Part 108 was a proposed rule); needs current verified status",
+    "F4 left unanswered",
+    "F5 'accepted' without saying whether fixed or risk accepted, and with no trigger or plan"
+   ],
+   "model": "F1 needs evidence or an accepted risk with a validation trigger. F2 must say what changed and where. F3 relies on a rule that was proposed, not final, at the time of writing; verify the current status and accept the risk with a trigger. F4 must be answered: label as estimates and add a sensitivity check. F5 must say fix or accept risk, with the plan."
+  },
+  {
+   "id": "q10",
+   "type": "board",
+   "points": 4,
+   "skills": [
+    "arch",
+    "lead"
+   ],
+   "topic": "Design review: critique response (Studio 10)",
+   "bring": "Your critique-response.md and architecture-description.md.",
+   "stem": "Chief engineer: Which finding hurt most, and how did you answer it? Which finding did you reject, and on what evidence?",
+   "turns": 4,
+   "inject_at": 1,
+   "changes": [
+    "The board says it will not approve without a cost-per-delivery estimate, even a rough one.",
+    "A second reviewer flags that your concept depends on hospitals accepting tethered deliveries near entrances.",
+    "The regulator asks how the AD will be kept current as decisions change.",
+    "A hospital IT security review blocks any direct link from your systems to the lab system."
+   ],
+   "rubric": [
+    "States the finding and response precisely with evidence",
+    "Traces the late change to concerns, views and decisions",
+    "Says what changes in the AD and the decision log",
+    "Proposes a response with its trade-off",
+    "Says how the AD stays current (versioning, triggers)"
+   ]
+  },
+  {
+   "id": "q11",
+   "type": "board",
+   "points": 4,
+   "skills": [
+    "arch",
+    "decide",
+    "lead",
+    "thinking"
+   ],
+   "topic": "C1 module review: the whole architecture",
+   "bring": "Your full C1 work: AD, decision log, DSM, concept funnel.",
+   "stem": "Board chair: In two minutes, take me from the network's purpose to its architecture: value function, concept, key decisions and how changes are contained.",
+   "turns": 5,
+   "inject_at": 2,
+   "changes": [
+    "Demand forecast doubles: twice as many hospitals want to join in year one.",
+    "The preferred aircraft is unavailable for 18 months.",
+    "The regulator requires a ground risk assessment per route before any approval.",
+    "The health system wants the network to also deliver to patients' homes."
+   ],
+   "rubric": [
+    "Connects purpose, concept, decisions and modules in one story",
+    "Uses loops (week 4) or propagation (week 9) to reason about the late change",
+    "Identifies which ADRs reopen and why",
+    "Proposes a response that keeps the architecture coherent",
+    "Separates evidence from judgement and names next analyses"
+   ]
+  }
+ ]
+}

@@ -540,7 +540,55 @@
      "week": 10,
      "topic": "Critique & architecture description",
      "task": "Claude runs a hostile peer critique; write the architecture description and decision log.",
-     "pages": []
+     "pages": [
+      {
+       "id": "c1-w10-s1",
+       "kind": "lesson",
+       "title": "Would your architecture survive a hostile review?",
+       "hours": 2.5,
+       "src": "content/c1/w10-s1.html",
+       "question": "How do I describe my architecture so every stakeholder finds their answer, and how do I handle critique?",
+       "done": {
+        "s-hook": "you have unticked views and seen concerns lose coverage",
+        "s-ad": "you can name the parts of an AD and map your weeks to views",
+        "s-views": "you have listed your coverage gaps",
+        "s-critique": "you can name the three responses to a finding",
+        "s-example": "you can explain why the reject in the example is acceptable",
+        "s-rationale": "you can link a decision to concerns both ways",
+        "s-check": "you have answered both questions",
+        "s-ai": "you have the hostile-review prompt ready"
+       }
+      },
+      {
+       "id": "c1-w10-s2",
+       "kind": "lesson",
+       "title": "Assemble and defend the C1 architecture",
+       "hours": 2.5,
+       "src": "content/c1/w10-s2.html",
+       "question": "How do I turn six weeks of work into one reviewed architecture description?",
+       "done": {
+        "s-lint": "the linter runs on your own AD",
+        "s-hostile": "you can explain the two critique rounds",
+        "s-lab": "your AD, decision log and critique response are committed and tagged",
+        "s-check": "you can say what the linter does not check",
+        "s-ai": "you have scored the AI's findings"
+       }
+      },
+      {
+       "id": "c1-w10-s3",
+       "kind": "assignment",
+       "title": "Studio 10: the C1 architecture description, critiqued",
+       "hours": 3.5,
+       "src": "content/c1/w10-s3.json"
+      },
+      {
+       "id": "c1-w10-exam",
+       "kind": "exam",
+       "title": "Week 10 exam (S4 review, C1 close)",
+       "hours": 1.5,
+       "src": "content/c1/w10-exam.json"
+      }
+     ]
     }
    ]
   },
