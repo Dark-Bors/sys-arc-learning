@@ -209,7 +209,57 @@
      "week": 4,
      "topic": "Systems thinking: emergence, feedback, boundaries",
      "task": "Causal loop diagram: demand, fleet size, delivery time, hospital adoption, community noise complaints.",
-     "pages": []
+     "pages": [
+      {
+       "id": "c1-w04-s1",
+       "kind": "lesson",
+       "title": "More drones can make deliveries slower",
+       "hours": 2.5,
+       "src": "content/c1/w04-s1.html",
+       "question": "Why does a network of well-built parts still behave badly, and where should I intervene?",
+       "done": {
+        "s-hook": "you have moved the sliders and seen deliveries slow down while the fleet grows",
+        "s-emerge": "you can name two emergent properties of the network and say why a bench test cannot verify them",
+        "s-boundary": "you can list what is inside, in the environment and outside your system",
+        "s-loops": "you can read R1, B1 and B2 in the diagram and type any loop by counting minus signs",
+        "s-delay": "you have compared a 1-month and a 6-month perception delay in the figure",
+        "s-example": "you have reproduced the three policy rows and can explain each with loops",
+        "s-leverage": "you have placed three drone-network fixes on Meadows' list",
+        "s-check": "you have answered all three questions in your own words",
+        "s-ai": "you have copied one prompt and know how you will check each AI suggestion"
+       }
+      },
+      {
+       "id": "c1-w04-s2",
+       "kind": "lesson",
+       "title": "A causal loop diagram you can run",
+       "hours": 2.5,
+       "src": "content/c1/w04-s2.html",
+       "question": "How do I turn a loop diagram into a model that tests policies?",
+       "done": {
+        "s-stocks": "you can name four stocks in the network with their flows and units",
+        "s-model": "the loop model runner has run and you can map three lines of code to links in the diagram",
+        "s-policy": "the policy runner has run and you can say why a 6-month lead time defeats the rule",
+        "s-lab": "your diagram, notebook and policy table are committed and one equation is checked against SimPy",
+        "s-check": "you have answered both questions in your own words",
+        "s-ai": "you know how you will check AI-written equations against your diagram"
+       }
+      },
+      {
+       "id": "c1-w04-s3",
+       "kind": "assignment",
+       "title": "Studio 4: the loops that will shape your network",
+       "hours": 3.5,
+       "src": "content/c1/w04-s3.json"
+      },
+      {
+       "id": "c1-w04-exam",
+       "kind": "exam",
+       "title": "Week 4 exam (S4 review)",
+       "hours": 1.5,
+       "src": "content/c1/w04-exam.json"
+      }
+     ]
     },
     {
      "week": 5,
