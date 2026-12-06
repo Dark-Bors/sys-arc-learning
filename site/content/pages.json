@@ -764,6 +764,56 @@
     "hours": 1.5,
     "src": "content/c2/w15-exam.json"
    }
+  ],
+  "16": [
+   {
+    "id": "c2-w16-s1",
+    "kind": "lesson",
+    "title": "SORA: the risk of one route",
+    "hours": 2.5,
+    "src": "content/c2/w16-s1.html",
+    "question": "How risky is one route, and how much evidence does SORA say I owe?",
+    "done": {
+     "s-hook": "you have toggled the parachute in the figure",
+     "s-why": "you can say why SORA assesses the operation",
+     "s-steps": "you can name the ten steps and their products",
+     "s-ground": "you can derive iGRC and final GRC",
+     "s-air": "you can explain ARC and strategic mitigation",
+     "s-sail": "you can read the SAIL table",
+     "s-check": "you can map course artefacts to SORA evidence",
+     "s-ai": "you have the grounded SORA-check prompt ready"
+    }
+   },
+   {
+    "id": "c2-w16-s2",
+    "kind": "lesson",
+    "title": "FMEA, the risk register and closing C2",
+    "hours": 2.5,
+    "src": "content/c2/w16-s2.html",
+    "question": "What can fail inside the operation, what could stop the programme, and how do the risk tools fit together?",
+    "done": {
+     "s-fmea": "you can rank an FMEA severity-first",
+     "s-register": "you can write a register entry with response and owner",
+     "s-complex": "you can give a hazard with no failed component",
+     "s-lab": "SORA, FMEA and register are committed",
+     "s-check": "you can match each risk tool to its question",
+     "s-ai": "you have drafted the C2 one-page map"
+    }
+   },
+   {
+    "id": "c2-w16-s3",
+    "kind": "assignment",
+    "title": "Studio 16: one route, assessed three ways (C2 close)",
+    "hours": 3.5,
+    "src": "content/c2/w16-s3.json"
+   },
+   {
+    "id": "c2-w16-exam",
+    "kind": "exam",
+    "title": "Week 16 exam (S4 review, C2 close)",
+    "hours": 1.5,
+    "src": "content/c2/w16-exam.json"
+   }
   ]
  }
 }

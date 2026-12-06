@@ -41,8 +41,8 @@ Draw structure and behaviour with Mermaid inside the lesson: `<pre class="mermai
 ## Planned for C2 (Boris approved 2026-12-06)
 - Week 13: `docs/requirements.yaml` with IDs (R01…), each traced to needs and linked to test IDs, plus a trace-gap runner (built).
 - Week 14: `templates/icd.md` (messages, timing, error codes, verification) with the N² diagram and interface risk ranking (built).
-- Week 15: a fault matrix for the fleet simulator (link loss, brownout, clock drift, timeouts) and a hidden fault-injection test suite.
-- Week 16: `templates/fmea.md` next to SORA.
+- Week 15: a fault matrix for the fleet simulator (link loss, brownout, clock drift, timeouts) and a hidden fault-injection test suite (built; the held-out suite is mentor-only and stays out of this repo).
+- Week 16: `templates/fmea.md` next to SORA (built).
 
 ## Interactive figures (widgets)
 

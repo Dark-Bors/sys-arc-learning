@@ -1,0 +1,142 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 1 of 4 · Lesson · 2.5 h</div>
+    <h1>SORA: the risk of one route</h1>
+    <p class="lede">In the EU specific category, approval rests on a risk assessment of the operation, and SORA is the method most authorities expect. This lesson walks one hospital route through SORA 2.5: ground risk, air risk, the SAIL, and what the SAIL demands as evidence.</p>
+    <div class="meta"><span><b>Prereq</b> Week 11 (approval paths), week 12 (ConOps), week 15 (fault matrix)</span><span><b>Deliverable</b> A SORA ground risk and SAIL estimate for one route, with every assumption marked</span></div>
+    <ol class="obj"><li>Explain the ten SORA steps and what each produces.</li><li>Determine the intrinsic and final ground risk class with Tables 2 and 5.</li><li>Explain air risk classes and what strategic mitigation changes.</li><li>Read the SAIL from Table 7 and say what it means for the 17 OSOs.</li></ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="sora"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-hook" data-t="Hook"><div class="wrap col">
+  <div class="time">5 min</div>
+  <h2>The parachute is worth a whole SAIL</h2>
+  <p>The figure starts on our suburban route: a drone under 3 m and 35 m/s, a corridor over roads (M1(B) medium) and a parachute (M2 medium). Final GRC 4, SAIL III. Set M2 to "none": SAIL IV. One mitigation, one level of evidence across all 17 operational safety objectives. That is why SORA is an architecture tool, not just paperwork.</p>
+  <div data-post><script type="application/json">{"title": "The parachute is worth a whole SAIL", "format": "LinkedIn post", "hook": "Working through SORA 2.5 for one route of my drone network, I found that removing one mitigation, the parachute, moves the operation up a whole SAIL.", "angle": "Risk assessment shapes architecture.", "show": "The two results side by side.", "ask": "Which mitigation changed your risk class most?", "why": "SORA is topical in EU drone circles."}</script></div>
+</div></section>
+
+<section class="band" id="s-why" data-t="Why SORA"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>Risk of the operation, not of the aircraft alone</h2>
+  <p>SORA (Specific Operations Risk Assessment) is published by JARUS, a group of aviation authorities. It assesses an <i>operation</i>: this drone, on this route, over these people, in this airspace. In the EU, operations like ours fall in the "specific" category and need an operational authorisation based on a risk assessment; EASA has brought SORA 2.5 into its acceptable means of compliance (check the current text in EASA's Easy Access Rules for UAS). In the US, SORA is not the FAA's required method; as week 11 showed, delivery operators fly under Part 135 with waivers and exemptions, and the proposed Part 108 for BVLOS was still awaiting final publication when this lesson was written. SORA is still a good discipline for any route, because it forces every risk claim to name its mitigation and its evidence.</p>
+  <div data-cards><script type="application/json">[{"title": "JARUS SORA 2.5 Main Body (Edition 2.5, 13 May 2024)", "note": "The method itself: the ten steps, tables for ground risk, mitigations and SAIL, the 17 OSOs.", "url": "https://www.caa.cz/wp-content/uploads/2024/12/SORA-v2.5-Main-Body-Release-JAR_doc_25.pdf"}, {"title": "EASA Easy Access Rules for UAS", "note": "Regulation 2019/947 with its AMC and GM, including how SORA is applied in the EU.", "url": "https://www.easa.europa.eu/en/document-library/easy-access-rules/easy-access-rules-unmanned-aircraft-systems"}]</script></div>
+  <div data-check><script type="application/json">{"q": "Why does SORA assess the operation and not just the drone?", "a": "Because the same drone is low-risk over a closed field and high-risk over a city. Risk depends on the people below, the airspace and the mitigations, which are properties of the operation."}</script></div>
+  <div data-post><script type="application/json">{"title": "Assess the operation, not the aircraft", "format": "LinkedIn post", "hook": "SORA assesses an operation: this drone, this route, these people, this airspace. Here is what that means for a hospital delivery network.", "angle": "Operation-centric risk.", "show": "One sentence per factor.", "ask": "How do you explain SORA to engineers new to it?", "why": "Educational, broad appeal."}</script></div>
+</div></section>
+
+<section class="band" id="s-steps" data-t="The ten steps"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>Ten steps, each with a product</h2>
+  <table class="stack"><thead><tr><th>Step</th><th>What it produces</th></tr></thead><tbody>
+  <tr><td>1 Documentation of the proposed operation</td><td>The ConOps (your week 12 document)</td></tr>
+  <tr><td>2 Intrinsic ground risk class (iGRC)</td><td>A number from Table 2: drone size and speed against population density</td></tr>
+  <tr><td>3 Final GRC (optional)</td><td>iGRC after ground risk mitigations (Table 5)</td></tr>
+  <tr><td>4 Initial air risk class (ARC)</td><td>ARC-a to ARC-d, from the airspace (decision tree)</td></tr>
+  <tr><td>5 Strategic mitigations, residual ARC (optional)</td><td>A lower ARC if the encounter rate is reduced</td></tr>
+  <tr><td>6 Tactical mitigation performance requirement (TMPR)</td><td>What detect-and-avoid must achieve, and how robustly</td></tr>
+  <tr><td>7 SAIL</td><td>Specific Assurance and Integrity Level, I to VI (Table 7)</td></tr>
+  <tr><td>8 Containment</td><td>Requirements to keep the drone inside its volume</td></tr>
+  <tr><td>9 Operational safety objectives (OSOs)</td><td>The 17 OSOs at the robustness the SAIL requires</td></tr>
+  <tr><td>10 Comprehensive safety portfolio</td><td>The evidence package for the authority</td></tr>
+  </tbody></table>
+  <p>Notice how much of the course already feeds this: the ConOps (step 1), the fault matrix and V&V plan (evidence for OSOs), the requirements (traceable claims). SORA is where the architecture meets the regulator.</p>
+  <div data-check><script type="application/json">{"q": "Which steps are optional, and what does skipping them cost?", "a": "Step 3 (ground risk mitigations) and step 5 (strategic air risk mitigations). Skipping them means keeping the intrinsic GRC or initial ARC, which usually gives a higher SAIL and more evidence to produce."}</script></div>
+  <div data-post><script type="application/json">{"title": "SORA in ten products", "format": "LinkedIn post", "hook": "Each of the ten SORA 2.5 steps produces something. For my drone network, the ConOps, fault matrix and requirements already feed half of them.", "angle": "SORA connects architecture and approval.", "show": "The step table.", "ask": "Which SORA step takes your team the longest?", "why": "Useful reference post."}</script></div>
+</div></section>
+
+<section class="band" id="s-ground" data-t="Ground risk"><div class="wrap col">
+  <div class="time">35 min</div>
+  <h2>Worked example: the suburban route</h2>
+  <p><b>Table 2</b> gives the intrinsic GRC from the drone's maximum characteristic dimension and speed against the maximum population density in the operational volume and ground risk buffer. Its columns are 1 m (25 m/s), 3 m (35 m/s), 8 m (75 m/s), 20 m (120 m/s) and 40 m (200 m/s). Its rows run from a controlled ground area through bands of fewer than 5, 50, 500, 5,000 and 50,000 people per km², to more than 50,000. Very dense areas with larger drones are outside SORA. A drone of 250 g or less flying at 25 m/s or less is iGRC 1 everywhere.</p>
+  <p><b>Table 5</b> lists the ground risk mitigations and what each robustness level is worth:</p>
+  <table class="stack"><thead><tr><th>Mitigation</th><th>Low</th><th>Medium</th><th>High</th></tr></thead><tbody>
+  <tr><td>M1(A) Strategic: sheltering</td><td>−1</td><td>−2</td><td>N/A</td></tr>
+  <tr><td>M1(B) Strategic: operational restrictions</td><td>N/A</td><td>−1</td><td>−2</td></tr>
+  <tr><td>M1(C) Tactical: ground observation</td><td>−1</td><td>N/A</td><td>N/A</td></tr>
+  <tr><td>M2 Effects of UA impact dynamics reduced</td><td>N/A</td><td>−1</td><td>−2</td></tr>
+  </tbody></table>
+  <p>Mitigations are applied in numerical sequence, and the M1 mitigations cannot take the final GRC below the controlled-ground-area value of the drone's column. A final GRC above 7 is beyond what SORA supports and belongs in the certified category.</p>
+  <div class="runner" data-runner id="py-sora"><script type="text/plain">
+# SORA 2.5 ground risk and SAIL for one route. Stdlib only.
+# Tables from JARUS SORA 2.5 Main Body (Edition 2.5, 13.05.2024): Table 2 (iGRC), Table 5 (mitigations), Table 7 (SAIL).
+# The route, drone and mitigation levels below are TEACHING ASSUMPTIONS; an authority decides the real values.
+COLS = ["1 m / 25 m/s", "3 m / 35 m/s", "8 m / 75 m/s", "20 m / 120 m/s", "40 m / 200 m/s"]
+IGRC = {  # population band: iGRC per column (None = outside SORA)
+    "controlled ground area": [1, 1, 2, 3, 3], "&lt; 5": [2, 3, 4, 5, 6], "&lt; 50": [3, 4, 5, 6, 7], "&lt; 500": [4, 5, 6, 7, 8],
+    "&lt; 5,000": [5, 6, 7, 8, 9], "&lt; 50,000": [6, 7, 8, 9, 10], "&gt; 50,000": [7, 8, None, None, None]}
+MIT = {  # mitigation: GRC reduction at low / medium / high robustness (None = not available)
+    "M1(A) sheltering": {"low": -1, "medium": -2}, "M1(B) operational restrictions": {"medium": -1, "high": -2},
+    "M1(C) ground observation": {"low": -1}, "M2 impact dynamics reduced": {"medium": -1, "high": -2}}
+SAIL = {2: "I II IV VI", 3: "II II IV VI", 4: "III III IV VI", 5: "IV IV IV VI", 6: "V V V VI", 7: "VI VI VI VI"}
+
+def assess(col, band, mitigations, arc):
+    i = COLS.index(col); igrc = IGRC[band][i]
+    if igrc is None: return igrc, None, "outside SORA scope"
+    grc = igrc
+    for name, level in mitigations:          # applied in numerical sequence
+        grc += MIT[name][level]
+    grc = max(grc, IGRC["controlled ground area"][i])   # cannot go below the controlled-ground-area value
+    if grc &gt; 7: return igrc, grc, "final GRC &gt; 7: certified category"
+    return igrc, grc, "SAIL " + SAIL[max(grc, 2)].split()["abcd".index(arc)]
+
+drone = "3 m / 35 m/s"   # hybrid VTOL, wingspan under 3 m, cruise under 35 m/s (assumed)
+mits = [("M1(B) operational restrictions", "medium"), ("M2 impact dynamics reduced", "medium")]   # roads-only corridor, parachute
+print("Route: hospital A to central lab over suburbs, density band &lt; 5,000 people/km2 (assumed)")
+for arc in "bc":
+    print(f"  residual ARC-{arc}:", assess(drone, "&lt; 5,000", mits, arc))
+print("\nSame route without the parachute:", assess(drone, "&lt; 5,000", mits[:1], "b"))
+print("A night route over a closed industrial area (&lt; 50):", assess(drone, "&lt; 50", mits, "b"))
+print("Downtown, &gt; 50,000, larger 8 m drone:", assess("8 m / 75 m/s", "&gt; 50,000", [], "c"))
+
+# The SAIL sets the robustness of the 17 OSOs: higher SAIL, more and stronger evidence.
+# Try: what mitigation level would bring the suburban route from SAIL III to SAIL II? Is it credible?
+</script></div>
+  <p>Our assumptions: a hybrid VTOL under 3 m and 35 m/s; the suburban route's worst density band is under 5,000 people/km²; a corridor over main roads at limited hours counts as M1(B) medium; a parachute meets M2 medium. Then iGRC 6, final GRC 4. Every one of those is a claim the authority will test: the density comes from census data for the actual buffer, and "medium" robustness for the parachute needs the evidence Annex B of SORA asks for.</p>
+  <div data-check><script type="application/json">{"q": "Without the parachute the final GRC is 5. Which other mitigation could bring it back to 4, and what would it cost the network?", "a": "M1(B) at high robustness (−2 instead of −1): stronger operational restrictions, such as fewer hours or a corridor that avoids more people, which lengthens routes and delivery times. Or sheltering (M1(A)) if the drone cannot penetrate a standard dwelling and the route avoids open assemblies of people."}</script></div>
+  <div data-post><script type="application/json">{"title": "One route through SORA ground risk", "format": "Article (600 words)", "hook": "I took one route of my drone delivery network through SORA 2.5 ground risk: iGRC 6, final GRC 4, with every assumption written down.", "angle": "Worked SORA example with assumptions visible.", "show": "The runner output and the assumption list.", "ask": "Which assumption would an authority challenge first?", "why": "Rare worked example; strong O-1 evidence."}</script></div>
+</div></section>
+
+<section class="band" id="s-air" data-t="Air risk"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>Air risk: who else is in the sky</h2>
+  <p>The initial ARC (ARC-a to ARC-d) reflects the expected rate of encounters with manned aircraft in the airspace. SORA assigns it with a decision tree that sorts airspace by whether it is atypical (for example segregated), altitude, controlled or uncontrolled, airport or non-airport environment, and urban or rural. ARC-a is airspace where the collision risk is acceptably low without tactical mitigation; ARC-d is the highest encounter rate.</p>
+  <p>Strategic mitigations (step 5) lower the ARC by reducing encounters before flight: operating at times or in volumes where manned traffic is rare, or in airspace with structure such as U-space services. Whatever remains is handled by tactical mitigation (step 6), which is where detect-and-avoid and the remote pilot's procedures come in.</p>
+  <p>For our route we <b>assume</b> a residual ARC-b after strategic mitigation. That is a teaching assumption: the real value comes from the decision tree for the actual airspace and from the authority. The runner shows what it is worth: with ARC-c instead, the same ground risk gives SAIL IV instead of III.</p>
+  <div data-check><script type="application/json">{"q": "Why is the ARC the hardest part to settle on your own?", "a": "It depends on the actual airspace (classes, airports, heliports such as hospital helipads, manned traffic) and on the authority and air navigation service provider. A hospital route is often near a helipad, which raises the encounter rate."}</script></div>
+  <div data-post><script type="application/json">{"title": "Hospital helipads and air risk", "format": "LinkedIn post", "hook": "A hospital drone route has a neighbour most routes do not: the helicopter pad. That changes the air risk class in SORA.", "angle": "Context drives air risk.", "show": "The ARC explanation.", "ask": "How do you deconflict drones and medical helicopters?", "why": "Specific and interesting."}</script></div>
+</div></section>
+
+<section class="band" id="s-sail" data-t="SAIL and the OSOs"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>The SAIL sets how much evidence you owe</h2>
+  <p>Table 7 combines the final GRC with the residual ARC:</p>
+  <table class="stack"><thead><tr><th>Final GRC</th><th>ARC-a</th><th>ARC-b</th><th>ARC-c</th><th>ARC-d</th></tr></thead><tbody>
+  <tr><td>≤ 2</td><td>I</td><td>II</td><td>IV</td><td>VI</td></tr><tr><td>3</td><td>II</td><td>II</td><td>IV</td><td>VI</td></tr>
+  <tr><td>4</td><td>III</td><td>III</td><td>IV</td><td>VI</td></tr><tr><td>5</td><td>IV</td><td>IV</td><td>IV</td><td>VI</td></tr>
+  <tr><td>6</td><td>V</td><td>V</td><td>V</td><td>VI</td></tr><tr><td>7</td><td>VI</td><td>VI</td><td>VI</td><td>VI</td></tr>
+  <tr><td>&gt; 7</td><td colspan="4">Certified category</td></tr></tbody></table>
+  <p>The SAIL then sets the robustness (not required, low, medium, high) for each of the 17 operational safety objectives, which cover the operator's competence, how the drone is designed, built and maintained, technical aspects such as the C2 link, deterioration of external systems, the human-machine interface, human error and adverse conditions. For example, "UAS maintained by competent and/or proven entity" is low at SAIL I and II, medium at III and IV, high at V and VI. The higher the SAIL, the more of your V&V plan has to be independent, documented evidence.</p>
+  <div data-check><script type="application/json">{"q": "Read Table 7: final GRC 4, ARC-b. Then ARC-d.", "a": "SAIL III with ARC-b; SAIL VI with ARC-d. ARC-d drives SAIL VI whatever the ground risk."}</script></div>
+  <div data-post><script type="application/json">{"title": "What a SAIL costs in evidence", "format": "LinkedIn post", "hook": "SAIL III or SAIL IV is not a label: it sets how strong the evidence must be for each of SORA's 17 operational safety objectives.", "angle": "SAIL as an evidence budget.", "show": "Table 7 and one OSO example.", "ask": "How does your team plan evidence for a SAIL?", "why": "Connects regulation and engineering effort."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>Check yourself</h2>
+  <div data-check><script type="application/json">{"q": "A 1 m drone at 25 m/s over a band under 500 people/km² with M1(A) medium. Final GRC?", "a": "iGRC 4 (Table 2), minus 2 for sheltering at medium = 2. The column's controlled-ground-area value is 1, so 2 stands."}</script></div>
+  <div data-check><script type="application/json">{"q": "Name two things in the course so far that become SORA evidence.", "a": "For example: the week 12 ConOps (step 1), the week 15 fault matrix and V&V plan (evidence for OSOs on technical aspects and adverse conditions), the week 14 ICDs (C2 link and external services), the week 13 requirements (traceable claims)."}</script></div>
+  <div data-post><script type="application/json">{"title": "From course artefacts to a safety portfolio", "format": "LinkedIn post", "hook": "Four artefacts I built in this programme, ConOps, requirements, ICDs and a fault matrix, turn out to be SORA evidence.", "angle": "Architecture work is safety evidence.", "show": "The mapping.", "ask": "What else belongs in a safety portfolio?", "why": "Ties the module together."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>AI lens: an AI reads your SORA, with the source beside it</h2>
+  <p>AI models often quote SORA tables from older versions or mix 2.0 and 2.5. Give the model the tables you used (from the source PDF) and your assessment, and ask it to check consistency, not to recall values. Then check its findings against the PDF yourself.</p>
+  <div data-prompts><script type="application/json">[{"title": "Check my SORA against the tables I give you", "text": "Below are Tables 2, 5 and 7 from JARUS SORA 2.5 and my assessment for one route. Using only these tables (not your memory of SORA), check: the iGRC cell I used, each mitigation value, the floor rule, and the SAIL. List any inconsistency with the table cell it contradicts. Then list every assumption in my assessment that an authority would ask evidence for.\n\nTABLES:\n[paste]\n\nASSESSMENT:\n[paste]"}]</script></div>
+  <div data-post><script type="application/json">{"title": "AI checked my SORA, with the source in hand", "format": "LinkedIn post", "hook": "I asked an AI to check my SORA assessment only against the tables I pasted from the source, not from memory. Here is why that instruction matters.", "angle": "Grounding AI in the source document.", "show": "The prompt.", "ask": "Have you caught an AI quoting the wrong version of a standard?", "why": "Practical AI-use lesson."}</script></div>
+</div></section>
+

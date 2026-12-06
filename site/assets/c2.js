@@ -151,4 +151,34 @@ W.faultmx = el => {
     if (td) { const o = ['-', 'sim', 'HIL', 'flight'], c = td.dataset.c; plan[c] = o[(o.indexOf(plan[c] || '-') + 1) % 4]; draw() } });
   draw();
 };
+/* ---------- W16: SORA 2.5 ground risk and SAIL ---------- */
+// Tables 2, 5 and 7 of JARUS SORA 2.5 Main Body (13.05.2024), as in the S1 runner (py-sora). Read 6 Dec 2026.
+C.soraCols = ['1 m / 25 m/s', '3 m / 35 m/s', '8 m / 75 m/s', '20 m / 120 m/s', '40 m / 200 m/s'];
+C.soraIgrc = { 'controlled ground area': [1, 1, 2, 3, 3], '< 5': [2, 3, 4, 5, 6], '< 50': [3, 4, 5, 6, 7], '< 500': [4, 5, 6, 7, 8], '< 5,000': [5, 6, 7, 8, 9], '< 50,000': [6, 7, 8, 9, 10], '> 50,000': [7, 8, null, null, null] };
+C.soraMit = { 'M1(A) sheltering': { low: -1, medium: -2 }, 'M1(B) operational restrictions': { medium: -1, high: -2 }, 'M1(C) ground observation': { low: -1 }, 'M2 impact dynamics reduced': { medium: -1, high: -2 } };
+C.soraSail = { 2: ['I', 'II', 'IV', 'VI'], 3: ['II', 'II', 'IV', 'VI'], 4: ['III', 'III', 'IV', 'VI'], 5: ['IV', 'IV', 'IV', 'VI'], 6: ['V', 'V', 'V', 'VI'], 7: ['VI', 'VI', 'VI', 'VI'] };
+C.sora = (col, band, mits, arc) => {
+  const i = C.soraCols.indexOf(col), igrc = C.soraIgrc[band][i];
+  if (igrc == null) return { igrc: null, grc: null, out: 'outside SORA scope' };
+  let grc = igrc; mits.forEach(([m, l]) => grc += C.soraMit[m][l]);
+  grc = Math.max(grc, C.soraIgrc['controlled ground area'][i]);
+  if (grc > 7) return { igrc, grc, out: 'final GRC above 7: certified category' };
+  return { igrc, grc, sail: C.soraSail[Math.max(grc, 2)]['abcd'.indexOf(arc)] };
+};
+W.sora = el => {
+  const sel = (cls, opts, v) => `<select class="${cls}">${opts.map(o => `<option${o === v ? ' selected' : ''}>${o}</option>`).join('')}</select>`;
+  el.innerHTML = `<div style="display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:14px;align-items:center">
+    <span>Drone (max dimension / speed)</span>${sel('col', C.soraCols, '3 m / 35 m/s')}
+    <span>Population density (people/km²)</span>${sel('pop', Object.keys(C.soraIgrc), '< 5,000')}
+    ${Object.entries(C.soraMit).map(([m, lv], k) => `<span>${m}</span>${sel('m' + k, ['none', ...Object.keys(lv)], k === 1 || k === 3 ? 'medium' : 'none')}`).join('')}
+    <span>Residual air risk class</span>${sel('arc', ['ARC-a', 'ARC-b', 'ARC-c', 'ARC-d'], 'ARC-b')}</div>
+    <div class="readout sr16" style="margin-top:10px"></div>
+    <div class="cap">Tables 2, 5 and 7 of JARUS SORA 2.5 (Main Body, 13 May 2024). Mitigations apply in numerical order and cannot take the final GRC below the controlled-ground-area value; above 7 is the certified category. The ARC comes from the decision tree and the authority, not from this menu. A teaching tool, not an assessment.</div>`;
+  function draw() {
+    const mits = Object.keys(C.soraMit).map((m, k) => [m, $('.m' + k, el).value]).filter(x => x[1] !== 'none');
+    const r = C.sora($('.col', el).value, $('.pop', el).value, mits, $('.arc', el).value.slice(-1));
+    $('.sr16', el).innerHTML = `<div><b>${r.igrc ?? '–'}</b>intrinsic GRC</div><div><b>${r.grc ?? '–'}</b>final GRC</div><div><b style="color:${r.sail ? 'inherit' : 'var(--warn)'}">${r.sail ? 'SAIL ' + r.sail : esc(r.out)}</b>${r.sail ? 'sets OSO robustness' : ''}</div>`;
+  }
+  el.addEventListener('change', draw); draw();
+};
 })();
