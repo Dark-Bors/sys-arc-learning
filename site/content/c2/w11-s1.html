@@ -1,0 +1,95 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 1 of 4 · Lesson · 2.5 h</div>
+    <h1>The same V, two approval paths</h1>
+    <p class="lede">Welcome to C2. C1 gave you an architecture; C2 turns it into something a regulator can approve and an engineer can build. This week maps the lifecycle you know from medtech, the V-model, onto the two routes a drone operator takes to approval: the FAA's in the United States and the EU's under EASA rules.</p>
+    <div class="meta"><span><b>Prereq</b> C1 (architecture description)</span><span><b>Deliverable</b> a first map of V-model stages to approval evidence for one region</span></div>
+    <ol class="obj"><li>Compare lifecycle models and say when each fits.</li><li>Explain how the V-model links each design stage to its verification.</li><li>Describe the current US and EU approval routes for drone delivery, with their status.</li><li>Plan which stage produces which approval evidence.</li></ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="vpath"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-hook" data-t="Hook"><div class="wrap col">
+  <div class="time">5 min</div>
+  <h2>You already know the V. The regulator is new.</h2>
+  <p>In medtech you have walked the V: requirements on the left, verification on the right, a design history file at the end. Drone delivery works the same way, but the file goes to an aviation authority. Click the stages in the figure and switch between the United States and the EU. The V is identical; what each stage must hand to the regulator is not.</p>
+  <div data-post><script type="application/json">{"title": "From design history file to aviation approval", "format": "LinkedIn post", "hook": "In medtech, the V-model ends in a design history file. In drone delivery, the same V ends in an aviation authority's approval. This week I mapped one onto the other.", "angle": "Lifecycle discipline transfers across regulated industries; the evidence changes.", "show": "The V-model with approval evidence marked for the US and the EU.", "ask": "Which regulated-industry habit would you bring into aviation?", "why": "Bridges your medtech background and the new domain; strong for your profile."}</script></div>
+</div></section>
+
+<section class="band" id="s-lifecycle" data-t="Lifecycle models"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>Sequential, incremental, iterative</h2>
+  <table class="stack"><thead><tr><th>Model</th><th>Shape</th><th>Fits when</th></tr></thead><tbody>
+    <tr><td>V-model</td><td>Define top-down, verify bottom-up, each level paired</td><td>Safety-critical systems with an approval at the end</td></tr>
+    <tr><td>Incremental</td><td>Deliver capability in increments, each through a small V</td><td>You can operate a reduced service early (one route, then more)</td></tr>
+    <tr><td>Spiral</td><td>Repeated cycles driven by the biggest open risk</td><td>Key technology or rules are uncertain</td></tr>
+    <tr><td>Agile (software)</td><td>Short iterations with working software each time</td><td>Dispatch software and tools, inside a V for the safety case</td></tr>
+  </tbody></table>
+  <p>NASA's handbook splits a project into phases with decision gates: Pre-Phase A (concept studies), A (concept and technology development), B (preliminary design), C (final design and fabrication), D (assembly, integration, test and launch), E (operations) and F (closeout). Most real drone programmes mix models: an incremental rollout of routes, each route through a V, with the software inside built in agile iterations.</p>
+  <div data-cards><script type="application/json">[{"title": "NASA Systems Engineering Handbook", "note": "Free PDF · life-cycle phases and technical processes", "url": "https://www.nasa.gov/sites/default/files/atoms/files/nasa_systems_engineering_handbook_0.pdf"}]</script></div>
+  <div data-post><script type="application/json">{"title": "Real programmes mix lifecycle models", "format": "LinkedIn post", "hook": "An incremental rollout of routes, a V for each route's safety case, and agile iterations for the software inside: drone delivery programmes rarely use one lifecycle model.", "angle": "Pick the model per element, then make the gates line up.", "show": "The four-row lifecycle table.", "ask": "Which mix of lifecycle models does your product use?", "why": "Practical and relatable."}</script></div>
+</div></section>
+
+<section class="band" id="s-vmodel" data-t="The V, level by level"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>Every left stage creates a right-side test</h2>
+  <p>The V's power is the pairing: the ConOps is validated in operation, requirements by system verification, the architecture by integration verification, detailed design by unit verification. When you write a requirement you also decide how it will be verified (test, analysis, inspection or demonstration). That is why C2 does requirements (week 13) before V&amp;V (week 15) but asks for the verification method in week 13 already.</p>
+  <p><b>Verification</b> asks "did we build it right?" against requirements. <b>Validation</b> asks "did we build the right thing?" against stakeholder needs in real operation. A drone that meets every requirement but cannot deliver to a busy hospital entrance has passed verification and failed validation.</p>
+  <div data-check><script type="application/json">{"q": "Which V stage pairs with 'architecture', and what does it check for the drone network?", "a": "Integration verification. It checks that the parts work together across the interfaces defined in the architecture: drone to hub, dispatch to USS, drone to landing station, dispatch to the lab system."}</script></div>
+  <div data-post><script type="application/json">{"title": "Verified and still wrong", "format": "LinkedIn post", "hook": "A drone can meet every requirement and still fail at a busy hospital entrance. That is the gap between verification and validation.", "angle": "Validate against real use, not just the spec.", "show": "A one-line example of each for the drone network.", "ask": "What passed verification in your product but failed in use?", "why": "Familiar to every V&V engineer; invites stories."}</script></div>
+</div></section>
+
+<section class="band" id="s-us" data-t="The US route"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>United States: Part 107, Part 135, and a pending Part 108</h2>
+  <ul>
+    <li><b>Part 107</b> is the baseline small-drone rule, built around visual line of sight. Operations beyond it have needed waivers or exemptions.</li>
+    <li><b>Part 135</b> is the air carrier certification route that the FAA uses for package delivery by drone today. Operators go through a carrier certification with the FAA and add approvals for beyond-visual-line-of-sight flights.</li>
+    <li><b>Part 108</b> is the proposed rule for routine beyond-visual-line-of-sight operations. The proposal (NPRM) was published on 7 August 2025. As of 1 December 2026 the final rule was still under review at OIRA (submitted 10 July 2026), with a statutory deadline of 7 December 2026 (DroneLife, 1 Dec 2026).</li>
+  </ul>
+  <div class="why"><b>Status changes fast.</b> This paragraph was verified on 6 December 2026, one day before the deadline. Before you write anything that depends on Part 108, check the FAA and Federal Register yourself and date your finding. In your ADRs, the final rule is a revisit trigger.</div>
+  <div data-cards><script type="application/json">[{"title": "FAA: Package Delivery by Drone (Part 135)", "note": "faa.gov · how drone delivery operators are certified today", "url": "https://www.faa.gov/uas/advanced_operations/package_delivery_drone"}, {"title": "DroneLife: FAA faces December 7 deadline for final BVLOS rule", "note": "News, 1 Dec 2026 · Part 108 still under OIRA review", "url": "https://dronelife.com/2026/12/01/faa-bvlos-rule-december-7-deadline/"}]</script></div>
+  <div data-post><script type="application/json">{"title": "Writing architecture while the rule is pending", "format": "LinkedIn post", "hook": "I am designing a drone delivery network while the US rule for routine BVLOS flights is still pending. My architecture records the rule's status as a dated assumption with a revisit trigger.", "angle": "Treat regulatory status as a dated assumption, not a fact.", "show": "The ADR line with the dated status and trigger.", "ask": "How do you design around rules that are not final?", "why": "Timely and specific; regulatory people engage."}</script></div>
+</div></section>
+
+<section class="band" id="s-eu" data-t="The EU route"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>European Union: the "specific" category and SORA</h2>
+  <p>Regulation (EU) 2019/947 sorts drone operations into three categories by risk: <b>open</b> (low risk, no authorisation), <b>specific</b> (an authorisation or a declaration), and <b>certified</b> (rules close to crewed aviation). A beyond-visual-line-of-sight medical delivery network sits in the specific category. The operator gets an <b>operational authorisation</b> from the national aviation authority, based on a risk assessment, typically SORA; a declaration against a standard scenario where one fits; or the privileges of a light UAS operator certificate (LUC).</p>
+  <p>EASA's acceptable means of compliance now include SORA 2.5 (ED Decision 2026/010/R, AMC and GM to Regulation (EU) 2019/947, Issue 1, Amendment 5). Week 16 runs a SORA assessment for one route.</p>
+  <div data-cards><script type="application/json">[{"title": "EASA: Do I need an authorisation in the 'specific' category?", "note": "easa.europa.eu FAQ · operational authorisation, standard scenarios, LUC", "url": "https://www.easa.europa.eu/en/node/119287"}, {"title": "EASA Easy Access Rules for Unmanned Aircraft Systems", "note": "Consolidated Regulation (EU) 2019/947 and 2019/945 with AMC and GM", "url": "https://www.easa.europa.eu/en/document-library/easy-access-rules/easy-access-rules-unmanned-aircraft-systems"}]</script></div>
+  <div data-post><script type="application/json">{"title": "Same mission, two rulebooks", "format": "LinkedIn post", "hook": "A hospital drone network in the US goes through air carrier certification; in the EU, through a risk-based operational authorisation. The engineering is similar; the evidence is not.", "angle": "Architects must design evidence for the regulator, not just the system.", "show": "A two-column comparison of the routes.", "ask": "Which regulatory route do you find easier to plan for?", "why": "Comparative regulatory insight is rare and valued."}</script></div>
+</div></section>
+
+<section class="band" id="s-example" data-t="Worked example"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>Worked example: evidence by stage</h2>
+  <p>Switch the figure between the regions and read the orange counts. Three lessons:</p>
+  <ol>
+    <li><b>The left side produces most of the paperwork.</b> ConOps, risk assessment, system description and operations manual come from concept, architecture and design. If they are written at the end, they describe the system you built, not the one you reasoned about.</li>
+    <li><b>Some stages produce no submission item but everything depends on them.</b> Requirements and unit verification rarely appear in an application, yet the risk assessment and the test flights rely on them.</li>
+    <li><b>Validation differs.</b> In the US route, proving operations observed by the authority come late; in the EU route the authorisation comes before routine operation, so the safety evidence must be complete earlier.</li>
+  </ol>
+  <p>The habit to build: for each V stage, name the evidence it must produce, who will read it, and when. That is your approval plan, and it belongs in the architecture from day one.</p>
+  <div data-post><script type="application/json">{"title": "Plan regulatory evidence from day one", "format": "Article (600 words)", "hook": "Most approval evidence for a drone network comes from the left side of the V, not the right. If you write it at the end, it describes the system you built rather than the one you reasoned about.", "angle": "Treat approval evidence as a design output from concept onwards.", "show": "The V with evidence counts for both regions.", "ask": "When does your team start writing regulatory evidence?", "why": "Strong insight from a V&V perspective."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Check yourself</h2>
+  <div data-check><script type="application/json">{"q": "Why is 'Part 108 final rule published' a good revisit trigger for ADR-002 (pilot ratio)?", "a": "Because the approval route and conditions for one pilot supervising many drones in routine BVLOS depend on what the final rule says. Until then, the decision rests on a proposal and on case-by-case approvals, which may differ."}</script></div>
+  <div data-check><script type="application/json">{"q": "Name the EU category, the document the operator receives, and the usual risk assessment method for the network.", "a": "Specific category; an operational authorisation from the national aviation authority; SORA (now 2.5 in EASA's AMC)."}</script></div>
+  <div data-post><script type="application/json">{"title": "Regulatory status as a revisit trigger", "format": "LinkedIn post", "hook": "Every architecture decision that depends on a pending rule gets one line: revisit when the rule is final. It keeps the design honest about what is not yet known.", "angle": "A simple habit for regulated design under uncertainty.", "show": "An ADR excerpt.", "ask": "How do you track regulatory dependencies in your designs?", "why": "Short, practical."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>AI lens: never trust an AI on regulatory status</h2>
+  <p>AI models learn from data with a cut-off date and often state old regulatory status confidently. Use AI to find where to look and to summarise a page you give it; never to tell you what the rule currently is.</p>
+  <div data-prompts><script type="application/json">[{"title": "Find primary sources", "text": "I need the current status of [FAA Part 108 / EASA AMC to Regulation (EU) 2019/947 / my national authority's process for specific-category authorisations]. List the official primary sources (agency pages, Federal Register, OIRA/reginfo.gov, EASA document library) where the status is published, with URLs. Do not state the status yourself."}, {"title": "Summarise a page I give you", "text": "Here is the text of an official page (below). Summarise in 5 bullet points what an operator of a BVLOS medical delivery drone must do, quoting the page for each point. Say 'not stated' where the page is silent.\n\n[paste page text]"}]</script></div>
+  <div data-post><script type="application/json">{"title": "AI is not a source for regulatory status", "format": "LinkedIn post", "hook": "AI tools state old regulatory status with confidence. For my drone network I use them only to find primary sources and to summarise pages I hand them.", "angle": "Training cut-offs make AI unreliable on fast-moving rules.", "show": "The two prompts.", "ask": "How do you verify AI answers on regulation?", "why": "Important, practical AI-safety message."}</script></div>
+</div></section>
+

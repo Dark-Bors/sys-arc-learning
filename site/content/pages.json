@@ -516,5 +516,56 @@
     "src": "content/c1/w10-exam.json"
    }
   ]
+ },
+ "C2": {
+  "11": [
+   {
+    "id": "c2-w11-s1",
+    "kind": "lesson",
+    "title": "The same V, two approval paths",
+    "hours": 2.5,
+    "src": "content/c2/w11-s1.html",
+    "question": "How does the lifecycle I know map onto an aviation approval, in the US and in the EU?",
+    "done": {
+     "s-hook": "you have clicked through the V for both regions",
+     "s-lifecycle": "you can say when to use V, incremental, spiral and agile",
+     "s-vmodel": "you can pair each left stage with its verification",
+     "s-us": "you can state the US route and Part 108's dated status",
+     "s-eu": "you can state the EU category, document and method",
+     "s-example": "you can explain why most evidence comes from the left of the V",
+     "s-check": "you have answered both questions",
+     "s-ai": "you know what not to ask an AI about regulation"
+    }
+   },
+   {
+    "id": "c2-w11-s2",
+    "kind": "lesson",
+    "title": "Plan the approval evidence",
+    "hours": 2.5,
+    "src": "content/c2/w11-s2.html",
+    "question": "What must each stage produce for the authority, and when can I apply?",
+    "done": {
+     "s-model": "the runner has run and you can name the item that sets the date",
+     "s-status": "you know the primary sources for your region",
+     "s-lab": "your status table and evidence map are committed",
+     "s-check": "you can explain how incremental rollout helps approval",
+     "s-ai": "you have checked an AI summary quote by quote"
+    }
+   },
+   {
+    "id": "c2-w11-s3",
+    "kind": "assignment",
+    "title": "Studio 11: the V-model meets the regulator",
+    "hours": 3.5,
+    "src": "content/c2/w11-s3.json"
+   },
+   {
+    "id": "c2-w11-exam",
+    "kind": "exam",
+    "title": "Week 11 exam (S4 review)",
+    "hours": 1.5,
+    "src": "content/c2/w11-exam.json"
+   }
+  ]
  }
 }
