@@ -566,6 +566,54 @@
     "hours": 1.5,
     "src": "content/c2/w11-exam.json"
    }
+  ],
+  "12": [
+   {
+    "id": "c2-w12-s1",
+    "kind": "lesson",
+    "title": "Four people, four different networks",
+    "hours": 2.5,
+    "src": "content/c2/w12-s1.html",
+    "question": "Who are my network's stakeholders, where do their needs clash, and how do I tell them all how it will work?",
+    "done": {
+     "s-hook": "you have found settings that upset different stakeholders",
+     "s-stakeholders": "you have placed the stakeholders on a power/interest grid",
+     "s-needs": "you can turn a vague wish into a need statement",
+     "s-conflict": "you can explain why the optimiser chose one pilot per drone",
+     "s-conops": "you can list the six ConOps sections and read the sequence diagram",
+     "s-check": "you can say why contingencies belong in the ConOps",
+     "s-ai": "you have the role-play and audit prompts ready"
+    }
+   },
+   {
+    "id": "c2-w12-s2",
+    "kind": "lesson",
+    "title": "From interviews to a ConOps",
+    "hours": 2.5,
+    "src": "content/c2/w12-s2.html",
+    "question": "How do I turn interviews into needs, conflicts and a ConOps?",
+    "done": {
+     "s-model": "the runner has run with the executive added",
+     "s-interview": "you have five open questions per stakeholder",
+     "s-lab": "your needs and ConOps are committed",
+     "s-check": "each compromise in your ConOps has a sentence",
+     "s-ai": "you have recorded the stereotype rate"
+    }
+   },
+   {
+    "id": "c2-w12-s3",
+    "kind": "assignment",
+    "title": "Studio 12: four stakeholders and a three-page ConOps",
+    "hours": 3.5,
+    "src": "content/c2/w12-s3.json"
+   },
+   {
+    "id": "c2-w12-exam",
+    "kind": "exam",
+    "title": "Week 12 exam (S4 review)",
+    "hours": 1.5,
+    "src": "content/c2/w12-exam.json"
+   }
   ]
  }
 }

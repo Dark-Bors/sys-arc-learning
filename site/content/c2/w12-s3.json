@@ -1,0 +1,250 @@
+{
+ "id": "c2-w12-s3",
+ "title": "Studio 12: four stakeholders and a three-page ConOps",
+ "hours": 3.5,
+ "mode": "AI as role-player: it plays the stakeholders, you elicit and decide",
+ "summary": "Claude role-plays four stakeholders (hospital lab manager, remote pilot-in-command, regulator, neighbour). You interview each, record their needs, find the conflicts, choose and justify compromises, and write a three-page concept of operations with normal and contingency scenarios.",
+ "figure": "stake",
+ "repo_path": "docs/",
+ "scenario": [
+  "The network now needs a concept of operations that the hospital, the pilots, the regulator and the community can all read and challenge.",
+  "You produce it from interviews, not from your head, and you state every compromise openly.",
+  "Role-play needs are hypotheses. Mark which ones you could check against real evidence."
+ ],
+ "inputs": [
+  {
+   "title": "From S1 and S2",
+   "list": [
+    "Role-play and audit prompts.",
+    "The needs-conflict runner.",
+    "Your C1 architecture description and week 11 approval path."
+   ]
+  },
+  {
+   "title": "Stakeholders to interview",
+   "table": {
+    "head": [
+     "Role",
+     "Context to give the AI"
+    ],
+    "rows": [
+     [
+      "Hospital lab manager",
+      "Bed count, shift pattern, current courier times"
+     ],
+     [
+      "Remote pilot-in-command",
+      "Shift length, number of drones, what alarms look like"
+     ],
+     [
+      "Regulator (FAA or national authority)",
+      "Which rules apply in your region (week 11)"
+     ],
+     [
+      "Neighbour under a route",
+      "Street type, time at home, previous experience of noise"
+     ]
+    ]
+   }
+  }
+ ],
+ "schema_title": "Need row (in needs-wk12.md)",
+ "schema": "| ID | Stakeholder | Need (their words) | Parameter / direction | Source | Specific or stereotype |\n|----|-------------|--------------------|-----------------------|--------|------------------------|\n| N05 | Neighbour | \"No flights over our street at night\" | hours / down | role-play | specific (check: council complaint data) |",
+ "tasks": [
+  "Interview the four stakeholders with the role-play prompt; save the transcripts (or summaries) in docs/interviews-wk12/.",
+  "Write docs/needs-wk12.md with at least 16 needs in the format above.",
+  "Run the conflict code on your needs; list the conflicts and the compromise for each, with reasons and who gives up what.",
+  "Write docs/conops.md (about three pages): purpose and scope, stakeholders and needs, environment, normal operation (with a sequence diagram), at least three contingency scenarios, roles.",
+  "Run the four-reader ConOps check prompt and revise. Log stereotype rate and changes in ai-use-log.md.",
+  "Write a one-paragraph summary at the top of the ConOps that a hospital board could read in one minute."
+ ],
+ "acceptance": [
+  "Four stakeholders interviewed with specific context.",
+  "At least 16 needs with IDs, sources and specific/stereotype marks.",
+  "Conflicts identified and each compromise justified.",
+  "ConOps covers all six sections, a sequence diagram and three contingency scenarios.",
+  "ConOps uses stakeholders' language, not requirements language.",
+  "Stereotype rate recorded."
+ ],
+ "ai": {
+  "encouraged": [
+   "Claude role-plays stakeholders",
+   "Claude audits the transcript for stereotypes",
+   "Claude reads the ConOps as each stakeholder"
+  ],
+  "required": [
+   "Give each role specific context",
+   "Mark needs as specific or stereotype",
+   "Record the stereotype rate"
+  ],
+  "forbidden": [
+   "Presenting role-play needs as real stakeholder evidence",
+   "An AI-written ConOps"
+  ]
+ },
+ "prompts": [
+  {
+   "title": "Stakeholder role-play",
+   "text": "Role-play a [role] with this context: [context]. I am designing a hospital medical drone delivery network and will interview you. Answer in plain words with concrete examples; push back when my questions assume things. Stay in role until I write END."
+  },
+  {
+   "title": "Four-reader check",
+   "text": "Read my concept of operations for a hospital drone delivery network (below) as each of: lab manager, remote pilot, aviation inspector, resident under a route. For each, the one sentence they would object to and why. Be brief.\n\n[paste conops.md]"
+  }
+ ],
+ "deliverables": [
+  {
+   "file": "conops.md",
+   "what": "Three-page concept of operations."
+  },
+  {
+   "file": "needs-wk12.md",
+   "what": "Need table, conflicts and compromises."
+  },
+  {
+   "file": "ai-use-log.md",
+   "what": "Role-play use, stereotype rate, ConOps revisions."
+  }
+ ],
+ "checker": "spec",
+ "checks": [
+  {
+   "file": "needs-wk12.md",
+   "re": "^\\|\\s*N\\d+",
+   "flags": "im",
+   "min": 16,
+   "ok": "At least 16 needs are listed.",
+   "bad": "List at least 16 needs as table rows with IDs (N01 ...)."
+  },
+  {
+   "file": "needs-wk12.md",
+   "re": "lab",
+   "ok": "The lab manager is covered.",
+   "bad": "Include needs from the lab manager."
+  },
+  {
+   "file": "needs-wk12.md",
+   "re": "pilot",
+   "ok": "The remote pilot is covered.",
+   "bad": "Include needs from the remote pilot."
+  },
+  {
+   "file": "needs-wk12.md",
+   "re": "regulat|authorit|inspector",
+   "ok": "The regulator is covered.",
+   "bad": "Include needs from the regulator."
+  },
+  {
+   "file": "needs-wk12.md",
+   "re": "neighbou?r|resident|community",
+   "ok": "The neighbour is covered.",
+   "bad": "Include needs from a neighbour."
+  },
+  {
+   "file": "needs-wk12.md",
+   "re": "stereotype",
+   "min": 2,
+   "ok": "Needs are marked specific or stereotype.",
+   "bad": "Mark each need as specific or stereotype."
+  },
+  {
+   "file": "needs-wk12.md",
+   "re": "conflict",
+   "ok": "Conflicts are identified.",
+   "bad": "List the conflicts between needs."
+  },
+  {
+   "file": "needs-wk12.md",
+   "re": "compromise|gives up|trade",
+   "ok": "Compromises are justified.",
+   "bad": "State the compromise for each conflict and who gives up what."
+  },
+  {
+   "file": "conops.md",
+   "re": "sequenceDiagram",
+   "ok": "Normal operation has a sequence diagram.",
+   "bad": "Add a Mermaid sequence diagram of normal operation."
+  },
+  {
+   "file": "conops.md",
+   "re": "contingen|lost link|weather|blocked",
+   "min": 3,
+   "ok": "Contingency scenarios are covered.",
+   "bad": "Describe at least three contingency scenarios."
+  },
+  {
+   "file": "conops.md",
+   "re": "role|responsib",
+   "ok": "Roles are described.",
+   "bad": "Add roles and responsibilities."
+  },
+  {
+   "file": "conops.md",
+   "re": "\\bshall\\b",
+   "max": 3,
+   "advisory": true,
+   "ok": "The ConOps reads as operations, not requirements.",
+   "bad": "Many 'shall' statements: a ConOps describes operations in users' words; move requirements to week 13."
+  },
+  {
+   "file": "ai-use-log.md",
+   "re": "stereotype",
+   "ok": "Stereotype rate is recorded.",
+   "bad": "Record how many role-play needs were stereotypes."
+  }
+ ],
+ "hints": [
+  {
+   "title": "The role-play stakeholder agrees with everything",
+   "tiers": [
+    "Your questions may be leading.",
+    "Ask about failures: 'Tell me about the last time a sample was late.'",
+    "Add to the prompt: 'You are sceptical of this project and have been let down by new technology before.'"
+   ]
+  },
+  {
+   "title": "My ConOps reads like a requirements list",
+   "tiers": [
+    "Write it as a story told to the stakeholders.",
+    "Replace 'The system shall' with who does what: 'The ward nurse requests a pickup on the tablet; dispatch confirms within one minute.'",
+    "Requirements come next week, derived from this."
+   ]
+  },
+  {
+   "title": "I cannot resolve a conflict",
+   "tiers": [
+    "You do not have to resolve all of them now.",
+    "State the options and who would decide (often the health-system executive).",
+    "Record it as an open issue with a decision date."
+   ]
+  }
+ ],
+ "rubric": [
+  [
+   "Stakeholder, need and ConOps concepts used correctly",
+   "Needs written as requirements; ConOps as a spec"
+  ],
+  [
+   "Needs, conflicts and ConOps scenarios agree",
+   "ConOps ignores conflicts found in the needs"
+  ],
+  [
+   "Compromises reasoned with who gives up what",
+   "Conflicts listed without resolution or owner"
+  ],
+  [
+   "ConOps readable by every stakeholder; one-minute summary works",
+   "Jargon; needs the author to explain"
+  ],
+  [
+   "Role-play used as rehearsal with stereotype checks",
+   "Role-play presented as evidence"
+  ]
+ ],
+ "skills": [
+  "req",
+  "lead",
+  "aieval",
+  "reg"
+ ]
+}

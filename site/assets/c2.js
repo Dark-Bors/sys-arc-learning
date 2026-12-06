@@ -30,4 +30,33 @@ W.vpath = el => {
   el.addEventListener('click', e => { const g = e.target.closest('g[data-s]'); if (g) { sel = g.dataset.s; draw() } });
   el.addEventListener('change', draw); draw();
 };
+/* ---------- W12: stakeholder needs in tension ---------- */
+// Teaching satisfaction functions (0-100), not survey data. Same functions as the S2 runner (py-needs).
+C.stakeSat = (p) => {   // p: hours (12-24), direct (0 roads only .. 1 direct over homes), alt (60-120 m), ratio (drones per pilot 1-10)
+  const T = 14 + 10 * (1 - p.direct);                                  // one-way minutes, teaching
+  return {
+    'Lab manager': Math.round(100 * (0.5 * (p.hours - 12) / 12 + 0.5 * Math.max(0, Math.min(1, (30 - T) / 12)))),
+    'Remote pilot': Math.round(100 * Math.max(0, 1 - (p.ratio - 1) / 7) * (p.hours > 20 ? 0.8 : 1)),
+    'Regulator': Math.round(100 * (0.6 * (1 - p.direct) + 0.4 * Math.max(0, 1 - (p.ratio - 1) / 9))),
+    'Neighbour': Math.round(100 * (0.4 * (1 - p.direct) + 0.3 * (p.alt - 60) / 60 + 0.3 * (p.hours <= 16 ? 1 : (24 - p.hours) / 8))),
+    _T: T };
+};
+W.stake = el => {
+  el.innerHTML = `<div class="row" style="flex-wrap:wrap;gap:12px;font-size:14px">
+    <label>Operating hours <b class="hv"></b><input type="range" class="h" min="12" max="24" step="2" value="16"></label>
+    <label>Route: roads only ↔ direct over homes <b class="dv"></b><input type="range" class="d" min="0" max="1" step="0.25" value="0.5"></label>
+    <label>Cruise height <b class="av"></b><input type="range" class="a" min="60" max="120" step="10" value="90"></label>
+    <label>Drones per pilot <b class="rv"></b><input type="range" class="r" min="1" max="10" step="1" value="3"></label></div>
+    <div class="sbars" style="margin-top:10px"></div><div class="readout sr"></div>
+    <div class="cap">Satisfaction scores are teaching functions that show the shape of the tensions, not survey data. Your role-play interviews replace them with real statements.</div>`;
+  function draw() {
+    const p = { hours: +$('.h', el).value, direct: +$('.d', el).value, alt: +$('.a', el).value, ratio: +$('.r', el).value };
+    $('.hv', el).textContent = p.hours + ' h/day'; $('.dv', el).textContent = Math.round(p.direct * 100) + ' % direct'; $('.av', el).textContent = p.alt + ' m'; $('.rv', el).textContent = p.ratio;
+    const s = C.stakeSat(p), names = Object.keys(s).filter(k => k[0] !== '_');
+    $('.sbars', el).innerHTML = names.map(n => `<div style="display:flex;align-items:center;gap:8px;margin:4px 0;font-size:14px"><span style="width:110px">${n}</span><span style="height:14px;width:${s[n] * 2.4}px;background:${s[n] < 40 ? 'var(--warn)' : 'var(--teal)'}"></span><b>${s[n]}</b></div>`).join('');
+    const min = Math.min(...names.map(n => s[n]));
+    $('.sr', el).innerHTML = `<div><b>${s._T.toFixed(0)} min</b>one-way flight</div><div><b>${min}</b>least satisfied</div><div><b>${names.filter(n => s[n] < 40).length}</b>below 40</div>`;
+  }
+  el.addEventListener('input', draw); draw();
+};
 })();

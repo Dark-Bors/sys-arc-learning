@@ -1,0 +1,199 @@
+{
+ "id": "c2-w12-exam",
+ "title": "Week 12 exam: stakeholders, needs and ConOps",
+ "minutes": 60,
+ "pass": 70,
+ "intro": "Ten items on stakeholder analysis, needs and the concept of operations: multiple choice, a calculation, an ordering task, an open answer, a critique of an AI-written ConOps excerpt, and a design review with a late change.",
+ "items": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "req"
+   ],
+   "stem": "Which is a need rather than a requirement?",
+   "options": [
+    "The system shall deliver within 30 min (95th percentile)",
+    "\"I need night-shift samples at the lab before morning rounds\"",
+    "The drone shall have a 2 kg payload",
+    "Verification method: test"
+   ],
+   "answer": 1,
+   "why": "Needs are in the stakeholder's words; requirements are the engineer's verifiable statements."
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "lead"
+   ],
+   "stem": "On a power/interest grid, neighbours of a new drone route usually start as:",
+   "options": [
+    "High power, high interest",
+    "Low power, high interest: keep informed, watch for growing power",
+    "Irrelevant",
+    "High power, low interest"
+   ],
+   "answer": 1,
+   "why": "They care a lot and start with little formal power, which can grow through councils or regulators."
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "req",
+    "aieval"
+   ],
+   "stem": "AI role-play of stakeholders is best used to:",
+   "options": [
+    "Replace real interviews",
+    "Rehearse interviews and generate hypotheses to check",
+    "Prove what neighbours want",
+    "Write the requirements"
+   ],
+   "answer": 1,
+   "why": "Role-play produces plausible stereotypes; treat its output as hypotheses."
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "req"
+   ],
+   "stem": "A ConOps is validated:",
+   "options": [
+    "At unit test",
+    "At the end of the V, in real operation with stakeholders",
+    "Never; it is informal",
+    "By the regulator only"
+   ],
+   "answer": 1,
+   "why": "The ConOps pairs with validation at the top right of the V."
+  },
+  {
+   "id": "q5",
+   "type": "multi",
+   "points": 2,
+   "skills": [
+    "req"
+   ],
+   "stem": "Which belong in a drone network ConOps? Select all that apply.",
+   "options": [
+    "A day-in-the-life normal scenario",
+    "Lost-link contingency from the users' point of view",
+    "Motor winding resistance",
+    "Roles and responsibilities",
+    "Stakeholder conflicts and chosen compromises"
+   ],
+   "answers": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "why": "Component details belong in design, not in the ConOps."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "points": 2,
+   "skills": [
+    "req",
+    "data"
+   ],
+   "stem": "You recorded 24 needs from AI role-play; 9 were marked as stereotypes. What is the stereotype rate in percent? (1 decimal)",
+   "answer": 37.5,
+   "tol": 0.1,
+   "unit": "%",
+   "why": "9 / 24 = 0.375 = 37.5 %."
+  },
+  {
+   "id": "q7",
+   "type": "order",
+   "points": 2,
+   "skills": [
+    "req",
+    "lead"
+   ],
+   "stem": "Put the steps from stakeholders to ConOps in order.",
+   "items": [
+    "Identify stakeholders and map power and interest",
+    "Prepare open questions per stakeholder",
+    "Interview (or role-play) and record needs in their words",
+    "Find conflicting needs",
+    "Choose compromises and who gives up what",
+    "Write the ConOps with normal and contingency scenarios"
+   ],
+   "why": "Who, how to ask, what they need, where it clashes, what you decide, how it will work."
+  },
+  {
+   "id": "q8",
+   "type": "open",
+   "points": 3,
+   "skills": [
+    "req",
+    "lead"
+   ],
+   "stem": "In 100–160 words, write the one-minute ConOps summary for the hospital board.",
+   "rubric": [
+    "States who the network serves and what it delivers",
+    "Describes a normal operation in plain words",
+    "Names the main compromise and who it affects",
+    "Mentions what happens when things go wrong",
+    "No requirements language or jargon"
+   ],
+   "model": "The network moves urgent samples and medicines between our three hospitals and the central lab by drone, day and night. A nurse requests a pickup on the ward tablet; a drone arrives at the hospital's drop point within minutes and lowers the box on a tether; the lab confirms receipt. Remote pilots supervise a few drones each from the operations centre. At night, flights follow main roads and fly higher to reduce noise over homes, which adds a few minutes to some deliveries; the lab agreed this is acceptable for night-shift samples. If a drone loses its link, it follows a pre-planned safe route home; if a drop point is blocked, the pilot holds or diverts and the ward is told. Courier backup remains for anything the drones cannot carry."
+  },
+  {
+   "id": "q9",
+   "type": "critique",
+   "points": 3,
+   "skills": [
+    "aieval",
+    "req"
+   ],
+   "stem": "An AI drafted this ConOps excerpt. Find what is wrong, why it matters and how to fix it.",
+   "artifact": "3. Operations\nThe system shall operate 24/7 with 99.99% availability.\nAll stakeholders are satisfied with the routes.\nThe drone shall autonomously handle all failures.\nNeighbours have no concerns because drones are quiet.",
+   "flaws": [
+    "Written as requirements ('shall') instead of operations in users' words",
+    "'All stakeholders are satisfied' hides real conflicts (hours, routes)",
+    "'Handle all failures' is not a scenario: no who, what, when for contingencies",
+    "Neighbour claim is an unsupported stereotype contradicted by needs",
+    "99.99% availability appears with no source or need behind it"
+   ],
+   "model": "1) A ConOps describes operations, not shall-statements; rewrite as who does what. 2) State the conflicts (lab vs neighbour on hours, regulator vs lab on routes) and the compromises. 3) Replace 'handle all failures' with named contingency scenarios and roles. 4) The neighbour claim is unsupported; cite needs. 5) Availability targets belong in requirements, traced to a need."
+  },
+  {
+   "id": "q10",
+   "type": "board",
+   "points": 4,
+   "skills": [
+    "req",
+    "lead",
+    "reg"
+   ],
+   "topic": "Design review: ConOps (Studio 12)",
+   "bring": "Your conops.md and needs-wk12.md.",
+   "stem": "Chief engineer: Which stakeholder conflict was hardest, what compromise did you write into the ConOps, and who gave up what?",
+   "turns": 4,
+   "inject_at": 1,
+   "changes": [
+    "A residents' association collected 400 signatures against night flights.",
+    "The lab now needs blood products delivered, which cannot wait for a daytime window.",
+    "The regulator says your contingency scenario for lost link must include a specific flight termination behaviour.",
+    "The pilots' union caps drones per pilot at two."
+   ],
+   "rubric": [
+    "States the conflict and compromise precisely",
+    "Traces the late change to needs and ConOps scenarios",
+    "Says which stakeholder's position changes and why",
+    "Proposes a revised compromise with its trade-off",
+    "Says what evidence or consultation comes next"
+   ]
+  }
+ ]
+}

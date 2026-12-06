@@ -1,0 +1,95 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 2 of 4 · Lesson B + Lab · 2.5 h</div>
+    <h1>From interviews to a ConOps</h1>
+    <p class="lede">You run the four stakeholder role-plays, turn what you hear into need statements, find conflicts in code, and write the three-page ConOps that week 13's requirements will trace to.</p>
+    <div class="meta"><span><b>Prereq</b> Session 1 of this week</span><span><b>Deliverable</b> docs/conops.md (3 pages) and docs/needs-wk12.md</span></div>
+    <ol class="obj"><li>Run structured stakeholder role-plays.</li><li>Record needs with IDs and stakeholders.</li><li>Detect conflicts and search for a compromise in code.</li><li>Write the ConOps with normal and contingency scenarios.</li></ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="stake"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-model" data-t="Conflicts in code"><div class="wrap col">
+  <div class="time">30 min</div>
+  <h2>Find conflicts and a fair compromise</h2>
+  <div class="runner" data-runner id="py-needs"><script type="text/plain">
+# Stakeholder needs: find conflicts and search for a compromise. Stdlib only.
+# Each need pushes one design parameter up (+1) or down (-1). Statements are from role-play interviews (examples).
+needs = [
+    ("N1", "Lab manager",  "Samples from the night shift must reach the lab before morning rounds", "hours", +1),
+    ("N2", "Lab manager",  "Urgent samples in under 30 minutes door to door",                      "direct", +1),
+    ("N3", "Remote pilot", "I cannot safely supervise more than a few drones at once",            "ratio", -1),
+    ("N4", "Regulator",    "Minimise flight over populated areas",                                 "direct", -1),
+    ("N5", "Neighbour",    "No flights over our street at night",                                  "hours", -1),
+    ("N6", "Neighbour",    "Fly higher so it is quieter",                                          "alt", +1),
+    ("N7", "Executive",    "Cost per delivery must fall as volume grows",                          "ratio", +1),
+]
+conflicts = [(a, b) for i, a in enumerate(needs) for b in needs[i + 1:] if a[3] == b[3] and a[4] != b[4]]
+print("conflicts:")
+for a, b in conflicts:
+    print(f"  {a[0]} ({a[1]}) vs {b[0]} ({b[1]}) on '{a[3]}'")
+
+# Same teaching satisfaction functions as the figure. Search the grid for the best worst-off stakeholder.
+def sat(hours, direct, alt, ratio):
+    T = 14 + 10 * (1 - direct)
+    return {"Lab manager": 100 * (0.5 * (hours - 12) / 12 + 0.5 * max(0, min(1, (30 - T) / 12))),
+            "Remote pilot": 100 * max(0, 1 - (ratio - 1) / 7) * (0.8 if hours &gt; 20 else 1),
+            "Regulator": 100 * (0.6 * (1 - direct) + 0.4 * max(0, 1 - (ratio - 1) / 9)),
+            "Neighbour": 100 * (0.4 * (1 - direct) + 0.3 * (alt - 60) / 60 + 0.3 * (1 if hours &lt;= 16 else (24 - hours) / 8))}
+best = max(((min(sat(h, d, a, r).values()), h, d, a, r)
+            for h in range(12, 25, 2) for d in (0, .25, .5, .75, 1) for a in range(60, 121, 10) for r in range(1, 11)))
+m, h, d, a, r = best
+print(f"\nbest worst-off score {m:.0f}: hours {h}, direct {d:.0%}, height {a} m, {r} drones per pilot")
+print({k: round(v) for k, v in sat(h, d, a, r).items()})
+# The ConOps should explain this compromise in words: who gives up what, and why.
+
+# Try: add a need from your own role-play, e.g. ("N8", "Lab manager", "Blood products at 2-6 C", "box", +1),
+# and see whether it conflicts with anything; then change the satisfaction functions to match what you heard.
+</script></div>
+  <p><b>What to notice.</b> Conflicts are found mechanically by parameter and direction. The compromise search maximises the worst-off stakeholder's score, a fair-minded rule, but only among the stakeholders in the model. Add the executive with a cost function and re-run: the drones-per-pilot answer changes.</p>
+  <div data-post><script type="application/json">{"title": "Searching for the fairest compromise", "format": "LinkedIn post", "hook": "A few lines of Python search my drone network's settings for the option where the least-satisfied stakeholder is best off. The answer is only as fair as the stakeholder list.", "angle": "Maximin is a useful lens; check who is included.", "show": "The runner output before and after adding the executive.", "ask": "How do you decide between stakeholders' conflicting needs?", "why": "Thoughtful, technical."}</script></div>
+</div></section>
+
+<section class="band" id="s-interview" data-t="Running the role-plays"><div class="wrap col">
+  <div class="time">30 min</div>
+  <h2>Four interviews, 15 minutes each</h2>
+  <ol>
+    <li>Prepare five open questions per stakeholder ("Walk me through what happens when…", "What would make you stop using it?").</li>
+    <li>Run the role-play prompt with specific context. Do not lead: ask, then follow up on surprises.</li>
+    <li>After each, write need statements in the person's words, with an ID and the stakeholder.</li>
+    <li>Run the audit prompt and mark each need as specific or stereotype, with a check you could do.</li>
+  </ol>
+  <div data-check><script type="application/json">{"q": "A role-play neighbour says 'all drones are dangerous'. How do you record it?", "a": "As a concern, not yet a need: 'N-x Neighbour: worried about safety of drones over homes (stereotype check: look for public survey or complaint data).' Follow up on what specifically would reassure them (heights, routes, incident reporting), which gives usable needs."}</script></div>
+  <div data-post><script type="application/json">{"title": "Five open questions per stakeholder", "format": "LinkedIn post", "hook": "For each stakeholder interview, I prepare five open questions and one rule: never lead. It works with real people and with AI role-play.", "angle": "Good elicitation is structured curiosity.", "show": "Your five questions for the remote pilot.", "ask": "What is your best requirements-interview question?", "why": "Shareable, practical."}</script></div>
+</div></section>
+
+<section class="band" id="s-lab" data-t="Lab"><div class="wrap col">
+  <div class="time">60 min</div>
+  <h2>Lab: needs and the ConOps</h2>
+  <ol>
+    <li><b>Needs.</b> In <code>docs/needs-wk12.md</code>, list at least 16 needs (4 per stakeholder) as a table: ID, stakeholder, need in their words, source (role-play / public source), specific or stereotype.</li>
+    <li><b>Conflicts.</b> Tag each need with the parameter it pushes and run the conflict code. List conflicts and the compromise you choose, with reasons.</li>
+    <li><b>ConOps.</b> Write <code>docs/conops.md</code> (about three pages) with the six sections from Session 1, a normal-operation sequence diagram and at least three contingency scenarios.</li>
+    <li>Commit: <code>docs: wk12 needs and ConOps</code>.</li>
+  </ol>
+  <div data-post><script type="application/json">{"title": "My drone network's ConOps", "format": "LinkedIn post", "hook": "Three pages: who the network serves, what each stakeholder needs, where their needs conflict and how we resolved it, and what happens on a normal day and a bad one.", "angle": "A ConOps that names its compromises is a ConOps people trust.", "show": "The table of contents and the sequence diagram.", "ask": "What do you look for first in a ConOps?", "why": "Milestone artefact."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Check yourself</h2>
+  <div data-check><script type="application/json">{"q": "Your ConOps says 'the network operates 24 hours'. Which need does that serve, which does it conflict with, and what must the ConOps add?", "a": "It serves the lab manager's night-shift need and conflicts with the neighbour's 'no night flights'. The ConOps must say how the conflict is handled: for example, night routes along roads only and higher cruise height, and how complaints are monitored."}</script></div>
+  <div data-post><script type="application/json">{"title": "Every compromise needs a sentence", "format": "LinkedIn post", "hook": "If my ConOps says '24-hour operation', it also says how the neighbours' night-time concern is handled. Unexplained compromises become complaints later.", "angle": "Write the trade-off down where people will read it.", "show": "One compromise sentence.", "ask": "Where do you document stakeholder trade-offs?", "why": "Short and useful."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>AI lens: measure the stereotype rate</h2>
+  <p>Count how many of the AI role-play needs you marked as stereotypes. Then compare with any real evidence you found (published surveys, complaint records, a conversation with a real nurse if you can). Record the rate in your AI-use log; it tells you how far to rely on role-play next time.</p>
+  <div data-prompts><script type="application/json">[{"title": "Second opinion on the ConOps", "text": "Read my concept of operations for a hospital drone delivery network (below) as each of these four people in turn: lab manager, remote pilot, aviation inspector, resident under a route. For each, give the one sentence they would object to and why. Be brief.\n\n[paste conops.md]"}]</script></div>
+  <div data-post><script type="application/json">{"title": "How stereotyped were the AI stakeholders?", "format": "LinkedIn post", "hook": "I counted how many needs from AI role-play interviews were generic stereotypes rather than specific to my drone network's context.", "angle": "Measure the limits of AI role-play instead of assuming them.", "show": "Your stereotype rate.", "ask": "Would you use AI role-play in real requirements work?", "why": "Data-backed AI reflection."}</script></div>
+</div></section>
+
