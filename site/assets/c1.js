@@ -138,4 +138,41 @@ W.complexity = el => {
   $('.ps', el).onclick = () => preset(e => e[0] === 'dispatch sw' || e[1] === 'dispatch sw');
   el.addEventListener('change', draw); draw();
 };
+/* ---------- W7: architecture decisions, sensitivity vs connectivity ---------- */
+// Same decisions and couplings as the S2 runner (py-decide). Sensitivities are teaching estimates the learner adjusts.
+C.decisions = [
+  ['D1', 'Vehicle type', 'fixed-wing / multirotor / hybrid VTOL', 5], ['D2', 'Hand-over', 'parachute / tether / land at station', 4],
+  ['D3', 'Network form', 'hub-and-spoke / point-to-point / mixed', 4], ['D4', 'Energy', 'swap battery / charge in place', 2],
+  ['D5', 'Pilot ratio', 'one pilot per drone / one pilot, many drones', 5], ['D6', 'Detect and avoid', 'onboard sensors / ground surveillance / procedures only', 4],
+  ['D7', 'Command link', 'cellular / dedicated radio / satellite', 3], ['D8', 'Payload box', 'one standard box / mission-specific boxes', 2],
+  ['D9', 'Dispatch software', 'build / buy', 2], ['D10', 'Airspace connection', 'through a USS provider / become a USS', 2]];
+C.couplings = [['D1','D2','hand-over needs hover'], ['D1','D3','range sets hub radius'], ['D1','D4','battery size and access'], ['D1','D6','sensor mass, speed'], ['D1','D7','range vs link coverage'], ['D1','D8','payload volume'],
+  ['D2','D3','station at each site'], ['D2','D8','box must survive drop or latch'], ['D3','D4','where charging happens'], ['D3','D9','dispatch model'],
+  ['D5','D6','many drones per pilot needs DAA'], ['D5','D7','link reliability per pilot'], ['D5','D9','supervision software'], ['D6','D10','airspace data as DAA input'], ['D9','D10','dispatch talks to USS']];
+W.decisions = el => {
+  const D = C.decisions, conn = id => C.couplings.filter(c => c[0] === id || c[1] === id).length;
+  el.innerHTML = `<svg viewBox="0 0 500 250" style="width:100%;max-width:560px" role="img" aria-label="Decisions by sensitivity and connectivity"></svg>
+    <details style="margin-top:6px"><summary>Adjust sensitivity estimates (1–5)</summary><div style="font-size:13px">${D.map((d, i) => `<label style="display:flex;gap:8px;align-items:center"><span style="width:150px">${d[0]} ${d[1]}</span><input type="range" min="1" max="5" step="1" value="${d[3]}" data-i="${i}" style="flex:1"><b class="sv">${d[3]}</b></label>`).join('')}</div></details>
+    <div class="dord" style="font-size:14px;margin-top:8px"></div>
+    <div style="font-size:13px;color:var(--mute);margin-top:4px">${D.map(d => `<b>${d[0]}</b> ${esc(d[1])}`).join(' · ')}</div>
+    <div class="cap">x: connectivity = number of other decisions it is coupled to. y: sensitivity = how much it moves delivery time, cost and risk (your estimate). Decide the top-right first.</div>`;
+  function draw() {
+    const s = $$('input[type=range]', el).map(r => +r.value);
+    $$('.sv', el).forEach((b, i) => b.textContent = s[i]);
+    const X = c => 40 + c * 68, Y = v => 232 - v * 42;
+    let g = `<rect x="${X(3)}" y="10" width="${X(6.4) - X(3)}" height="${Y(3) - 10}" fill="var(--warnbg)"/><text x="${X(3) + 6}" y="${Y(3) - 6}" font-size="11" fill="var(--warn)">decide first</text>
+      <line x1="40" y1="225" x2="490" y2="225" stroke="var(--mute)"/><line x1="40" y1="10" x2="40" y2="225" stroke="var(--mute)"/>
+      <text x="265" y="249" font-size="11" text-anchor="middle" fill="var(--mute)">connectivity</text><text x="14" y="120" font-size="11" fill="var(--mute)" transform="rotate(-90 14 120)" text-anchor="middle">sensitivity</text>`;
+    const grp = {};
+    D.forEach((d, i) => { const k = conn(d[0]) + ':' + s[i]; (grp[k] = grp[k] || []).push(d) });
+    Object.entries(grp).forEach(([k, ds]) => { const [c, v] = k.split(':').map(Number);
+      g += `<circle cx="${X(c)}" cy="${Y(v)}" r="5" fill="var(--teal)"/><text x="${X(c)}" y="${Y(v) - 9}" font-size="11" text-anchor="middle" fill="var(--ink)"><title>${ds.map(d => d[1] + ': ' + d[2]).join('\n')}</title>${ds.map(d => d[0]).join(', ')}</text>` });
+    [1, 2, 3, 4, 5].forEach(v => g += `<text x="34" y="${Y(v) + 4}" font-size="10" text-anchor="end" fill="var(--mute)">${v}</text>`);
+    [0, 1, 2, 3, 4, 5, 6].forEach(c => g += `<text x="${X(c)}" y="236" font-size="10" text-anchor="middle" fill="var(--mute)">${c}</text>`);
+    $('svg', el).innerHTML = g;
+    const order = D.map((d, i) => [d, s[i] * conn(d[0])]).sort((a, b) => b[1] - a[1]);
+    $('.dord', el).innerHTML = `<b>Suggested order</b> (sensitivity × connectivity): ${order.map(o => `${o[0][0]} ${esc(o[0][1])}`).join(' → ')}`;
+  }
+  el.addEventListener('input', draw); draw();
+};
 })();

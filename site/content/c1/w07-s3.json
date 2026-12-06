@@ -1,0 +1,282 @@
+{
+ "id": "c1-w07-s3",
+ "title": "Studio 7: the ten decisions that shape your network",
+ "hours": 3.5,
+ "mode": "AI as option generator: it widens, you decide",
+ "summary": "List at least ten architectural decisions for the network with real options, map their coupling, order them by sensitivity and connectivity, and record the top three as ADRs. This becomes the decision log of the C1 architecture description.",
+ "figure": "decisions",
+ "repo_path": "docs/",
+ "scenario": [
+  "The operator's board will fund a 12-month design phase. Before it does, the CTO wants to know which decisions must be made in the first three months and why.",
+  "You answer with a decision list, a coupling map and an order, plus ADRs for the first three decisions.",
+  "Sensitivity scores are your judgement; label them and give a reason for each."
+ ],
+ "inputs": [
+  {
+   "title": "From S1 and S2",
+   "list": [
+    "The ten example decisions and couplings.",
+    "Your notebook 07-decisions.ipynb.",
+    "Your week 5 concept and week 6 decomposition."
+   ]
+  },
+  {
+   "title": "Decisions your list must include",
+   "table": {
+    "head": [
+     "Decision",
+     "Why"
+    ],
+    "rows": [
+     [
+      "Vehicle type",
+      "Most coupled decision"
+     ],
+     [
+      "Hand-over (drop or land)",
+      "Sets what sits at the hospital"
+     ],
+     [
+      "Network form (hub-and-spoke or mesh)",
+      "Sets infrastructure"
+     ],
+     [
+      "Energy (battery swap or charge)",
+      "Sets hub and turnaround design"
+     ],
+     [
+      "Autonomy level / pilot ratio",
+      "Sets staffing, DAA and approval route"
+     ]
+    ]
+   }
+  }
+ ],
+ "schema_title": "Decision row (in decisions-wk07.md)",
+ "schema": "| ID | Decision | Options | Coupled to | Sensitivity (1-5) and why | Connectivity |\n|----|----------|---------|------------|---------------------------|--------------|\n| D5 | Pilot ratio | 1:1 / 1:N | D6, D7, D9 | 5: sets staffing cost and approval route | 3 |",
+ "tasks": [
+  "Write docs/decisions-wk07.md: at least 10 decisions in the table format above, each with at least two options.",
+  "Add a coupling diagram (Mermaid) and the order by sensitivity × connectivity, with a paragraph on the top three.",
+  "Enumerate your space in the notebook: total combinations, feasible count, and the effect of two decision orders. Label each rule physics, regulation or assumption.",
+  "Write docs/adr/ADR-001.md to ADR-003.md for your top three decisions, each with a Revisit if line.",
+  "Use Claude to widen options and find hidden coupling (prompts below). Log accepted and rejected suggestions in ai-use-log.md.",
+  "Write three sentences for the CTO at the top of decisions-wk07.md: what to decide in the first three months and why."
+ ],
+ "acceptance": [
+  "At least 10 decisions, each with at least two real options.",
+  "Coupling shown as a diagram and counted per decision.",
+  "Order justified by sensitivity and connectivity with reasons.",
+  "Feasible count and order comparison reported, with rules labelled.",
+  "Three ADRs with context, options, consequences and a revisit trigger.",
+  "AI suggestions logged with decisions."
+ ],
+ "ai": {
+  "encouraged": [
+   "Claude widens option lists",
+   "Claude finds missed couplings",
+   "Claude drafts an ADR for you to mark"
+  ],
+  "required": [
+   "Your decision list comes first",
+   "Every AI-added option has an example or reason",
+   "Log accepted and rejected suggestions"
+  ],
+  "forbidden": [
+   "Letting the AI set sensitivity scores",
+   "Unlabelled AI-written ADR text"
+  ]
+ },
+ "prompts": [
+  {
+   "title": "Widen the options",
+   "text": "For a hospital medical drone delivery network, here are my architectural decisions and options (below). For each decision, suggest at most two options I missed that are used or seriously proposed somewhere, and name where. Do not rank them.\n\n[paste decisions-wk07.md]"
+  },
+  {
+   "title": "CTO red-team",
+   "text": "Act as the CTO of a drone delivery operator. Here is my plan for which architectural decisions to make in the first three months (below). Which decision would you move earlier or later, and why? Which ADR is weakest? Be brief.\n\n[paste the CTO answer and ADR-001..003]"
+  }
+ ],
+ "deliverables": [
+  {
+   "file": "decisions-wk07.md",
+   "what": "CTO answer, decision table, coupling diagram, order."
+  },
+  {
+   "file": "ADR-001.md",
+   "what": "First decision record."
+  },
+  {
+   "file": "ADR-002.md",
+   "what": "Second decision record."
+  },
+  {
+   "file": "ADR-003.md",
+   "what": "Third decision record."
+  },
+  {
+   "file": "ai-use-log.md",
+   "what": "This week's AI suggestions, accepted or rejected."
+  },
+  {
+   "file": "07-decisions.ipynb",
+   "what": "Enumeration notebook (optional, helps the marker).",
+   "optional": true
+  }
+ ],
+ "checker": "spec",
+ "checks": [
+  {
+   "file": "decisions-wk07.md",
+   "re": "^\\|\\s*D\\d+",
+   "flags": "im",
+   "min": 10,
+   "ok": "At least 10 decisions are listed.",
+   "bad": "List at least 10 decisions as table rows (D1, D2 ...)."
+  },
+  {
+   "file": "decisions-wk07.md",
+   "re": "vehicle",
+   "ok": "Vehicle type is a decision.",
+   "bad": "Include the vehicle type decision."
+  },
+  {
+   "file": "decisions-wk07.md",
+   "re": "drop|land|tether|hand-?over",
+   "ok": "Hand-over is a decision.",
+   "bad": "Include the hand-over decision (drop or land)."
+  },
+  {
+   "file": "decisions-wk07.md",
+   "re": "hub|mesh",
+   "ok": "Network form is a decision.",
+   "bad": "Include the network form decision."
+  },
+  {
+   "file": "decisions-wk07.md",
+   "re": "swap|charg",
+   "ok": "Energy is a decision.",
+   "bad": "Include battery swap vs charge."
+  },
+  {
+   "file": "decisions-wk07.md",
+   "re": "autonom|pilot",
+   "ok": "Autonomy or pilot ratio is a decision.",
+   "bad": "Include the autonomy level or pilot ratio."
+  },
+  {
+   "file": "decisions-wk07.md",
+   "re": "flowchart|graph (LR|TD)",
+   "ok": "A coupling diagram is there.",
+   "bad": "Add the coupling diagram as a Mermaid flowchart."
+  },
+  {
+   "file": "decisions-wk07.md",
+   "re": "sensitiv",
+   "ok": "Sensitivity is used.",
+   "bad": "Score and explain sensitivity for each decision."
+  },
+  {
+   "file": "decisions-wk07.md",
+   "re": "physics|regulat|assum",
+   "ok": "Rules are labelled.",
+   "bad": "Label each constraint physics, regulation or assumption."
+  },
+  {
+   "file": "ADR-001.md",
+   "re": "context",
+   "ok": "ADR-001 has a context.",
+   "bad": "ADR-001 needs a Context section."
+  },
+  {
+   "file": "ADR-001.md",
+   "re": "consequence",
+   "ok": "ADR-001 has consequences.",
+   "bad": "ADR-001 needs Consequences."
+  },
+  {
+   "file": "ADR-001.md",
+   "re": "revisit",
+   "ok": "ADR-001 has a revisit trigger.",
+   "bad": "Add a 'Revisit if' line to ADR-001."
+  },
+  {
+   "file": "ADR-002.md",
+   "re": "revisit",
+   "ok": "ADR-002 has a revisit trigger.",
+   "bad": "Add a 'Revisit if' line to ADR-002."
+  },
+  {
+   "file": "ADR-003.md",
+   "re": "revisit",
+   "ok": "ADR-003 has a revisit trigger.",
+   "bad": "Add a 'Revisit if' line to ADR-003."
+  },
+  {
+   "file": "*",
+   "re": "option",
+   "min": 3,
+   "ok": "Options are discussed.",
+   "bad": "Each ADR should list its options."
+  },
+  {
+   "file": "ai-use-log.md",
+   "re": "accept|reject",
+   "ok": "AI suggestions are logged with decisions.",
+   "bad": "Log each AI suggestion as accepted or rejected."
+  }
+ ],
+ "hints": [
+  {
+   "title": "I cannot get to ten decisions",
+   "tiers": [
+    "Walk through your week 6 decomposition and ask, for each part, what is hard to change about it.",
+    "Look at interfaces too: who owns the link to the hospital lab system is a decision.",
+    "Candidates: command link, detect and avoid, payload box family, dispatch build or buy, airspace connection, maintenance model, hub ownership, weather limits policy."
+   ]
+  },
+  {
+   "title": "Everything looks highly sensitive",
+   "tiers": [
+    "Pick the metric first: delivery time, cost per delivery, or ground risk.",
+    "Ask: if I changed this decision's option, would the metric change by more than 10 %?",
+    "Force a spread: no more than three decisions may score 5."
+   ]
+  },
+  {
+   "title": "My ADR context is vague",
+   "tiers": [
+    "Context is facts and constraints, not the decision.",
+    "Name numbers with sources or label them assumptions (site distances, payload, regulation).",
+    "End the context with the question the decision answers."
+   ]
+  }
+ ],
+ "rubric": [
+  [
+   "Decisions are architectural, options real, couplings correct; rules labelled",
+   "Design details listed as decisions; single-option decisions"
+  ],
+  [
+   "List, coupling map, order and ADRs agree",
+   "ADRs contradict the order or the list"
+  ],
+  [
+   "Order justified with sensitivity and connectivity, with evidence of the enumeration",
+   "Order asserted without reasons"
+  ],
+  [
+   "CTO answer short, plain and actionable",
+   "Reader needs the tables"
+  ],
+  [
+   "AI widening logged with decisions; no AI-set scores",
+   "AI use hidden"
+  ]
+ ],
+ "skills": [
+  "arch",
+  "decide",
+  "aieval",
+  "lead"
+ ]
+}

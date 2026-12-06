@@ -376,7 +376,56 @@
      "week": 7,
      "topic": "Architecture as decisions; driving ambiguity upstream",
      "task": "List 10 architectural decisions (vehicle type, hub-and-spoke vs mesh, drop vs land, battery swap vs charge, autonomy level…) with options.",
-     "pages": []
+     "pages": [
+      {
+       "id": "c1-w07-s1",
+       "kind": "lesson",
+       "title": "Decide the expensive things first",
+       "hours": 2.5,
+       "src": "content/c1/w07-s1.html",
+       "question": "Which decisions make up my network's architecture, and in what order should I make them?",
+       "done": {
+        "s-hook": "you have changed one sensitivity estimate and seen the order change",
+        "s-decisions": "you can apply the three tests for an architectural decision",
+        "s-options": "you can write a decision with options and a constraint",
+        "s-coupling": "you can say why D1 must be decided early",
+        "s-upstream": "you can explain the 96 versus 270 comparison",
+        "s-adr": "you can name the parts of an ADR and why the revisit trigger matters",
+        "s-check": "you have answered both questions",
+        "s-ai": "you know how you will check AI-added options",
+        "s-read": "you have opened one resource"
+       }
+      },
+      {
+       "id": "c1-w07-s2",
+       "kind": "lesson",
+       "title": "Explore the decision space in code",
+       "hours": 2.5,
+       "src": "content/c1/w07-s2.html",
+       "question": "How big is my architecture space, and how much does each decision remove?",
+       "done": {
+        "s-model": "the runner has run and you can explain the two orders",
+        "s-rules": "every rule you write carries a physics, regulation or assumption label",
+        "s-lab": "your decision list, notebook and ADR-001 to 003 are committed",
+        "s-check": "you have answered both questions",
+        "s-ai": "you have marked one AI-drafted ADR"
+       }
+      },
+      {
+       "id": "c1-w07-s3",
+       "kind": "assignment",
+       "title": "Studio 7: the ten decisions that shape your network",
+       "hours": 3.5,
+       "src": "content/c1/w07-s3.json"
+      },
+      {
+       "id": "c1-w07-exam",
+       "kind": "exam",
+       "title": "Week 7 exam (S4 review)",
+       "hours": 1.5,
+       "src": "content/c1/w07-exam.json"
+      }
+     ]
     },
     {
      "week": 8,

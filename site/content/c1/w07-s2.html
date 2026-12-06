@@ -1,0 +1,117 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 2 of 4 · Lesson B + Lab · 2.5 h</div>
+    <h1>Explore the decision space in code</h1>
+    <p class="lede">You will enumerate the drone network's architecture space, apply constraints between decisions, and measure how much each decision order removes. Then you write your first three ADRs.</p>
+    <div class="meta"><span><b>Prereq</b> Session 1 of this week</span><span><b>Deliverable</b> docs/decisions-wk07.md and the first three ADRs in docs/adr/</span></div>
+    <ol class="obj"><li>Enumerate an architecture space from decisions and options.</li><li>Express couplings as constraints and count feasible architectures.</li><li>Compare decision orders by the ambiguity they remove.</li><li>Write ADRs with context, options, consequences and a revisit trigger.</li></ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="decisions"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-model" data-t="The space in Python"><div class="wrap col">
+  <div class="time">30 min</div>
+  <h2>Count the architectures</h2>
+  <p>Run it. The four rules are simplified teaching constraints, but the mechanics are those of real architecture enumeration tools.</p>
+  <div class="runner" data-runner id="py-decide"><script type="text/plain">
+# The architecture decision space of the drone network. Stdlib only.
+# Same 10 decisions and couplings as the figure. Rules are simplified teaching constraints.
+from itertools import product
+from math import log2
+
+options = {
+    "D1 vehicle":   ["fixed-wing", "multirotor", "hybrid"],
+    "D2 hand-over": ["parachute", "tether", "land"],
+    "D3 network":   ["hub", "p2p", "mixed"],
+    "D4 energy":    ["swap", "charge"],
+    "D5 pilots":    ["1:1", "1:N"],
+    "D6 DAA":       ["onboard", "ground", "procedures"],
+    "D7 link":      ["cellular", "radio", "satellite"],
+    "D8 box":       ["standard", "specific"],
+    "D9 dispatch":  ["build", "buy"],
+    "D10 airspace": ["via USS", "own USS"],
+}
+names = list(options)
+
+def feasible(a):
+    v = dict(zip(names, a))
+    if v["D1 vehicle"] == "fixed-wing" and v["D2 hand-over"] != "parachute": return False   # no hover
+    if v["D2 hand-over"] == "parachute" and v["D3 network"] == "p2p": return False         # nobody relaunches at sites
+    if v["D5 pilots"] == "1:N" and v["D6 DAA"] == "procedures": return False               # one pilot cannot watch the sky for many
+    if v["D1 vehicle"] == "fixed-wing" and v["D4 energy"] == "charge" and v["D3 network"] != "hub": return False
+    return True
+
+space = list(product(*options.values()))
+ok = [a for a in space if feasible(a)]
+print(f"all combinations: {len(space)}   feasible: {len(ok)}   ({log2(len(ok)):.1f} bits of ambiguity)")
+
+def remaining(fixed):
+    return sum(all(dict(zip(names, a))[k] == x for k, x in fixed.items()) for a in ok)
+
+# Drive ambiguity upstream: fix the most coupled, most sensitive decisions first.
+order = [("D1 vehicle", "hybrid"), ("D5 pilots", "1:N"), ("D3 network", "hub"), ("D2 hand-over", "tether")]
+fixed = {}
+for k, x in order:
+    fixed[k] = x
+    n = remaining(fixed)
+    print(f"after {k} = {x:9s} -&gt; {n:5d} architectures left ({log2(n):.1f} bits)")
+
+# Compare: decide the loosely coupled, low-impact decisions first instead.
+fixed = {}
+for k, x in [("D9 dispatch", "buy"), ("D10 airspace", "via USS"), ("D8 box", "standard"), ("D4 energy", "swap")]:
+    fixed[k] = x
+n = remaining(fixed)
+print(f"low-impact first, after 4 decisions -&gt; {n:5d} architectures left ({log2(n):.1f} bits)")
+
+# Try: delete the 1:N rule and see how the counts change;
+# or change the order so D10 comes first and compare the bits left after two decisions.
+</script></div>
+  <p><b>What to notice.</b> The constraints remove almost half the space. Fixing the upstream decisions removes far more ambiguity than fixing the same number of loosely coupled ones, because coupled decisions also prune through the constraints.</p>
+  <div data-post><script type="application/json">{"title": "Counting a drone network's architectures", "format": "LinkedIn post", "hook": "My drone network has 7,776 architecture combinations. Four simple rules cut it to 4,200, and deciding four upstream choices cut it to 96.", "angle": "Enumeration makes architecture space tangible and order measurable.", "show": "The runner output.", "ask": "Have you ever counted your system's architecture space?", "why": "Concrete numbers, reproducible code."}</script></div>
+</div></section>
+
+<section class="band" id="s-rules" data-t="Writing good constraints"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>Constraints are claims</h2>
+  <p>Every rule in <code>feasible()</code> is a claim about the world. "One pilot for many drones needs more than procedures for detect and avoid" is plausible, but it is an assumption until a regulator or a safety analysis says so. Write each rule with:</p>
+  <ul><li>the decisions it couples,</li><li>the mechanism in one line,</li><li>whether it is a law of physics, a regulation (with a source), or an assumption.</li></ul>
+  <p>Physics rules (fixed-wing cannot hover) are safe. Regulatory rules change: you will check FAA and EASA status in week 11. Assumptions should be few and visible, because each one silently removes options.</p>
+  <div data-check><script type="application/json">{"q": "The fourth rule says a fixed-wing aircraft charging in place requires hubs. Which kind of rule is it?", "a": "An assumption about operations: a fixed-wing aircraft needs launch and recovery equipment, which in this model exists only at hubs. It is not physics; a station with a catapult and recovery system could exist. Label it as an assumption."}</script></div>
+  <div data-post><script type="application/json">{"title": "Every constraint is a claim", "format": "LinkedIn post", "hook": "When I wrote rules that cut my drone network's architecture space, I labelled each one: physics, regulation or assumption. The assumptions were the ones that silently removed good options.", "angle": "Make constraint provenance visible.", "show": "Your rules table with the three labels.", "ask": "How do you keep hidden assumptions out of trade studies?", "why": "Practical rigour with a clear takeaway."}</script></div>
+</div></section>
+
+<section class="band" id="s-lab" data-t="Lab"><div class="wrap col">
+  <div class="time">70 min</div>
+  <h2>Lab: your decision list and first ADRs</h2>
+  <ol>
+    <li><b>Decision list.</b> Create <code>docs/decisions-wk07.md</code> with a table: ID, decision, options (at least two), coupled to, sensitivity (1–5) with a reason, connectivity (count). At least 10 decisions.</li>
+    <li><b>Order.</b> Sort by sensitivity × connectivity. Add the plot (screenshot from the figure, or your own) and a one-paragraph justification of the top three.</li>
+    <li><b>Enumerate.</b> Create <code>notebooks/07-decisions.ipynb</code> from the runner, using your own decisions and rules. Label every rule physics, regulation (with a source) or assumption. Record the feasible count and the effect of your decision order.</li>
+    <li><b>ADRs.</b> Write <code>docs/adr/ADR-001.md</code> to <code>ADR-003.md</code> for your top three decisions: Title, Status, Context, Options, Decision, Consequences, Revisit if. Status may be "proposed".</li>
+    <li>Commit: <code>docs: wk07 decisions and ADR-001..003</code>.</li>
+  </ol>
+  <h3>Verify</h3>
+  <ul><li>Every decision has at least two options and a sensitivity reason.</li><li>Every rule has a label.</li><li>Every ADR has a revisit trigger.</li></ul>
+  <div data-cards><script type="application/json">[{"title": "MADR: Markdown Architectural Decision Records", "note": "A fuller ADR template if you want more structure", "url": "https://adr.github.io/madr"}]</script></div>
+  <div data-post><script type="application/json">{"title": "My first three architecture decision records", "format": "LinkedIn post", "hook": "I wrote my first three ADRs for a hospital drone network: vehicle type, pilot ratio and network form. Each ends with what would make me revisit it.", "angle": "Decisions recorded in the repo outlive meetings and people.", "show": "ADR-001 in full.", "ask": "What should every ADR contain that most leave out?", "why": "Public, reviewable portfolio artefact."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Check yourself</h2>
+  <div data-check><script type="application/json">{"q": "Removing the '1:N needs DAA' rule raises the feasible count. Why might that be dangerous rather than helpful?", "a": "More options look like freedom, but if the rule reflects a real safety or regulatory limit, removing it lets infeasible architectures into the trade study, where they may even win on cost. The rule should be removed only with evidence that it is wrong."}</script></div>
+  <div data-check><script type="application/json">{"q": "What does '6.6 bits of ambiguity left' mean?", "a": "About 2 to the power 6.6, so about 96, architectures remain possible. Each bit is one halving of the space; it is a convenient way to compare how much different decision orders remove."}</script></div>
+  <div data-post><script type="application/json">{"title": "Bits of ambiguity", "format": "LinkedIn post", "hook": "I measured the ambiguity left in my drone network's architecture in bits. Deciding upstream choices first left 6.6 bits; deciding minor ones first left 8.1.", "angle": "A playful but useful measure for architecture progress.", "show": "The two numbers and what one bit means.", "ask": "How do you measure design progress before there is hardware?", "why": "Curiosity-driven; invites discussion."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>AI lens: an AI-drafted ADR, marked by you</h2>
+  <p>Give the AI your decision and options and ask for an ADR draft. Then mark it: does the context state facts with sources and assumptions with labels? Are the consequences specific to your network, or generic? Is there a revisit trigger? Rewrite anything generic in your own words before it goes into the repo.</p>
+  <div data-prompts><script type="application/json">[{"title": "Draft an ADR to critique", "text": "Draft an architecture decision record (Title, Status, Context, Options, Decision, Consequences, Revisit if) for this decision in a hospital drone delivery network: [decision and options]. My preferred option is [option]. Mark every factual claim in Context as either 'source needed' or 'assumption'. Keep it under 200 words."}]</script></div>
+  <div data-post><script type="application/json">{"title": "Marking an AI-drafted ADR", "format": "LinkedIn post", "hook": "I asked an AI to draft an architecture decision record, then marked it like a reviewer: sources, assumptions, specific consequences, revisit trigger.", "angle": "AI drafts are fine when a human owns the review.", "show": "The AI draft with your marks, side by side with your final.", "ask": "Would you accept AI-drafted design records in your team?", "why": "Shows mature AI use in engineering documentation."}</script></div>
+</div></section>
+
