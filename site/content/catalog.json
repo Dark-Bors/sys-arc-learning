@@ -321,7 +321,56 @@
      "week": 6,
      "topic": "Decomposition & managing complexity",
      "task": "Decompose the network two levels deep (fleet, hubs, UTM/airspace, dispatch software, hospital interface); compute a simple complexity metric.",
-     "pages": []
+     "pages": [
+      {
+       "id": "c1-w06-s1",
+       "kind": "lesson",
+       "title": "Ten interfaces or sixteen?",
+       "hours": 2.5,
+       "src": "content/c1/w06-s1.html",
+       "question": "How do I break the network into parts, and how do I tell whether one architecture is more complex than another?",
+       "done": {
+        "s-hook": "you have compared the two presets in the figure",
+        "s-decompose": "you can state the three decomposition rules and read the two-level tree",
+        "s-criteria": "you can say which split suits integration testing and why",
+        "s-complexity": "you can name the three kinds of complexity with a network example each",
+        "s-metric": "you can compute C from C1, C2 and C3 and explain the dispatch α catch",
+        "s-manage": "you can say where each of the four tools moves complexity",
+        "s-check": "you have answered all three questions in your own words",
+        "s-ai": "you have one AI decomposition to compare with yours",
+        "s-read": "you have opened one resource and noted one idea"
+       }
+      },
+      {
+       "id": "c1-w06-s2",
+       "kind": "lesson",
+       "title": "Score your own architecture",
+       "hours": 2.5,
+       "src": "content/c1/w06-s2.html",
+       "question": "How do I compute a complexity score for my network, and how far can I trust it?",
+       "done": {
+        "s-model": "the runner has run and you can explain why a moderate interface came out most expensive",
+        "s-limits": "you have done the break-even calculation",
+        "s-lab": "your decomposition, notebook and sensitivity check are committed",
+        "s-check": "you have answered both questions",
+        "s-ai": "any AI-written metric code passes the star and complete-graph tests"
+       }
+      },
+      {
+       "id": "c1-w06-s3",
+       "kind": "assignment",
+       "title": "Studio 6: decompose the network and measure its complexity",
+       "hours": 3.5,
+       "src": "content/c1/w06-s3.json"
+      },
+      {
+       "id": "c1-w06-exam",
+       "kind": "exam",
+       "title": "Week 6 exam (S4 review)",
+       "hours": 1.5,
+       "src": "content/c1/w06-exam.json"
+      }
+     ]
     },
     {
      "week": 7,

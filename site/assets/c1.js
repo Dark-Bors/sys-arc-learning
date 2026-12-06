@@ -90,4 +90,52 @@ W.formfn = el => {
   }
   el.addEventListener('change', draw); draw();
 };
+
+/* ---------- W6: structural complexity C = C1 + C2·C3 (Sinha & de Weck form) ---------- */
+// Same components, teaching alphas/betas and edges as the S2 runner (py-cx). Eigenvalues by Jacobi rotation.
+function symEig(M) {
+  const n = M.length, A = M.map(r => r.slice());
+  for (let sw = 0; sw < 60; sw++) {
+    let off = 0; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i !== j) off += A[i][j] ** 2;
+    if (off < 1e-18) break;
+    for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) {
+      if (Math.abs(A[p][q]) < 1e-15) continue;
+      const th = 0.5 * Math.atan2(2 * A[p][q], A[q][q] - A[p][p]), c = Math.cos(th), s = Math.sin(th);
+      for (let k = 0; k < n; k++) { const a = A[k][p], b = A[k][q]; A[k][p] = c * a - s * b; A[k][q] = s * a + c * b }
+      for (let k = 0; k < n; k++) { const a = A[p][k], b = A[q][k]; A[p][k] = c * a - s * b; A[q][k] = s * a + c * b }
+    }
+  }
+  return A.map((r, i) => r[i]);
+}
+C.symEig = symEig;
+W.complexity = el => {
+  const comp = [['drone', 5], ['battery+charger', 2], ['hub', 3], ['dispatch sw', 4], ['UTM/USS', 3], ['pilot station', 2], ['hospital station', 3], ['lab system', 2]];
+  const ix = Object.fromEntries(comp.map((c, i) => [c[0], i])), n = comp.length;
+  const E = [ // [a, b, beta, in dispatch-centred preset]
+    ['drone', 'battery+charger', .2, 1], ['drone', 'hub', .2, 1], ['drone', 'hospital station', .4, 1], ['drone', 'dispatch sw', .4, 1],
+    ['dispatch sw', 'UTM/USS', .2, 1], ['dispatch sw', 'pilot station', .2, 1], ['dispatch sw', 'hospital station', .1, 1], ['dispatch sw', 'lab system', .2, 1],
+    ['hub', 'battery+charger', .1, 1], ['hub', 'dispatch sw', .1, 1],
+    ['drone', 'UTM/USS', .4, 0], ['drone', 'pilot station', .4, 0], ['hospital station', 'lab system', .2, 0], ['pilot station', 'UTM/USS', .2, 0], ['hub', 'hospital station', .1, 0], ['drone', 'lab system', .2, 0]];
+  el.innerHTML = `<div class="row" style="gap:8px;flex-wrap:wrap"><button class="pc">Dispatch-centred</button><button class="pp">Point-to-point</button><button class="ps">Star only</button></div>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;margin-top:8px">
+    <svg viewBox="0 0 300 260" style="width:300px;max-width:100%" role="img" aria-label="Components and interfaces"></svg>
+    <div class="el" style="flex:1;min-width:220px;font-size:13px;line-height:1.5">${E.map((e, i) => `<label style="display:block;break-inside:avoid"><input type="checkbox" data-i="${i}"${e[3] ? ' checked' : ''}> ${e[0]} – ${e[1]} <span style="color:var(--mute)">β ${e[2]}</span></label>`).join('')}</div></div>
+    <div class="readout cr"></div><div class="cap">C1 = Σα (component complexity), C2 = Σβ over interfaces (both directions), C3 = graph energy / n. α (1–5) and β (0.1 simple, 0.2 moderate, 0.4 hard) are teaching estimates, not calibrated values.</div>`;
+  const P = comp.map((c, i) => [150 + 105 * Math.cos(i / n * 2 * Math.PI - Math.PI / 2), 128 + 100 * Math.sin(i / n * 2 * Math.PI - Math.PI / 2)]);
+  const boxes = () => $$('.el input', el);
+  function draw() {
+    const on = boxes().filter(b => b.checked).map(b => E[+b.dataset.i]);
+    const A = comp.map(() => Array(n).fill(0)); on.forEach(e => { A[ix[e[0]]][ix[e[1]]] = A[ix[e[1]]][ix[e[0]]] = 1 });
+    const C1 = comp.reduce((s, c) => s + c[1], 0), C2 = 2 * on.reduce((s, e) => s + e[2], 0), C3 = symEig(A).reduce((s, x) => s + Math.abs(x), 0) / n;
+    let g = on.map(e => { const a = P[ix[e[0]]], b = P[ix[e[1]]]; return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${e[2] > .3 ? 'var(--warn)' : 'var(--teal)'}" stroke-width="${1 + e[2] * 6}"/>` }).join('');
+    g += comp.map((c, i) => `<circle cx="${P[i][0]}" cy="${P[i][1]}" r="${6 + c[1] * 2}" fill="var(--paper)" stroke="var(--ink)"/><text x="${P[i][0]}" y="${P[i][1] + (P[i][1] > 128 ? 26 : -18)}" font-size="11" text-anchor="middle" fill="var(--ink)">${c[0]}</text>`).join('');
+    $('svg', el).innerHTML = g;
+    $('.cr', el).innerHTML = `<div><b>${on.length}</b>interfaces</div><div><b>${C1.toFixed(0)}</b>C1 parts</div><div><b>${C2.toFixed(2)}</b>C2 interfaces</div><div><b>${C3.toFixed(3)}</b>C3 topology</div><div><b>${(C1 + C2 * C3).toFixed(2)}</b>C total</div>`;
+  }
+  const preset = f => { boxes().forEach(b => b.checked = f(E[+b.dataset.i])); draw() };
+  $('.pc', el).onclick = () => preset(e => !!e[3]);
+  $('.pp', el).onclick = () => preset(() => true);
+  $('.ps', el).onclick = () => preset(e => e[0] === 'dispatch sw' || e[1] === 'dispatch sw');
+  el.addEventListener('change', draw); draw();
+};
 })();

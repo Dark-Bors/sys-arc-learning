@@ -1,0 +1,139 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 1 of 4 · Lesson · 2.5 h</div>
+    <h1>Ten interfaces or sixteen?</h1>
+    <p class="lede">Every network starts simple and gains interfaces one project at a time. This lesson shows how to break the network into parts you can reason about, and how to put a number on the complexity of the result so two architectures can be compared honestly.</p>
+    <div class="meta"><span><b>Prereq</b> Week 5 (function, form and concept)</span><span><b>Deliverable</b> a two-level decomposition of the network and a complexity score for two variants</span></div>
+    <ol class="obj"><li>Decompose a system two levels deep using one criterion per level.</li><li>Explain what makes a system complex: parts, interfaces and their pattern.</li><li>Compute a structural complexity metric and say what each term measures.</li><li>Choose ways to manage complexity and say where they move it.</li></ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="complexity"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-hook" data-t="Hook"><div class="wrap col">
+  <div class="time">5 min</div>
+  <h2>The integration that nobody planned</h2>
+  <p>Press <b>Dispatch-centred</b> in the figure, then <b>Point-to-point</b>. Same eight components, same jobs. In the second design, each new project added a direct link: the pilot station talks straight to the airspace service, the drone talks straight to the lab system. Each link was sensible on its own. Together they raise the complexity score by about a quarter.</p>
+  <p>Complexity rarely arrives in one decision. It accumulates, one reasonable interface at a time. An architect's job is to see it, measure it and decide where it should live.</p>
+  <div data-post><script type="application/json">{"title": "The integration nobody planned", "format": "LinkedIn post", "hook": "Each new link between subsystems looked sensible. Together, they made my drone network model about 25% more complex by a published metric.", "angle": "Complexity accumulates one reasonable interface at a time; measure it.", "show": "The two network graphs side by side with their scores (teaching estimates).", "ask": "Which interface in your system was added 'just for one project' and never removed?", "why": "Every integrator recognises this; a number makes it concrete."}</script></div>
+</div></section>
+
+<section class="band" id="s-decompose" data-t="Decomposition"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>Break it down, one criterion per level</h2>
+  <p>Decomposition is how humans handle systems too big to hold in one head. Good decompositions follow three rules:</p>
+  <ul>
+    <li><b>One criterion per level.</b> Split level 1 by function <i>or</i> by physical location <i>or</i> by supplier, not a mix. Mixed criteria create overlaps and gaps.</li>
+    <li><b>Complete and non-overlapping.</b> Every part of the level above belongs to exactly one child.</li>
+    <li><b>A handful of children.</b> Roughly five to nine per parent. Fewer hides structure; more cannot be reviewed.</li>
+  </ul>
+  <pre class="mermaid" aria-label="Two-level decomposition of the drone network">flowchart TD
+  N["Drone delivery network"] --> F["Fleet"]
+  N --> H["Hubs"]
+  N --> A["UTM / airspace"]
+  N --> S["Dispatch software"]
+  N --> I["Hospital interface"]
+  F --> F1["Aircraft"] & F2["Batteries"] & F3["Payload box"]
+  H --> H1["Launch and recovery"] & H2["Charging"] & H3["Staff and procedures"]
+  A --> A1["USS connection"] & A2["Flight authorisation"] & A3["Remote ID"]
+  S --> S1["Request intake"] & S2["Scheduling"] & S3["Monitoring"]
+  I --> I1["Station or drop point"] & I2["Lab system link"] & I3["Ward procedures"]</pre>
+  <p>This tree splits level 1 by <b>physical and organisational part</b>, which suits procurement and integration. A functional split (sense, decide, move, hand over) would suit requirements. Neither is wrong; mixing them in one level is.</p>
+  <div data-post><script type="application/json">{"title": "One criterion per level", "format": "LinkedIn post", "hook": "I decomposed a drone delivery network two levels deep. The hardest rule to keep was simple: one criterion per level.", "angle": "Mixed decomposition criteria are where gaps and overlaps hide.", "show": "The two-level tree of the network.", "ask": "Do you split your system by function, by part, or by team? Why?", "why": "Simple, visual and arguable; good for comments."}</script></div>
+</div></section>
+
+<section class="band" id="s-criteria" data-t="Choosing the split"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>Function, form or organisation?</h2>
+  <table class="stack"><thead><tr><th>Split by</th><th>Good for</th><th>Risk</th></tr></thead><tbody>
+    <tr><td>Function (sense, decide, move, hand over)</td><td>Requirements, trade studies, safety analysis</td><td>Functions often cut across parts and teams</td></tr>
+    <tr><td>Form (aircraft, hub, software, station)</td><td>Procurement, integration, test planning</td><td>Hides functions that no single part owns</td></tr>
+    <tr><td>Organisation (operator, hospital, USS provider)</td><td>Contracts, responsibilities, interfaces between companies</td><td>Bakes today's org chart into the architecture</td></tr>
+  </tbody></table>
+  <p>Systems tend to copy the communication structure of the organisations that build them (an observation known as Conway's law). In the drone network, the hardest interfaces are the ones that cross company lines: operator to USS provider, operator to hospital IT. Expect them to be your riskiest interfaces in week 14.</p>
+  <div data-check><script type="application/json">{"q": "Which split would you use to plan integration testing of the network, and why?", "a": "Split by form (physical and organisational parts), because integration testing joins real parts across real interfaces. Each interface between level-1 parts becomes an integration step. A functional split would not tell you which parts to bring together."}</script></div>
+  <div data-post><script type="application/json">{"title": "Your org chart is in your architecture", "format": "LinkedIn post", "hook": "In a drone delivery network, the riskiest interfaces are the ones that cross company lines: operator to airspace provider, operator to hospital IT.", "angle": "Systems mirror the organisations that build them; plan interfaces with that in mind.", "show": "The decomposition with company boundaries drawn on it.", "ask": "Where does your product's org chart show up in its architecture?", "why": "A familiar idea applied to a concrete system."}</script></div>
+</div></section>
+
+<section class="band" id="s-complexity" data-t="What complexity is"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>Parts, interfaces and pattern</h2>
+  <p>A system is complex when it has many parts, many interfaces, and an interconnection pattern that makes behaviour hard to predict. These are three separate things:</p>
+  <ul>
+    <li><b>Parts.</b> More components, and harder components, mean more to design and verify.</li>
+    <li><b>Interfaces.</b> Each interface is a place where assumptions meet and can disagree. Integration problems live here.</li>
+    <li><b>Pattern.</b> Ten interfaces arranged as a hub and spokes are easier to reason about than ten interfaces in loops and cross-links, because effects travel along fewer paths.</li>
+  </ul>
+  <p>Complexity is not bad in itself; a capable system needs some. The aim is to spend it where it buys value, and to stop gratuitous complexity: interfaces that exist by accident.</p>
+  <div class="why"><b>Your integration instinct, formalised.</b> You already know that a product with a clean bus is easier to debug than one where every board talks to every other. The pattern term below is how that intuition is measured.</div>
+  <div data-post><script type="application/json">{"title": "Three kinds of complexity", "format": "LinkedIn post", "hook": "Parts, interfaces and the pattern that connects them: three different kinds of complexity, and integration engineers feel all three.", "angle": "Separating them tells you which one to attack.", "show": "A three-line definition with a drone-network example for each.", "ask": "Which of the three costs you most in integration?", "why": "Clear framework with practitioner appeal."}</script></div>
+</div></section>
+
+<section class="band" id="s-metric" data-t="A complexity number"><div class="wrap col">
+  <div class="time">30 min</div>
+  <h2>Worked example: structural complexity of two architectures</h2>
+  <p>Sinha and de Weck proposed a structural complexity metric with one term for each kind of complexity:</p>
+  <p style="font-size:18px;text-align:center"><b>C = C1 + C2 · C3</b></p>
+  <ul>
+    <li><b>C1 = Σ α<sub>i</sub></b>: the sum of component complexities.</li>
+    <li><b>C2 = Σ β<sub>ij</sub> A<sub>ij</sub></b>: the sum of interface complexities over connected pairs.</li>
+    <li><b>C3 = E(A) / n</b>: the graph energy of the adjacency matrix A (the sum of the absolute values of its eigenvalues) divided by the number of components. It measures the pattern.</li>
+  </ul>
+  <p>For the network, with teaching estimates (α from 1 to 5; β = 0.1, 0.2 or 0.4 for simple, moderate or hard interfaces):</p>
+  <table class="stack"><thead><tr><th>Architecture</th><th>Interfaces</th><th>C1</th><th>C2</th><th>C3</th><th>C</th></tr></thead><tbody>
+    <tr><td>Dispatch-centred</td><td>10</td><td>24</td><td>4.20</td><td>1.165</td><td>28.89</td></tr>
+    <tr><td>Point-to-point</td><td>16</td><td>24</td><td>7.20</td><td>1.611</td><td>35.60</td></tr>
+  </tbody></table>
+  <p>For reference, on 8 components a pure star has C3 = 0.661 and a fully connected graph has C3 = 1.750. The point-to-point design sits close to "everything connected".</p>
+  <p><b>The catch.</b> Routing everything through dispatch makes the dispatch software harder. If its α rises from 4 to 7, the centred design scores 27 + 4.20 × 1.165 = 31.89: still lower than 35.60, but the gap has halved. Complexity was moved, not removed. That is usually the right trade, because complexity inside one well-owned component is easier to manage than complexity spread across company lines.</p>
+  <div class="why"><b>Use it to compare, not to judge.</b> α and β are estimates. The metric is useful for comparing variants of the same system with the same estimates, not for saying a design is "too complex" in absolute terms.</div>
+  <div data-cards><script type="application/json">[
+    {"title": "Sinha and de Weck: structural complexity metric (DETC 2013 paper)", "note": "MIT DSpace · open access PDF · the C1 + C2·C3 metric", "url": "https://dspace.mit.edu/bitstream/1721.1/114612/1/V03AT03A044-DETC2013-12013.pdf"},
+    {"title": "Matrix energy as a measure of topological complexity of a graph", "note": "arXiv · why graph energy captures the pattern term", "url": "https://arxiv.org/abs/1608.08456"}]</script></div>
+  <div data-post><script type="application/json">{"title": "Putting a number on architecture complexity", "format": "Article (600 words)", "hook": "I scored two drone network architectures with a published structural complexity metric. The point-to-point one came out about 23% more complex, but centralising moved complexity rather than removing it.", "angle": "Metrics are for comparing variants and exposing where complexity moves.", "show": "The two-row table, with α and β labelled as teaching estimates, and the α = 7 sensitivity.", "ask": "Have you ever measured complexity before choosing an architecture?", "why": "Quantitative architecture reasoning is rare in public posts; strong expert signal."}</script></div>
+</div></section>
+
+<section class="band" id="s-manage" data-t="Managing complexity"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>Where to put complexity</h2>
+  <table class="stack"><thead><tr><th>Tool</th><th>In the drone network</th><th>Where the complexity goes</th></tr></thead><tbody>
+    <tr><td>Hierarchy</td><td>Hospitals talk only to dispatch, never to drones</td><td>Into dispatch, which must handle every case</td></tr>
+    <tr><td>Modularity</td><td>Payload box as a module with one mechanical and one data interface</td><td>Into the interface definition, which must be stable</td></tr>
+    <tr><td>Standard interfaces</td><td>Use the USS provider's published interface instead of a custom link</td><td>Into conformance testing and the standard's limits</td></tr>
+    <tr><td>Abstraction</td><td>Dispatch sees "a drone available at hub 2", not motor states</td><td>Into the model behind the abstraction, which can be wrong</td></tr>
+  </tbody></table>
+  <p>Every tool moves complexity somewhere. Your question is always: where will it be cheapest to own, test and change?</p>
+  <div data-post><script type="application/json">{"title": "Complexity is moved, not removed", "format": "LinkedIn post", "hook": "Every tool for managing complexity moves it somewhere: into a hub, an interface, a standard or an abstraction. The design question is where it is cheapest to own.", "angle": "A practical lens on modularity and hierarchy.", "show": "The four-row table for the drone network.", "ask": "Where did your last 'simplification' move the complexity to?", "why": "Short, quotable and true; invites debate."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Check yourself</h2>
+  <div data-check><script type="application/json">{"q": "Two designs have the same components and the same number of interfaces, but different C3. What differs, and why does it matter?", "a": "The pattern of connections. Higher graph energy means the interfaces form more cross-links and loops, so effects travel along more paths. That makes integration and change propagation harder even with the same count."}</script></div>
+  <div data-check><script type="application/json">{"q": "A colleague says the centred design 'removes' complexity. What would you answer?", "a": "It moves complexity into the dispatch software, whose α rises. In the example the total still drops (31.89 vs 35.60 when α goes from 4 to 7), so it may be the better trade, but the dispatch software now needs stronger requirements, testing and ownership."}</script></div>
+  <div data-check><script type="application/json">{"q": "Your level 1 is: fleet, hubs, software, safety. What is wrong?", "a": "Mixed criteria. Fleet, hubs and software are parts; safety is a property that cuts across all of them. Put safety in requirements and analysis, not in the decomposition."}</script></div>
+  <div data-post><script type="application/json">{"title": "Safety is not a box in the tree", "format": "LinkedIn post", "hook": "Fleet, hubs, software, safety. One of these does not belong in a decomposition, and it is a common mistake in real projects.", "angle": "Emergent properties cut across parts; they are not parts.", "show": "The wrong and the corrected level-1 lists.", "ask": "What else do teams put in the tree that is really a property?", "why": "Quick quiz format drives comments."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>AI lens: a second decomposition to compare</h2>
+  <p>Ask the AI for an independent two-level decomposition, then compare it with yours. Where they differ, one of you used a different criterion or missed a part. Do not merge them blindly: pick one criterion and fix your tree.</p>
+  <div data-prompts><script type="application/json">[
+    {"title": "Independent decomposition", "text": "Decompose a hospital medical drone delivery network (fleet, hubs, airspace/UTM connection, dispatch software, hospital interface) two levels deep, splitting level 1 by physical and organisational part. 5 to 9 children per parent. Then list every interface between level-1 parts with a one-line description. Do not explain the method."},
+    {"title": "Challenge my alphas and betas", "text": "Here are my component complexity estimates (alpha 1-5) and interface complexity estimates (beta 0.1/0.2/0.4) for a drone delivery network (below). Which three estimates would you challenge, and what evidence would settle each? Be brief.\n\n[paste your table]"}]</script></div>
+  <p><b>Verify:</b> for every part the AI lists and you do not, decide whether it is missing, belongs at a deeper level, or is a property rather than a part. Log the decision.</p>
+  <div data-post><script type="application/json">{"title": "Two decompositions are better than one", "format": "LinkedIn post", "hook": "I compared my decomposition of a drone network with an AI's. The differences showed where I had mixed criteria, not where the AI was smarter.", "angle": "Use AI output as a comparison point that exposes your own assumptions.", "show": "A side-by-side of the two trees with differences marked.", "ask": "How do you sanity-check your own system breakdown?", "why": "Grounded AI use with a clear method."}</script></div>
+</div></section>
+
+<section class="band" id="s-read" data-t="Go deeper"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Go deeper (pick one)</h2>
+  <div data-cards><script type="application/json">[
+    {"title": "SEBoK: Complexity", "note": "Systems Engineering Body of Knowledge · kinds and sources of complexity", "url": "https://www.sebokwiki.org/wiki/Complexity"},
+    {"title": "MIT OCW 16.842 Fundamentals of Systems Engineering", "note": "Free lectures by Olivier de Weck · decomposition and complexity", "url": "https://ocw.mit.edu/courses/16-842-fundamentals-of-systems-engineering-fall-2015/"}]</script></div>
+  <div data-post><script type="application/json">{"title": "Free material on complexity I am studying", "format": "LinkedIn post", "hook": "This week's study: the SEBoK article on complexity and MIT's free systems engineering lectures, applied to a hospital drone network.", "angle": "Sharing good free sources builds trust.", "show": "One idea from your reading in one sentence.", "ask": "What is the best thing you have read on complexity?", "why": "Low effort, helpful, keeps your posting rhythm."}</script></div>
+</div></section>
+
