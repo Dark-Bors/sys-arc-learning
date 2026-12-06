@@ -39,8 +39,8 @@ Focus fields in `pages.json` (the learner finds the course hard to take in all a
 Draw structure and behaviour with Mermaid inside the lesson: `<pre class="mermaid" aria-label="what it shows">sequenceDiagram …</pre>`. The bundled library (`site/assets/vendor/`, MIT) loads only on pages with a diagram. Use block (flowchart), sequence and state diagrams for architecture views; every C1 and C2 week should have at least one. Keep the same diagram source in the learner's repo so it is versioned with the model.
 
 ## Planned for C2 (Boris approved 2026-12-06)
-- Week 13: `anchor/requirements.yaml` with IDs (SYS-REQ-001…) and tests linked to requirement IDs, plus a traceability view on the site.
-- Week 14: `templates/icd.md` (message, timing, error codes) with the N² diagram.
+- Week 13: `docs/requirements.yaml` with IDs (R01…), each traced to needs and linked to test IDs, plus a trace-gap runner (built).
+- Week 14: `templates/icd.md` (messages, timing, error codes, verification) with the N² diagram and interface risk ranking (built).
 - Week 15: a fault matrix for the fleet simulator (link loss, brownout, clock drift, timeouts) and a hidden fault-injection test suite.
 - Week 16: `templates/fmea.md` next to SORA.
 

@@ -83,4 +83,42 @@ W.reqlint = el => {
   $('.ex', el).onchange = () => { ta.value = $('.ex', el).value; draw() };
   ta.addEventListener('input', draw); ta.value = EX[0]; draw();
 };
+/* ---------- W14: N-squared chart with interface risk ranking ---------- */
+// Same elements, flows and scores as the S1 runner (py-n2). Scores are teaching judgements.
+C.n2Elems = ['Drone', 'Hub', 'Dispatch', 'Pilot stn', 'USS', 'Hospital'];
+C.n2Flows = [ // from, to, what, type, complexity, novelty, criticality, organisations, standard exists
+  ['Drone', 'Pilot stn', 'telemetry, health, video', 'info', 2, 2, 3, 1, 1], ['Pilot stn', 'Drone', 'commands, route upload, abort', 'info', 2, 2, 3, 1, 1],
+  ['Drone', 'Hub', 'returned drone, used battery, flight log', 'matter', 1, 1, 2, 1, 0], ['Hub', 'Drone', 'charged battery, loaded box', 'energy', 2, 2, 2, 1, 0],
+  ['Dispatch', 'Hub', 'mission order: drone, box, departure time', 'info', 1, 2, 2, 1, 0], ['Hub', 'Dispatch', 'drone and battery availability', 'info', 1, 2, 2, 1, 0],
+  ['Dispatch', 'Pilot stn', 'mission plan and route', 'info', 2, 2, 3, 1, 0], ['Pilot stn', 'Dispatch', 'mission status', 'info', 1, 1, 2, 1, 0],
+  ['Dispatch', 'USS', 'operational intent (planned volume, times)', 'info', 2, 3, 2, 3, 1], ['USS', 'Dispatch', 'intent accepted or rejected, constraints', 'info', 2, 3, 3, 3, 1],
+  ['Pilot stn', 'USS', 'position reports for conformance', 'info', 2, 3, 2, 3, 1], ['Hospital', 'Dispatch', 'delivery request with priority', 'info', 2, 2, 2, 3, 0],
+  ['Dispatch', 'Hospital', 'ETA and arrival notice', 'info', 1, 2, 2, 3, 0], ['Drone', 'Hospital', 'box hand-over at the landing station', 'mechanical', 3, 3, 3, 2, 0],
+  ['Hospital', 'Drone', 'pad clear signal, landing guidance', 'info', 2, 3, 3, 2, 0]];
+C.n2Risk = (f, std) => f[4] * (std && f[8] ? 1 : f[5]) * f[6] * f[7];
+W.n2 = el => {
+  const E = C.n2Elems, F = C.n2Flows, n = E.length, s = 52, o = 70;
+  el.innerHTML = `<label style="font-size:14px"><input type="checkbox" class="std"> Adopt published standards where they exist (USS, pilot link)</label>
+    <svg viewBox="0 0 ${o + n * s + 6} ${o + n * s + 6}" style="width:100%;max-width:420px" role="img" aria-label="N-squared chart"></svg>
+    <div class="n2note" style="font-size:14px;min-height:3em"></div><ol class="n2top" style="font-size:14px;margin:6px 0 0 18px"></ol>
+    <div class="cap">Row = producer, column = consumer: read a cell as "row sends to column". Colour = risk score (complexity × novelty × criticality × organisations), teaching judgements on a 1 to 3 scale. Click a cell.</div>`;
+  let sel = F[13];
+  function draw() {
+    const std = $('.std', el).checked, rk = F.map(f => [C.n2Risk(f, std), f]).sort((a, b) => b[0] - a[0]);
+    let g = '';
+    E.forEach((e, i) => { g += `<text x="${o - 6}" y="${o + i * s + s / 2 + 4}" font-size="11" text-anchor="end">${e}</text><text x="${o + i * s + 14}" y="${o - 6}" font-size="11" text-anchor="start" transform="rotate(-40 ${o + i * s + 14} ${o - 6})">${e}</text>` });
+    E.forEach((a, i) => E.forEach((b, j) => {
+      const x = o + j * s, y = o + i * s, f = F.find(f => f[0] === a && f[1] === b);
+      if (i === j) { g += `<rect x="${x}" y="${y}" width="${s - 2}" height="${s - 2}" fill="var(--ink)"/>`; return }
+      if (!f) { g += `<rect x="${x}" y="${y}" width="${s - 2}" height="${s - 2}" fill="var(--paper)" stroke="var(--rule)"/>`; return }
+      const r = C.n2Risk(f, std), hot = r >= 36 ? 'var(--warn)' : r >= 12 ? '#e9b949' : 'var(--teal)';
+      g += `<g data-f="${F.indexOf(f)}" style="cursor:pointer"><rect x="${x}" y="${y}" width="${s - 2}" height="${s - 2}" fill="${hot}" stroke="${f === sel ? 'var(--ink)' : 'none'}" stroke-width="3"/><text x="${x + s / 2 - 1}" y="${y + s / 2 + 4}" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">${r}</text></g>`;
+    }));
+    $('svg', el).innerHTML = g;
+    $('.n2note', el).innerHTML = `<b>${esc(sel[0])} → ${esc(sel[1])}</b> (${sel[3]}): ${esc(sel[2])}. Complexity ${sel[4]} × novelty ${std && sel[8] ? '1 (standard)' : sel[5]} × criticality ${sel[6]} × organisations ${sel[7]} = <b>${C.n2Risk(sel, std)}</b>.`;
+    $('.n2top', el).innerHTML = rk.slice(0, 5).map(([r, f]) => `<li>${r}: ${esc(f[0])} → ${esc(f[1])}, ${esc(f[2])}</li>`).join('');
+  }
+  el.addEventListener('click', e => { const g = e.target.closest('g[data-f]'); if (g) { sel = F[+g.dataset.f]; draw() } });
+  el.addEventListener('change', draw); draw();
+};
 })();

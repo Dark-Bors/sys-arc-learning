@@ -1,0 +1,136 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 2 of 4 · Lesson B + Lab · 2.5 h</div>
+    <h1>Write the contract: ICDs and contract checks</h1>
+    <p class="lede">An N² cell says that something crosses. An Interface Control Document says exactly what: every field with its unit and reference, the timing, the error codes and how each will be verified. This session writes ICDs for your two riskiest interfaces and checks both sides against them.</p>
+    <div class="meta"><span><b>Prereq</b> Session 1 (your N² chart and top 5)</span><span><b>Deliverable</b> Two ICDs from templates/icd.md and a contract check that runs</span></div>
+    <ol class="obj"><li>Write an ICD with messages, units, references, timing and error codes.</li><li>Find mismatches between producer and consumer definitions with a contract check.</li><li>Control interface changes with versions and two-owner approval.</li><li>Test an AI ICD reviewer with seeded mismatches.</li></ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="n2"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-icd" data-t="Anatomy of an ICD"><div class="wrap col">
+  <div class="time">30 min</div>
+  <h2>What an ICD must pin down</h2>
+  <p>The course template is <code>templates/icd.md</code> in your repo. Its sections, and the question each answers:</p>
+  <table class="stack"><thead><tr><th>Section</th><th>Answers</th></tr></thead><tbody>
+  <tr><td>Header</td><td>Who owns each side, which N² cell, risk rank, requirements traced, standard used</td></tr>
+  <tr><td>Functional description</td><td>What the consumer may rely on, written as "shall" statements</td></tr>
+  <tr><td>Physical and electrical</td><td>Dimensions, tolerances, connectors, power (for the box hand-over)</td></tr>
+  <tr><td>Messages</td><td>Every field with type, unit, range, <b>reference frame</b> and whether it is required</td></tr>
+  <tr><td>Timing</td><td>Rate or trigger, maximum latency, what the consumer does when a message is late</td></tr>
+  <tr><td>Error codes</td><td>Malformed, out of range, timeout, version mismatch: producer and consumer actions for each</td></tr>
+  <tr><td>Safety and security</td><td>Which hazards involve this interface; authentication; behaviour on loss</td></tr>
+  <tr><td>Verification</td><td>A test ID for fields, timing and each error code</td></tr>
+  <tr><td>Change log</td><td>Version, change, and approval from both owners</td></tr>
+  </tbody></table>
+  <p>The two most common gaps are the reference frame and the late-message behaviour. "Altitude, metres" is incomplete: above what? Above the take-off point, above mean sea level and above the WGS-84 ellipsoid can differ by tens to hundreds of metres. And a consumer that does not say what it does after a missed message will do something nobody chose.</p>
+  <div data-cards><script type="application/json">[{"title": "NASA SE Handbook 6.3: Interface Management", "note": "Interface control documents and how interface changes are approved.", "url": "https://www.nasa.gov/reference/6-3-interface-management/"}, {"title": "Mars Climate Orbiter: likely cause of loss (JPL, 1999)", "note": "English and metric units mixed across a team interface.", "url": "https://www.jpl.nasa.gov/news/mars-climate-orbiter-team-finds-likely-cause-of-loss/"}]</script></div>
+  <div data-check><script type="application/json">{"q": "Your ICD for Pilot station to USS says \"position report, 1 Hz\". What is missing for the consumer?", "a": "Field list with units and references (especially altitude datum and time base), the maximum latency, and what the USS does if reports stop: after how long it treats the flight as non-conforming, and what it tells other operators."}</script></div>
+  <div data-post><script type="application/json">{"title": "Altitude above what?", "format": "LinkedIn post", "hook": "\"Altitude, metres\" is not a field definition. Above take-off, above sea level or above the ellipsoid can differ by tens to hundreds of metres. My drone network ICDs now name the reference for every field.", "angle": "Reference frames are where interfaces break.", "show": "One message table from your ICD.", "ask": "What is the most expensive unit or frame mistake you have seen?", "why": "Concrete, technical, shareable."}</script></div>
+</div></section>
+
+<section class="band" id="s-contract" data-t="Contract checks"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>Check both sides against the contract</h2>
+  <p>Each team's unit tests check their side against their own understanding. A <b>contract check</b> compares what the producer sends with what the consumer expects, field by field. The runner does it for the position report from the pilot station to the USS, written by two teams.</p>
+  <div class="runner" data-runner id="py-icd"><script type="text/plain">
+# Contract check for one interface: what the producer sends vs what the consumer expects. Stdlib only.
+# Pilot station -&gt; USS position report. Both definitions are TEACHING EXAMPLES written by two teams.
+producer = {   # what the pilot-station team implemented
+    "time":     {"unit": "s since boot", "rate_hz": 1},
+    "lat":      {"unit": "deg", "rate_hz": 1},
+    "lon":      {"unit": "deg", "rate_hz": 1},
+    "alt":      {"unit": "m", "ref": "above take-off point", "rate_hz": 1},
+    "speed":    {"unit": "m/s", "rate_hz": 1},
+    "heading":  {"unit": "deg", "ref": "true north", "rate_hz": 1},
+}
+consumer = {   # what the USS team's interface expects
+    "time":     {"unit": "UTC ISO 8601", "rate_hz": 1},
+    "lat":      {"unit": "deg", "rate_hz": 1},
+    "lon":      {"unit": "deg", "rate_hz": 1},
+    "alt":      {"unit": "m", "ref": "WGS-84 ellipsoid", "rate_hz": 1},
+    "speed":    {"unit": "m/s", "rate_hz": 1},
+    "heading":  {"unit": "deg", "ref": "true north", "rate_hz": 1},
+    "op_id":    {"unit": "id", "rate_hz": 1},          # which operational intent this flight belongs to
+}
+
+problems = []
+for field, want in consumer.items():
+    have = producer.get(field)
+    if have is None:
+        problems.append(f"{field}: consumer needs it, producer does not send it"); continue
+    for key in ("unit", "ref", "rate_hz"):
+        if want.get(key) != have.get(key):
+            problems.append(f"{field}: {key} differs (producer {have.get(key)!r}, consumer {want.get(key)!r})")
+for field in producer:
+    if field not in consumer: problems.append(f"{field}: producer sends it, nobody reads it")
+
+print(f"{len(consumer)} fields expected, {len(producer)} sent, {len(problems)} mismatches")
+for p in problems: print("  MISMATCH", p)
+
+# An altitude 'above take-off point' read as 'above the ellipsoid' is wrong by the take-off site's
+# ellipsoid height: often tens to hundreds of metres. Both teams' unit tests pass; only the contract check fails.
+# Try: fix the producer so the check is clean; then seed 3 new mismatches (feet, local time, 0.5 Hz)
+# and see whether an AI reviewer reading both tables finds all of them.
+</script></div>
+  <p>Three mismatches, and none would show in either team's own tests: a time base that is "seconds since boot" on one side and UTC on the other, an altitude reference that differs, and a field the USS needs that nobody sends. In a real programme the definitions live in machine-readable form (an OpenAPI file, a message definition file) and the contract check runs in CI on both repos. The open-source InterUSS project, for example, publishes OpenAPI interface definitions for the ASTM UTM standards it implements.</p>
+  <div data-cards><script type="application/json">[{"title": "InterUSS DSS (GitHub)", "note": "Open-source implementation of the Discovery and Synchronization Service for ASTM F3411 (Remote ID) and F3548 (USS interoperability), with OpenAPI definitions.", "url": "https://github.com/interuss/dss"}, {"title": "ASTM F3548-21 (optional, paid)", "note": "UTM USS interoperability specification: the standard behind the USS interfaces in your chart.", "url": "https://store.astm.org/f3548-21.html"}]</script></div>
+  <div data-check><script type="application/json">{"q": "Both teams say \"our tests pass\". Why is that not evidence the interface works?", "a": "Each tested against its own reading of the interface. Only a test against the shared contract, or an integration test with both sides, checks that the two readings agree."}</script></div>
+  <div data-post><script type="application/json">{"title": "Both teams' tests passed; the contract check did not", "format": "LinkedIn post", "hook": "I wrote a 30-line contract check for one interface of my drone network. It found three mismatches that neither side's unit tests could see.", "angle": "Contract tests close the gap between teams.", "show": "The runner output.", "ask": "Do you run contract tests between teams?", "why": "Shows hands-on integration skill."}</script></div>
+</div></section>
+
+<section class="band" id="s-lab" data-t="Lab"><div class="wrap col">
+  <div class="time">45 min</div>
+  <h2>Lab: N², risk ranking and two ICDs</h2>
+  <ol>
+    <li><b>Chart.</b> Write <code>docs/n2-wk14.csv</code> with one row per interface: from, to, what, type, complexity, novelty, criticality, organisations, standard. Use your own elements if they differ from the runner's, and add any interface your week 12 ConOps implies.</li>
+    <li><b>Rank.</b> Adapt the S1 runner to read your CSV, print the chart and the top 5 with and without standards. Put the chart in your repo as Mermaid too.</li>
+    <li><b>Write two ICDs</b> from <code>templates/icd.md</code> for your two highest-risk interfaces, in <code>docs/icd/</code>. At least one must be an information interface with a full message table.</li>
+    <li><b>Contract check.</b> Write the producer's and consumer's view of one message as data, as in the S2 runner, and make the check pass; keep a failing example in the notebook to show it works.</li>
+    <li><b>Seed and test the AI reviewer</b> (AI lens below): plant five mismatches, record how many the AI finds.</li>
+    <li>Commit: <code>arch: wk14 N2 chart, interface risk, ICDs</code>.</li>
+  </ol>
+  <div data-post><script type="application/json">{"title": "An N² chart and two ICDs in a repo", "format": "LinkedIn post", "hook": "This week my drone network got an N² chart in CSV, a ranked list of its riskiest interfaces, and two interface control documents written from a template.", "angle": "Interface management as code.", "show": "The repo tree and one ICD header.", "ask": "Where do you keep your ICDs?", "why": "Concrete artefact with a template others can reuse."}</script></div>
+</div></section>
+
+<section class="band" id="s-change" data-t="Interface change control"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>An interface changes; who has to know?</h2>
+  <p>Most interface damage happens after the ICD is signed, when one side changes. Three rules keep it under control:</p>
+  <ul><li><b>Version every ICD</b> and put the version in the message or connection itself, so a mismatch is detected at run time (error code "version mismatch") and not in the field.</li>
+  <li><b>Classify the change.</b> Adding an optional field is backward compatible; renaming a field or changing a unit or reference is breaking. Breaking changes need both owners to approve and a planned switch-over.</li>
+  <li><b>Trace it.</b> The ICD lists the requirements it serves (week 13). A change to the interface is a change to those requirements' verification: re-run their tests.</li></ul>
+  <pre class="mermaid" aria-label="Interface change sequence">sequenceDiagram
+  participant P as Producer owner
+  participant C as Consumer owner
+  participant R as Repo (ICD + contract test)
+  P->>R: propose ICD v1.1 (change log, compatibility class)
+  R-->>C: review request
+  C->>R: approve or ask for changes
+  R->>R: contract test on both sides
+  P->>C: agree switch-over date
+  Note over P,C: breaking change: both versions accepted during switch-over</pre>
+  <div data-check><script type="application/json">{"q": "The USS team wants to change altitude from \"above take-off point\" to \"above WGS-84 ellipsoid\". Compatible or breaking, and what do you do?", "a": "Breaking: same field name and unit, different meaning, so old producers would send wrong values silently. Bump the major version, put the version in the message, get both owners to approve, run the contract test on both sides, and plan a switch-over with a version check that rejects mismatches."}</script></div>
+  <div data-post><script type="application/json">{"title": "The silent breaking change", "format": "LinkedIn post", "hook": "Same field name, same unit, different reference: the most dangerous interface change is the one that still parses.", "angle": "Version and classify every interface change.", "show": "The compatibility rules and the sequence diagram.", "ask": "How does your team catch silent breaking changes?", "why": "Practical lesson with broad appeal."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>Check yourself</h2>
+  <div data-check><script type="application/json">{"q": "List four things every message field in an ICD needs.", "a": "Type, unit, range, reference frame or meaning (and whether it is required). Time fields also need the time base and whether it is time of measurement or of sending."}</script></div>
+  <div data-check><script type="application/json">{"q": "What should the \"timing\" section say about a late message, and why?", "a": "The maximum latency and the consumer's action when it is exceeded (hold, degrade, alert, abort). Without it, the consumer's behaviour on a late or lost message is whatever the code happens to do."}</script></div>
+  <div data-post><script type="application/json">{"title": "Four things every ICD field needs", "format": "LinkedIn post", "hook": "Type, unit, range and reference frame: my checklist for every field in the ICDs of my drone network.", "angle": "Small discipline, large payoff.", "show": "One message table.", "ask": "What would you add to the checklist?", "why": "Quick, useful tip."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>AI lens: seed the mismatches, then measure</h2>
+  <p>An AI can review two interface definitions and list mismatches. To know whether it is any good, use the trick from mutation testing: <b>plant</b> mismatches you know about, then count how many it finds. Plant five, of different kinds: a unit (feet for metres), a reference (altitude datum), a time base (local time), a rate (0.5 Hz for 1 Hz) and a missing field. Recall on seeded mismatches = found / 5. Also count false alarms. Run it twice; if the answers differ, note it.</p>
+  <div data-prompts><script type="application/json">[{"title": "Review two interface definitions", "text": "Below are two definitions of the same message: what the producer sends and what the consumer expects. List every mismatch as one JSON object per line: {\"field\": ..., \"kind\": one of [unit, reference, time base, rate, missing field, extra field, type, range], \"producer\": ..., \"consumer\": ..., \"why it matters\": ...}. List nothing that is not a mismatch. No other text.\n\nPRODUCER:\n[paste]\n\nCONSUMER:\n[paste]"}]</script></div>
+  <div data-post><script type="application/json">{"title": "I planted five interface bugs for an AI to find", "format": "LinkedIn post", "hook": "I seeded five known mismatches into two interface definitions from my drone network and counted how many an AI reviewer found.", "angle": "Seeded defects make AI review measurable.", "show": "Found, missed, false alarms.", "ask": "How do you test your test tools?", "why": "Original, measured AI evaluation."}</script></div>
+</div></section>
+

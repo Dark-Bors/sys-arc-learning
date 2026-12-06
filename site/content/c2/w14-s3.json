@@ -1,0 +1,295 @@
+{
+ "id": "c2-w14-s3",
+ "title": "Studio 14: the network's interfaces, ranked and contracted",
+ "hours": 3.5,
+ "mode": "AI as interface finder and ICD reviewer, tested with seeded mismatches",
+ "summary": "Build the N² chart of drone, hub, dispatch, pilot station, USS and hospital; rank every interface by risk and name the five riskiest with an owner on each side. Write ICDs for the top two from templates/icd.md, and measure an AI ICD reviewer on mismatches you planted.",
+ "figure": "n2",
+ "repo_path": "docs/",
+ "scenario": [
+  "Integration starts in eight weeks. The programme manager asks you which interfaces will hurt, who owns them, and what is written down.",
+  "The hospital's facilities team and the USS provider each want one document describing what you expect from them.",
+  "You have one afternoon: chart, rank, contract the top two, and say how far an AI reviewer can be trusted on ICDs."
+ ],
+ "inputs": [
+  {
+   "title": "From S1 and S2",
+   "list": [
+    "The N² runner and the risk scoring table.",
+    "templates/icd.md and the contract-check runner.",
+    "Your week 12 ConOps and week 13 requirements.yaml."
+   ]
+  },
+  {
+   "title": "Scoring (1 to 3 each)",
+   "table": {
+    "head": [
+     "Factor",
+     "1",
+     "3"
+    ],
+    "rows": [
+     [
+      "Complexity",
+      "one message, one direction",
+      "many messages, states, tolerances"
+     ],
+     [
+      "Novelty",
+      "standard exists, done before",
+      "new to us and the industry"
+     ],
+     [
+      "Criticality",
+      "inconvenience",
+      "can hurt someone or lose a sample"
+     ],
+     [
+      "Organisations",
+      "same team",
+      "another company"
+     ]
+    ]
+   }
+  }
+ ],
+ "schema_title": "First lines of n2-wk14.csv",
+ "schema": "from,to,what,type,complexity,novelty,criticality,organisations,standard,owner_from,owner_to\nDispatch,USS,operational intent,info,2,3,2,3,yes,Dispatch lead,USS provider\nDrone,Hospital,box hand-over at landing station,mechanical,3,3,3,2,no,Vehicle lead,Hospital facilities",
+ "tasks": [
+  "Write docs/n2-wk14.csv: every interface between the six elements (at least 12), scored, with an owner for each side.",
+  "Run your ranking script and write docs/interface-risk-wk14.md: the chart (Mermaid or table), the top 5 with and without standards, and for each of the top 5 the dominant factor and one action to lower it.",
+  "Write docs/icd/ICD-01.md and docs/icd/ICD-02.md from templates/icd.md for your two riskiest interfaces. At least one has a full message table with units and references, timing and error codes.",
+  "Trace each ICD to requirement IDs from requirements.yaml; add any interface requirement that was missing.",
+  "Seed five mismatches into a copy of one ICD's message definition, run an AI reviewer, and write docs/icd-ai-seeded-wk14.md: found, missed, false alarms, and how you would use it.",
+  "Log AI use in ai-use-log.md."
+ ],
+ "acceptance": [
+  "At least 12 interfaces, each scored and with two owners.",
+  "Top 5 named, with the dominant factor and an action each.",
+  "Two ICDs with units, references, timing, error codes and verification.",
+  "ICDs trace to requirements.",
+  "Seeded-mismatch result with counts and a usage rule.",
+  "AI use logged."
+ ],
+ "ai": {
+  "encouraged": [
+   "Claude extracts interfaces from your ConOps",
+   "Claude drafts ICD message tables",
+   "Claude reviews two definitions for mismatches"
+  ],
+  "required": [
+   "Compare AI-found interfaces with your own chart",
+   "Measure the reviewer on seeded mismatches you planted"
+  ],
+  "forbidden": [
+   "ICDs whose fields have no unit or reference",
+   "Reporting AI review quality without seeded test cases"
+  ]
+ },
+ "prompts": [
+  {
+   "title": "Extract interfaces from a ConOps",
+   "text": "List every interface this ConOps implies between Drone, Hub, Dispatch, Pilot station, USS and Hospital site: from, to, what crosses, type, and the sentence that implies it. List interfaces the text does not support separately as \"suggested\".\n\n[paste ConOps]"
+  },
+  {
+   "title": "Review two interface definitions",
+   "text": "Below are the producer's and consumer's definitions of the same message. List every mismatch as one JSON object per line: {\"field\", \"kind\" (unit, reference, time base, rate, missing field, extra field, type, range), \"producer\", \"consumer\", \"why it matters\"}. Nothing else.\n\nPRODUCER:\n[paste]\n\nCONSUMER:\n[paste]"
+  }
+ ],
+ "deliverables": [
+  {
+   "file": "n2-wk14.csv",
+   "what": "All interfaces, scored, with owners."
+  },
+  {
+   "file": "interface-risk-wk14.md",
+   "what": "Chart, top 5, actions."
+  },
+  {
+   "file": "ICD-01.md",
+   "what": "ICD for the riskiest interface (docs/icd/)."
+  },
+  {
+   "file": "ICD-02.md",
+   "what": "ICD for the second riskiest (docs/icd/)."
+  },
+  {
+   "file": "icd-ai-seeded-wk14.md",
+   "what": "Seeded-mismatch test of the AI reviewer."
+  },
+  {
+   "file": "ai-use-log.md",
+   "what": "AI use this week."
+  }
+ ],
+ "checker": "spec",
+ "checks": [
+  {
+   "file": "n2-wk14.csv",
+   "csv": {
+    "min_rows": 12,
+    "cols": [
+     "from",
+     "to",
+     "what",
+     "type",
+     "complexity",
+     "novelty",
+     "criticality",
+     "organisations",
+     "owner_from",
+     "owner_to"
+    ]
+   },
+   "ok": "At least 12 scored interfaces with owners.",
+   "bad": "List at least 12 interfaces with scores and an owner on each side."
+  },
+  {
+   "file": "interface-risk-wk14.md",
+   "re": "top\\s*5|top five",
+   "ok": "The top 5 are named.",
+   "bad": "Name the top 5 interfaces."
+  },
+  {
+   "file": "interface-risk-wk14.md",
+   "re": "standard",
+   "ok": "The effect of standards is discussed.",
+   "bad": "Show the ranking with and without published standards."
+  },
+  {
+   "file": "interface-risk-wk14.md",
+   "re": "action|mitigat|reduce|lower",
+   "min": 3,
+   "ok": "Actions to lower risk are given.",
+   "bad": "Give one action per top-5 interface to lower its risk."
+  },
+  {
+   "file": "ICD-01.md",
+   "re": "^\\|\\s*\\w+\\s*\\|[^|\\n]*\\|\\s*(m|s|deg|m/s|kg|V|A|Hz|UTC|ms|mm|N)\\b",
+   "flags": "im",
+   "min": 3,
+   "ok": "ICD-01 message fields carry units.",
+   "bad": "ICD-01: give every message field a unit (m, s, deg, UTC ...)."
+  },
+  {
+   "file": "*",
+   "re": "WGS-?84|ellipsoid|above (mean )?sea level|AMSL|MSL|AGL|above take-?off|reference",
+   "ok": "Reference frames are stated.",
+   "bad": "State the reference frame of position and altitude fields."
+  },
+  {
+   "file": "ICD-01.md",
+   "re": "latency|timeout",
+   "ok": "ICD-01 has timing and timeout behaviour.",
+   "bad": "ICD-01: give maximum latency and what the consumer does when it is exceeded."
+  },
+  {
+   "file": "ICD-01.md",
+   "re": "\\bE0\\d\\b|error code",
+   "min": 3,
+   "ok": "ICD-01 has error codes.",
+   "bad": "ICD-01: define error codes with producer and consumer actions."
+  },
+  {
+   "file": "ICD-02.md",
+   "re": "^##\\s*\\d+\\.",
+   "flags": "im",
+   "min": 8,
+   "ok": "ICD-02 follows the template.",
+   "bad": "ICD-02: use all sections of templates/icd.md."
+  },
+  {
+   "file": "*",
+   "re": "\\bR\\d{2,3}\\b",
+   "min": 4,
+   "ok": "ICDs trace to requirement IDs.",
+   "bad": "Trace each ICD to requirement IDs (R07 ...)."
+  },
+  {
+   "file": "*",
+   "re": "\\bTBD\\b",
+   "max": 0,
+   "advisory": true,
+   "ok": "No TBDs.",
+   "bad": "TBD found: use TBR with an estimate and an owner."
+  },
+  {
+   "file": "icd-ai-seeded-wk14.md",
+   "re": "seed|plant",
+   "ok": "Seeded mismatches are described.",
+   "bad": "Describe the five mismatches you planted."
+  },
+  {
+   "file": "icd-ai-seeded-wk14.md",
+   "re": "\\b[0-5]\\s*(/|of|out of)\\s*5\\b",
+   "ok": "The result is counted out of 5.",
+   "bad": "Report how many of the 5 seeded mismatches the AI found (e.g. 4/5)."
+  },
+  {
+   "file": "icd-ai-seeded-wk14.md",
+   "re": "false (alarm|positive)",
+   "ok": "False alarms are counted.",
+   "bad": "Count false alarms too."
+  },
+  {
+   "file": "ai-use-log.md",
+   "re": "ICD|interface",
+   "ok": "AI use is logged.",
+   "bad": "Log this week's AI use."
+  }
+ ],
+ "hints": [
+  {
+   "title": "I cannot decide the scores",
+   "tiers": [
+    "Score relative to each other, not absolutely: which is the most complex interface? Give it 3.",
+    "Novelty: ask whether anyone in the industry has a standard for it. USS interfaces have ASTM standards; a hospital landing pad has none you can buy.",
+    "Disagreeing with yourself is fine: write the reason in a comment column."
+   ]
+  },
+  {
+   "title": "My top 5 has ties",
+   "tiers": [
+    "Ties are expected with ordinal scores.",
+    "Break ties by criticality, then by the number of organisations.",
+    "Say in the report that the score is ordinal and the order within a tie is a judgement."
+   ]
+  },
+  {
+   "title": "The box hand-over ICD feels like it has no messages",
+   "tiers": [
+    "Mechanical interfaces still have a definition: dimensions, tolerances, loads, latch states.",
+    "There is also an information side: pad clear, box released, box received. Those are messages.",
+    "Write one table for the physical part and one for the signals."
+   ]
+  }
+ ],
+ "rubric": [
+  [
+   "Interfaces complete and scored with reasons; ICD fields fully defined",
+   "Missing interfaces; fields without units or references"
+  ],
+  [
+   "CSV, ranking, ICDs and requirements agree",
+   "Ranking does not match the CSV; ICDs not traced"
+  ],
+  [
+   "Top-5 actions address the dominant factor; standards effect explained",
+   "Ranking without interpretation"
+  ],
+  [
+   "A programme manager could act on the report",
+   "Needs you in the room to be understood"
+  ],
+  [
+   "AI found interfaces and reviewed ICDs, measured on seeded cases",
+   "AI output accepted unmeasured"
+  ]
+ ],
+ "skills": [
+  "arch",
+  "req",
+  "aieval",
+  "cm"
+ ]
+}

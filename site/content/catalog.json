@@ -769,7 +769,56 @@
      "week": 14,
      "topic": "Interfaces & N² diagrams",
      "task": "N² of drone ↔ hub ↔ dispatch ↔ UTM ↔ hospital; flag 5 highest-risk interfaces.",
-     "pages": []
+     "pages": [
+      {
+       "id": "c2-w14-s1",
+       "kind": "lesson",
+       "title": "Interfaces: where integration fails",
+       "hours": 2.5,
+       "src": "content/c2/w14-s1.html",
+       "question": "Where will my network fail in integration, and which interfaces deserve a contract?",
+       "done": {
+        "s-hook": "you have clicked the reddest cells",
+        "s-what": "you can classify an interface by what crosses",
+        "s-n2": "you can read an N² cell with the clockwise convention",
+        "s-example": "you have run the N² runner and compared top 5 lists",
+        "s-risk": "you can explain each risk factor",
+        "s-own": "you can name owners for cross-boundary interfaces",
+        "s-check": "you can name the top 5 and their dominant factors",
+        "s-ai": "you have the interface-extraction prompt ready"
+       }
+      },
+      {
+       "id": "c2-w14-s2",
+       "kind": "lesson",
+       "title": "Write the contract: ICDs and contract checks",
+       "hours": 2.5,
+       "src": "content/c2/w14-s2.html",
+       "question": "What must an ICD pin down, and how do I check both sides against it?",
+       "done": {
+        "s-icd": "you can list the sections of an ICD",
+        "s-contract": "you have run the contract check",
+        "s-lab": "N² CSV, ranking and two ICDs are committed",
+        "s-change": "you can classify an interface change",
+        "s-check": "you can list what every field needs",
+        "s-ai": "you have seeded five mismatches for the AI reviewer"
+       }
+      },
+      {
+       "id": "c2-w14-s3",
+       "kind": "assignment",
+       "title": "Studio 14: the network's interfaces, ranked and contracted",
+       "hours": 3.5,
+       "src": "content/c2/w14-s3.json"
+      },
+      {
+       "id": "c2-w14-exam",
+       "kind": "exam",
+       "title": "Week 14 exam (S4 review)",
+       "hours": 1.5,
+       "src": "content/c2/w14-exam.json"
+      }
+     ]
     },
     {
      "week": 15,
