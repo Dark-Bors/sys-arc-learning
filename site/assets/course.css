@@ -236,3 +236,5 @@ section.off{display:none}
 .checkin .cklab{display:block;margin:10px 0;font-weight:500}.checkin textarea{width:100%;margin-top:4px}
 .ckfb .ok{color:var(--ok)}.mute{color:var(--mute)}
 .nowsub{font-weight:600;margin:0 0 8px}
+pre.mermaid{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:14px;text-align:center;overflow-x:auto;font-size:14px}pre.mermaid.mmfail{text-align:left;white-space:pre-wrap;font-family:"JetBrains Mono",monospace}
+.item.board .stem::before{content:"Design review board · ";color:var(--warn);font-weight:600}

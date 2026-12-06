@@ -39,6 +39,18 @@
         busy[0] += env.now - t_asg
     if t_req &gt;= cfg.warmup_h * 60:         # warm-up filters on REQUEST time
         out.append(Record(hospital, t_req, t_asg, t_del))</code></pre>
+  <p>The same mission as a sequence diagram. Diagrams like this are written as text (Mermaid), so they live in Git next to the code and change in the same commit.</p>
+<pre class="mermaid" aria-label="Sequence diagram of one delivery mission">sequenceDiagram
+  participant H as Hospital (demand)
+  participant P as Drone pool
+  participant D as Drone
+  H->>P: request (t_request)
+  Note over P: waits in queue if no drone is free
+  P->>D: assign (t_assigned)
+  D->>D: load 3 min
+  D->>H: fly out d/v, drop 2 min (t_delivered)
+  D->>D: fly back d/v, swap battery 4 min
+  D->>P: release (only now is the drone free)</pre>
   <p>Three design decisions, each an assumption you will revisit:</p>
   <ul>
     <li>The drone is held for the <b>whole mission</b>. Release it at drop time and the model is wrong in a way that never crashes.</li>

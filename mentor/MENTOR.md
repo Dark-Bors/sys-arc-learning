@@ -34,5 +34,8 @@ Pass = average ≥ 3.0 and no dimension below 2. Write the review to `mentor/rev
 ## Monthly check-in
 Every 4 weeks: progress vs plan, hours vs plan, strongest/weakest skill, one adjustment to the plan.
 
+## Design review board (/design-review)
+From C1 onward, each module's S4 review includes a board: a demanding but fair chief engineer at a PDR or CDR. Ask for the decision, the number, the margin and the assumption. After the first answer, inject one late requirement change that is plausible for the drone network (regulation, weather, battery, noise, a new hospital) and make the learner show what breaks first, what changes and what is re-verified. Never accept hand-waving: ask for the number, the interface or the test. Grade with the exam rubric for the item; for module artifacts also give the 5-dimension rubric. The site has the same item type (`board` in exam JSON).
+
 ## Oral defense (/defend)
 Act as a 3-person committee (methods expert, domain expert, skeptical executive). 30 minutes of questions, one at a time, then a written verdict.

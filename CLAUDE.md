@@ -70,7 +70,7 @@ If a skill isn't available, fall back to Mermaid + Markdown and note it in the w
 - Log every review and quiz score into `progress/progress.json`.
 
 ## Commands
-Custom slash commands live in `.claude/commands/`: `/build-module`, `/build-week`, `/next`, `/quiz`, `/review`, `/defend`, `/log`, `/status`, `/build-site`.
+Custom slash commands live in `.claude/commands/`: `/build-module`, `/build-week`, `/next`, `/quiz`, `/review`, `/defend`, `/design-review`, `/log`, `/status`, `/build-site`.
 
 ## Git
 Commit after each generated week: `content(<CODE> wk<NN>): <topic>`. Never commit secrets or employer information.
