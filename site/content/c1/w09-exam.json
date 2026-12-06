@@ -1,0 +1,198 @@
+{
+ "id": "c1-w09-exam",
+ "title": "Week 9 exam: DSM, modularity and change propagation",
+ "minutes": 60,
+ "pass": 70,
+ "intro": "Ten items on design structure matrices, modules and change propagation: multiple choice, a propagation calculation, an ordering task, an open answer, a critique of an AI-drafted DSM analysis, and a design review with a late change.",
+ "items": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "arch"
+   ],
+   "stem": "With the course convention (row is affected by column), a mark in row 'battery', column 'propulsion' means:",
+   "options": [
+    "The battery affects propulsion",
+    "A change in propulsion may force a change in the battery",
+    "They are in the same module",
+    "The battery is a driver"
+   ],
+   "answer": 1,
+   "why": "Rows are inputs: the battery row lists what the battery is affected by."
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "arch"
+   ],
+   "stem": "A part whose row has marks from three different modules is best described as:",
+   "options": [
+    "A driver",
+    "An integrative (bus) element",
+    "An absorber",
+    "An orphan"
+   ],
+   "answer": 1,
+   "why": "It connects several modules; contain it with standard interfaces."
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "arch",
+    "decide"
+   ],
+   "stem": "The cheapest place to add a standard interface is usually where a change would otherwise cross into parts that are:",
+   "options": [
+    "Light",
+    "Few and owned by you",
+    "Numerous, expensive to change or owned by others",
+    "Software"
+   ],
+   "answer": 2,
+   "why": "Shield the parts that are costly to change, such as hospital stations at many sites."
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "arch"
+   ],
+   "stem": "Adding margin to the propulsion system mainly:",
+   "options": [
+    "Turns it from a change multiplier into an absorber",
+    "Removes it from the DSM",
+    "Makes the battery a driver",
+    "Has no effect on propagation"
+   ],
+   "answer": 0,
+   "why": "Margin weakens the links leaving propulsion, so it passes on less change."
+  },
+  {
+   "id": "q5",
+   "type": "multi",
+   "points": 2,
+   "skills": [
+    "arch"
+   ],
+   "stem": "Which are costs of modularity? Select all that apply.",
+   "options": [
+    "Interface overhead (connectors, protocols, documents)",
+    "Extra mass and volume at boundaries",
+    "Easier upgrades",
+    "Early commitment to interface definitions",
+    "Parallel development"
+   ],
+   "answers": [
+    0,
+    1,
+    3
+   ],
+   "why": "Upgrades and parallel development are benefits."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "points": 2,
+   "skills": [
+    "arch",
+    "data"
+   ],
+   "stem": "Part C depends on A (link likelihood 0.5) and on B (0.4). A has changed for certain (1.0); B changes with likelihood 0.5. Using P = 1 − Π(1 − P_input × L), what is the likelihood that C changes? (2 decimals)",
+   "answer": 0.6,
+   "tol": 0.01,
+   "unit": "",
+   "why": "1 − (1 − 1.0 × 0.5)(1 − 0.5 × 0.4) = 1 − 0.5 × 0.8 = 0.60."
+  },
+  {
+   "id": "q7",
+   "type": "order",
+   "points": 2,
+   "skills": [
+    "arch",
+    "data"
+   ],
+   "stem": "Put the DSM analysis steps in order.",
+   "items": [
+    "List components from the decomposition",
+    "List direct dependencies with mechanism and likelihood",
+    "Build the DSM",
+    "Reorder and cluster into modules",
+    "Trace propagation of the change you care about",
+    "Choose and test a containment measure"
+   ],
+   "why": "Data first, structure next, then the change question and the fix."
+  },
+  {
+   "id": "q8",
+   "type": "open",
+   "points": 3,
+   "skills": [
+    "arch",
+    "lead"
+   ],
+   "stem": "In 100–160 words, tell the engineering lead what a larger payload box will change and how you would contain such changes in future.",
+   "rubric": [
+    "Names the most likely affected parts with numbers labelled as estimates",
+    "Explains the path to the hospital stations",
+    "Proposes a containment measure (standard interface or margin) with before and after",
+    "States the trade-off of the measure",
+    "Plain language"
+   ],
+   "model": "A larger payload box will almost certainly need more thrust and probably a larger battery and airframe changes; on our estimates propulsion is 0.8 likely to change, the airframe 0.66 and the battery about 0.5. The surprise is the hospitals: because the landing stations are built around today's airframe and box, about 0.7 likely need changes too, at every site. I propose a standard landing and payload interface: a fixed latch, footprint and data connection that every future box and airframe must meet. With it, the stations' likelihood drops to about 0.15. It costs some mass and design freedom on the aircraft, and we must get the interface right early. These are estimates; we should confirm the station dependency with one hospital's facilities team."
+  },
+  {
+   "id": "q9",
+   "type": "critique",
+   "points": 3,
+   "skills": [
+    "aieval",
+    "arch"
+   ],
+   "stem": "An AI produced this DSM analysis. Find what is wrong, why it matters and how to fix it.",
+   "artifact": "DSM: 10 parts, 62 marks (every pair that seemed related).\nClustering: 1 module containing all parts (best modularity).\nPropagation: payload change affects all parts with likelihood 1.0.\nConclusion: the system is fully integral; modularity is impossible.\nLikelihoods: all set to 1.0 for simplicity.",
+   "flaws": [
+    "62 marks of 90 possible means indirect effects drawn as direct dependencies",
+    "No mechanisms given for marks",
+    "All likelihoods 1.0 makes propagation meaningless (everything changes)",
+    "One module containing everything is not a clustering result worth reporting",
+    "The conclusion follows from the modelling choices, not from the system"
+   ],
+   "model": "1) The DSM is overfilled; keep only direct dependencies with a mechanism. 2) Likelihoods of 1.0 everywhere guarantee that every change reaches every part, so the propagation result is an artefact. 3) A single module is what you get from an overconnected graph, not evidence that modularity is impossible. 4) The conclusion is circular. Fix: rebuild with direct dependencies, mechanisms and graded likelihoods, cluster, then test a standard interface."
+  },
+  {
+   "id": "q10",
+   "type": "board",
+   "points": 4,
+   "skills": [
+    "arch",
+    "decide",
+    "lead"
+   ],
+   "topic": "Design review: modules and change containment (Studio 9)",
+   "bring": "Your dsm-wk09.md.",
+   "stem": "Chief engineer: Show me your modules and the payload-change trace. Which part worries you most, and what is your containment measure?",
+   "turns": 4,
+   "inject_at": 1,
+   "changes": [
+    "The battery supplier changes cell format next year, affecting pack shape.",
+    "Hospitals will own and maintain the landing stations, under their own procurement.",
+    "A new detect-and-avoid sensor, 300 g heavier, becomes mandatory for your operations.",
+    "The lab now also wants a cold box that needs power from the aircraft."
+   ],
+   "rubric": [
+    "States modules and the top propagation results precisely",
+    "Traces the late change through the DSM to the parts it reaches",
+    "Says whether the containment measure still works",
+    "Proposes an additional interface or margin with its trade-off",
+    "Says what to re-run or confirm"
+   ]
+  }
+ ]
+}

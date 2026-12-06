@@ -211,4 +211,34 @@ W.morph = el => {
     draw() };
   draw();
 };
+/* ---------- W9: component DSM, clustering and change propagation ---------- */
+// Same components, likelihoods and propagation rule as the S2 runner (py-dsm). Teaching estimates.
+W.dsm = el => {
+  const parts = ['dispatch sw', 'payload box', 'hub charger', 'flight ctrl', 'battery', 'landing stn', 'airframe', 'C2 radio', 'propulsion', 'DAA sensor'];
+  const mods = [['payload box', 'airframe', 'propulsion', 'battery'], ['flight ctrl', 'C2 radio', 'DAA sensor'], ['hub charger', 'landing stn', 'dispatch sw']];
+  const L0 = [['payload box', 'airframe', .6], ['payload box', 'propulsion', .7], ['payload box', 'landing stn', .5], ['airframe', 'propulsion', .5], ['airframe', 'flight ctrl', .3], ['airframe', 'landing stn', .4],
+    ['propulsion', 'battery', .6], ['propulsion', 'flight ctrl', .4], ['battery', 'hub charger', .6], ['battery', 'airframe', .3], ['battery', 'landing stn', .3], ['flight ctrl', 'dispatch sw', .2], ['flight ctrl', 'C2 radio', .2],
+    ['C2 radio', 'dispatch sw', .3], ['DAA sensor', 'flight ctrl', .5], ['DAA sensor', 'airframe', .3], ['DAA sensor', 'battery', .2], ['landing stn', 'dispatch sw', .2], ['hub charger', 'dispatch sw', .1], ['dispatch sw', 'landing stn', .1]];
+  el.innerHTML = `<div class="row" style="gap:12px;flex-wrap:wrap;font-size:14px"><label>Change starts in <select class="st">${parts.map(p => `<option${p === 'payload box' ? ' selected' : ''}>${p}</option>`).join('')}</select></label>
+    <label><input type="checkbox" class="cl"> Cluster into modules</label><label><input type="checkbox" class="sd"> Standard landing interface (station no longer depends on airframe or payload box)</label></div>
+    <div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:8px"><div class="grid" style="overflow:auto"></div><div class="prop" style="flex:1;min-width:220px;font-size:13px"></div></div>
+    <div class="cap">Read a row as "this part is affected by changes in the column part". Bars: likelihood each part must change, combined over paths up to 4 steps, assuming paths are independent. Likelihoods are teaching estimates.</div>`;
+  function draw() {
+    const std = $('.sd', el).checked, L = L0.filter(e => !(std && e[1] === 'landing stn' && (e[0] === 'airframe' || e[0] === 'payload box')));
+    const order = $('.cl', el).checked ? mods.flat() : parts, start = $('.st', el).value, has = (a, b) => L.some(e => e[0] === a && e[1] === b);
+    const mOf = c => mods.findIndex(m => m.includes(c)), cs = 22;
+    let g = `<svg width="${110 + cs * 10}" height="${70 + cs * 10}" style="font:11px Inter" role="img" aria-label="Design structure matrix">`;
+    order.forEach((c, j) => g += `<text transform="translate(${110 + j * cs + 15} 66) rotate(-60)" fill="var(--mute)">${c}</text>`);
+    order.forEach((a, i) => { g += `<text x="104" y="${70 + i * cs + 15}" text-anchor="end" fill="var(--ink)">${a}</text>`;
+      order.forEach((b, j) => { const inMod = $('.cl', el).checked && mOf(a) === mOf(b);
+        g += `<rect x="${110 + j * cs}" y="${70 + i * cs}" width="${cs - 1}" height="${cs - 1}" fill="${a === b ? 'var(--ink)' : inMod ? 'var(--tealbg)' : 'var(--paper)'}" stroke="var(--rule)"/>`;
+        if (has(b, a)) g += `<circle cx="${110 + j * cs + cs / 2}" cy="${70 + i * cs + cs / 2}" r="5" fill="${inMod ? 'var(--teal)' : 'var(--warn)'}"/>` }) });
+    $('.grid', el).innerHTML = g + '</svg>';
+    let P = Object.fromEntries(parts.map(c => [c, c === start ? 1 : 0]));
+    for (let s = 0; s < 4; s++) P = Object.fromEntries(parts.map(b => [b, b === start ? 1 : 1 - L.filter(e => e[1] === b).reduce((q, e) => q * (1 - P[e[0]] * e[2]), 1)]));
+    const rows = parts.filter(c => c !== start).sort((a, b) => P[b] - P[a]);
+    $('.prop', el).innerHTML = `<b>If ${esc(start)} changes:</b>` + rows.map(c => `<div style="display:flex;align-items:center;gap:6px;margin:3px 0"><span style="width:90px">${c}</span><span style="height:10px;width:${Math.round(P[c] * 140)}px;background:${P[c] > .5 ? 'var(--warn)' : 'var(--teal)'}"></span><span>${P[c].toFixed(2)}</span></div>`).join('');
+  }
+  el.addEventListener('change', draw); draw();
+};
 })();

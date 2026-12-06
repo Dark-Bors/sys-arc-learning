@@ -417,6 +417,55 @@
     "hours": 1.5,
     "src": "content/c1/w08-exam.json"
    }
+  ],
+  "9": [
+   {
+    "id": "c1-w09-s1",
+    "kind": "lesson",
+    "title": "A heavier payload changes the hospital roof",
+    "hours": 2.5,
+    "src": "content/c1/w09-s1.html",
+    "question": "Which parts of my network depend on each other, how should I group them, and how far will a change travel?",
+    "done": {
+     "s-hook": "you have toggled the standard interface and seen the station's number drop",
+     "s-dsm": "you can read a DSM row and name four kinds of DSM",
+     "s-cluster": "you can explain why the landing station is an integrative element",
+     "s-modularity": "you can give two benefits and two costs of modularity",
+     "s-propagation": "you can compute one propagation step and explain multipliers and absorbers",
+     "s-check": "you have answered both questions",
+     "s-ai": "you can state the mechanism test for AI-drafted marks",
+     "s-read": "you have opened one resource"
+    }
+   },
+   {
+    "id": "c1-w09-s2",
+    "kind": "lesson",
+    "title": "Cluster and trace in code",
+    "hours": 2.5,
+    "src": "content/c1/w09-s2.html",
+    "question": "How do I build, cluster and test my own DSM?",
+    "done": {
+     "s-model": "the runner has run and you can explain why reordering matters",
+     "s-nx": "you have run NetworkX locally and compared its modules with yours",
+     "s-lab": "your DSM notebook and dsm-wk09.md are committed",
+     "s-check": "you can spot a driver in a DSM",
+     "s-ai": "AI-written clustering code passes the two-block test"
+    }
+   },
+   {
+    "id": "c1-w09-s3",
+    "kind": "assignment",
+    "title": "Studio 9: modules, and where a payload change stops",
+    "hours": 3.5,
+    "src": "content/c1/w09-s3.json"
+   },
+   {
+    "id": "c1-w09-exam",
+    "kind": "exam",
+    "title": "Week 9 exam (S4 review)",
+    "hours": 1.5,
+    "src": "content/c1/w09-exam.json"
+   }
   ]
  }
 }
