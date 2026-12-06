@@ -6,5 +6,5 @@ Generate week $ARGUMENTS (week number 1–52).
 4. Build on previous weeks' artifacts; reference them by path.
 5. Include the module's AI lens in S1 and a verification step for any AI use.
 6. Verify every URL and fact by web search; compute every number in code; mark anything unverifiable [UNVERIFIED].
-7. Run the lab code, register the pages in site/content/pages.json, run python3 tools/build_catalog.py, and smoke-test every new page in a browser (no console errors, runners run, widgets respond, checker accepts a good submission).
+7. Run the lab code, register the pages in site/content/pages.json (with `question`, `done` per section and `optional` for missions, see templates/interactive/README.md), run python3 tools/build_catalog.py, and smoke-test every new page in a browser (no console errors, runners run, widgets respond, checker accepts a good submission).
 8. Publish the changed site files to the course artifact; commit: content(<CODE> wk<NN>): <topic>. Ask the learner before pushing.

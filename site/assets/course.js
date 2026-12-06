@@ -216,7 +216,7 @@ const topNav = C.topNav = function (active) {
 function home() {
   topNav('home');
   const now = C.weekNow(), m0 = C.cat.modules;
-  const weekState = n => { for (const m of m0) for (const w of m.weeks) if (w.week === n) { const ps = w.pages || []; const graded = ps.filter(p => G.get(p.id)).length; return { ps, done: ps.length && graded === ps.filter(p => ['exam', 'assignment', 'drill'].includes(p.kind)).length && graded > 0, m } } return { ps: [] } };
+  const weekState = n => { for (const m of m0) for (const w of m.weeks) if (w.week === n) { const ps = w.pages || []; const graded = ps.filter(p => !p.optional && G.get(p.id)).length; return { ps, done: ps.length && graded === ps.filter(p => !p.optional && ['exam', 'assignment', 'drill'].includes(p.kind)).length && graded > 0, m } } return { ps: [] } };
   let cells = '';
   for (let n = 1; n <= 52; n++) { const s = weekState(n); cells += `<a class="wk${s.ps.length ? ' ready' : ''}${s.done ? ' done' : ''}${n === now ? ' now' : ''}" href="#mod-${s.m?.code.toLowerCase()}" title="Week ${n}">${n}</a>` }
   const grades = Object.values(G.all), avg = grades.length ? grades.reduce((a, g) => a + g.pct, 0) / grades.length : null;
@@ -239,7 +239,7 @@ function modView(code) {
     <h1>${esc(m.title)}</h1><p class="lede">${esc(m.goal)}</p>
     <div class="why"><b>AI lens.</b> ${esc(m.ai_lens)}</div>
     <p><b>Module artifact:</b> ${esc(m.artifact)}</p></div></header>
-  <section class="band"><div class="wrap"><div class="weeks">${m.weeks.map(w => `<div class="week"><div class="kicker">Week ${w.week}</div><h3>${esc(w.topic)}</h3><p style="margin:0">${esc(w.task)}</p><div class="sess">${(w.pages && w.pages.length) ? w.pages.map(p => { const g = G.get(p.id); return `<a href="#${p.id}" class="${g ? 'graded' : ''}"><span>${esc(kindName[p.kind] || p.kind)}${p.hours ? ' · ' + p.hours + ' h' : ''}</span><small>${esc(p.title)}</small>${g ? `<small>${C.pct(g.best)} best</small>` : ''}</a>` }).join('') : '<span>Content is built one module ahead of you</span>'}</div></div>`).join('')}</div></div></section>`;
+  <section class="band"><div class="wrap"><div class="weeks">${m.weeks.map(w => `<div class="week"><div class="kicker">Week ${w.week}</div><h3>${esc(w.topic)}</h3><p style="margin:0">${esc(w.task)}</p><div class="sess">${(w.pages && w.pages.length) ? w.pages.map(p => { const g = G.get(p.id); return `<a href="#${p.id}" class="${g ? 'graded' : ''}"><span>${esc(kindName[p.kind] || p.kind)}${p.hours ? ' · ' + p.hours + ' h' : ''}${p.optional ? ' · optional' : ''}</span><small>${esc(p.title)}</small>${g ? `<small>${C.pct(g.best)} best</small>` : ''}</a>` }).join('') : '<span>Content is built one module ahead of you</span>'}</div></div>`).join('')}</div></div></section>`;
 }
 function gradebook() {
   topNav('grades');
@@ -272,6 +272,7 @@ async function pageView(id) {
     else if (p.kind === 'drill') { const d = await C.fetchJSON(p.src); C.drill(main(), d, f, crumb) }
     else { const html = await C.fetchText(p.src); main().innerHTML = html.replace('<!--crumb-->', crumb); C.hydrate(main(), id) }
     document.title = p.title + ' · ' + m.code;
+    C.emit('page', f);
     // prev / next
     const flat = C.cat.modules.flatMap(mm => mm.weeks.flatMap(ww => ww.pages || [])), i = flat.findIndex(x => x.id === id);
     const nav = document.createElement('div'); nav.className = 'band'; nav.innerHTML = `<div class="wrap row" style="justify-content:space-between">${i > 0 ? `<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#${flat[i - 1].id}">← ${esc(flat[i - 1].title)}</a>` : '<span></span>'}${i < flat.length - 1 ? `<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#${flat[i + 1].id}">${esc(flat[i + 1].title)} →</a>` : ''}</div>`;

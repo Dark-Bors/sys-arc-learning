@@ -6,14 +6,35 @@
     "kind": "lesson",
     "title": "Every number needs a history",
     "hours": 2.5,
-    "src": "content/f0/w01-s1.html"
+    "src": "content/f0/w01-s1.html",
+    "question": "How do I make every number in my work traceable and rerunnable?",
+    "done": {
+     "s-hook": "you can say in one sentence why the untraceable spreadsheet is a risk",
+     "s-forms": "you can say what goes in a module, a notebook and a test",
+     "s-state": "you have made the notebook figure give a wrong answer and know why",
+     "s-git": "you can name the four places a file can be and the command that moves it between each",
+     "s-data": "the haversine runner has run and you know why the query can drop hospitals",
+     "s-example": "you have picked your anchor region and run the scoring sensitivity",
+     "s-watch": "you have watched one video or read one page from the list",
+     "s-check": "you have answered all three questions in your own words",
+     "s-ai": "you have copied one prompt and written down how you will check its answer"
+    }
    },
    {
     "id": "f0-w01-s2",
     "kind": "lesson",
     "title": "Tests are the specification",
     "hours": 2.5,
-    "src": "content/f0/w01-s2.html"
+    "src": "content/f0/w01-s2.html",
+    "question": "How do tests turn a requirement into something I can check?",
+    "done": {
+     "s-tests": "the tests runner has run and you can point to the requirement each test checks",
+     "s-pandas": "you can name the five pandas moves without looking",
+     "s-hav": "you got about 18.1 km by hand and see why the flat estimate (24.8 km) is wrong",
+     "s-lab": "tests pass, your region's hospitals are loaded, and restart-and-run-all works",
+     "s-check": "you have answered both questions in your own words",
+     "s-ai": "you know the rule: test first, then let the AI write the code"
+    }
    },
    {
     "id": "f0-w01-s3",
@@ -36,14 +57,34 @@
     "kind": "lesson",
     "title": "Calibrate the instrument before you trust it",
     "hours": 2.5,
-    "src": "content/f0/w02-s1.html"
+    "src": "content/f0/w02-s1.html",
+    "question": "When can I trust an answer from an LLM, and how would I measure it?",
+    "done": {
+     "s-hook": "you can say why a confident answer with a section number can still be wrong",
+     "s-llm": "you can name the five failure modes and where each comes from",
+     "s-rag": "you have found a question the BM25 explorer gets wrong, and know why",
+     "s-agents": "you can say what an agent gains and what it costs in predictability",
+     "s-eval": "you can describe an eval as a test protocol: inputs, expected answers, pass criteria",
+     "s-reg": "you know which FAA and EASA rules apply today and which are only proposed",
+     "s-example": "the decision runner has run and you agree or disagree with its verdict",
+     "s-check": "you have answered all three questions in your own words",
+     "s-ai": "you have compared an answer with and without sources"
+    }
    },
    {
     "id": "f0-w02-s2",
     "kind": "lesson",
     "title": "The prompt is a specification",
     "hours": 2.5,
-    "src": "content/f0/w02-s2.html"
+    "src": "content/f0/w02-s2.html",
+    "question": "How do I write a prompt that behaves like a specification?",
+    "done": {
+     "s-prompt": "the grading runner has run and you can tie each prompt rule to a failure it prevents",
+     "s-api": "you know where the API key lives and why it never goes in Git",
+     "s-lab": "the full evaluation has run and every failure has a code (R, H, C, M, O or A)",
+     "s-check": "you have answered both questions in your own words",
+     "s-ai": "you have one thing to watch for when the AI grades its own work"
+    }
    },
    {
     "id": "f0-w02-s3",
@@ -66,14 +107,32 @@
     "kind": "lesson",
     "title": "Averages hide queues",
     "hours": 2.5,
-    "src": "content/f0/w03-s1.html"
+    "src": "content/f0/w03-s1.html",
+    "question": "How many drones does a hospital network need, and how do I know the model is right?",
+    "done": {
+     "s-hook": "you have written down your own guess before seeing any numbers",
+     "s-des": "the DES runner has run and you can name its entities, resources and events",
+     "s-laws": "you can compute utilisation and use Little's law on one example",
+     "s-run": "you have used the fleet simulator to find where waiting starts to climb",
+     "s-vv": "you can say the difference between verification and validation in one line each",
+     "s-example": "you got the worked numbers yourself and know where the formula breaks",
+     "s-ai": "you know the four rules for pairing with an AI on code"
+    }
    },
    {
     "id": "f0-w03-s2",
     "kind": "lesson",
     "title": "A test that can't fail isn't evidence",
     "hours": 2.5,
-    "src": "content/f0/w03-s2.html"
+    "src": "content/f0/w03-s2.html",
+    "question": "How do I prove my tests can catch a real bug?",
+    "done": {
+     "s-model": "you can map each step of a delivery to a line of the code",
+     "s-tests": "you have run the mutation bench and found the bugs no test catches",
+     "s-lab": "your region runs, you have a sensitivity table, and your new test fails on the broken model",
+     "s-check": "you have answered both questions in your own words",
+     "s-ai": "you know how you will log every AI-written function this week"
+    }
    },
    {
     "id": "f0-w03-s3",
@@ -94,7 +153,8 @@
     "kind": "assignment",
     "title": "Mission M1: one drone, 99 % reliable",
     "hours": 6,
-    "src": "content/f0/w03-mission.json"
+    "src": "content/f0/w03-mission.json",
+    "optional": true
    },
    {
     "id": "f0-w03-drill",
