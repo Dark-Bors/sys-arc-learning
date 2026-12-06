@@ -121,4 +121,34 @@ W.n2 = el => {
   el.addEventListener('click', e => { const g = e.target.closest('g[data-f]'); if (g) { sel = F[+g.dataset.f]; draw() } });
   el.addEventListener('change', draw); draw();
 };
+/* ---------- W15: fault matrix and V&V method allocation ---------- */
+// Same cells, costs and confidence as the S1 runner (py-vvplan). Teaching estimates.
+C.fmPhases = ['pre-flight', 'take-off', 'cruise', 'approach', 'landing'];
+C.fmFaults = { 'C2 link loss': [0, 1, 2, 3, 4], 'battery brownout': [1, 2, 3, 4], 'clock drift': [0, 2], 'USS timeout': [0, 2], 'GNSS degraded': [1, 2, 3, 4], 'pad blocked': [3, 4] };
+C.fmHaz = ['battery brownout|1', 'battery brownout|2', 'battery brownout|3', 'battery brownout|4', 'C2 link loss|3', 'C2 link loss|4', 'GNSS degraded|3', 'GNSS degraded|4'];
+C.fmMethod = { '-': [0, 0], sim: [2, 0.6], HIL: [6, 0.75], flight: [20, 0.9] };
+W.faultmx = el => {
+  const P = C.fmPhases, Fz = C.fmFaults, M = C.fmMethod, cells = Object.entries(Fz).flatMap(([f, ps]) => ps.map(p => f + '|' + p));
+  const presets = { 'Balanced': () => { const b = {}; cells.forEach(c => b[c] = /brownout|link/.test(c) ? 'HIL' : 'sim'); ['C2 link loss|2', 'GNSS degraded|2', 'pad blocked|4', 'battery brownout|2'].forEach(c => b[c] = 'flight'); return b },
+    'Flight-test everything': () => Object.fromEntries(cells.map(c => [c, 'flight'])), 'Simulation only': () => Object.fromEntries(cells.map(c => [c, 'sim'])), 'Clear': () => ({}) };
+  let plan = presets['Balanced']();
+  el.innerHTML = `<div class="row" style="flex-wrap:wrap;gap:6px">${Object.keys(presets).map(k => `<button class="btn ghost" data-p="${k}">${k}</button>`).join('')}</div>
+    <div class="fmgrid" style="overflow-x:auto;margin-top:8px"></div><div class="readout fmr"></div>
+    <div class="cap">Click a cell to cycle: none, sim, HIL, flight. Orange border: injecting this fault in real flight needs a closed test range (flight cost doubles). Hours and confidence are teaching estimates. Budget line: 200 h.</div>`;
+  const cost = c => { const m = plan[c] || '-'; return M[m][0] * (m === 'flight' && C.fmHaz.includes(c) ? 2 : 1) };
+  function draw() {
+    const col = { '-': 'var(--paper)', sim: '#9fd3c7', HIL: 'var(--teal)', flight: 'var(--ink)' };
+    $('.fmgrid', el).innerHTML = `<table style="border-collapse:separate;border-spacing:3px;font-size:12px"><tr><th></th>${P.map(p => `<th style="font-weight:600">${p}</th>`).join('')}</tr>` +
+      Object.keys(Fz).map(f => `<tr><th style="text-align:right;font-weight:600;padding-right:6px">${f}</th>${P.map((p, i) => { const c = f + '|' + i;
+        if (!Fz[f].includes(i)) return '<td style="background:transparent"></td>';
+        const m = plan[c] || '-'; return `<td data-c="${c}" style="cursor:pointer;min-width:64px;text-align:center;padding:7px 4px;border-radius:5px;background:${col[m]};color:${m === 'HIL' || m === 'flight' ? '#fff' : 'var(--ink)'};outline:${C.fmHaz.includes(c) ? '2px solid var(--warn)' : '1px solid var(--rule)'}">${m === '-' ? 'none' : m}</td>` }).join('')}</tr>`).join('') + '</table>';
+    const hrs = cells.reduce((a, c) => a + cost(c), 0), cov = cells.filter(c => plan[c] && plan[c] !== '-').length;
+    const conf = cells.reduce((a, c) => a + M[plan[c] || '-'][1], 0) / cells.length, fl = cells.filter(c => plan[c] === 'flight').length;
+    $('.fmr', el).innerHTML = `<div><b>${cov}/${cells.length}</b>cells covered</div><div><b style="color:${hrs > 200 ? 'var(--warn)' : 'inherit'}">${hrs} h</b>effort (budget 200)</div><div><b>${conf.toFixed(2)}</b>mean confidence</div><div><b>${fl}</b>flight tests</div>`;
+  }
+  el.addEventListener('click', e => { const b = e.target.closest('[data-p]'), td = e.target.closest('td[data-c]');
+    if (b) { plan = presets[b.dataset.p](); draw() }
+    if (td) { const o = ['-', 'sim', 'HIL', 'flight'], c = td.dataset.c; plan[c] = o[(o.indexOf(plan[c] || '-') + 1) % 4]; draw() } });
+  draw();
+};
 })();

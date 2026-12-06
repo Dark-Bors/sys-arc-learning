@@ -1,0 +1,148 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 1 of 4 · Lesson · 2.5 h</div>
+    <h1>Integration order and a V&V strategy</h1>
+    <p class="lede">You cannot flight-test a battery brownout over a school, and you cannot trust a simulator nobody has checked. This lesson plans the order in which the network is put together and decides, for every fault and flight phase, which kind of evidence will show the system behaves.</p>
+    <div class="meta"><span><b>Prereq</b> Week 13 (requirements), week 14 (interfaces and their risk)</span><span><b>Deliverable</b> An integration order and a fault matrix with a method per cell</span></div>
+    <ol class="obj"><li>Choose an integration strategy and justify the order from interface risk.</li><li>Place each verification on the evidence ladder: analysis, simulation, HIL, flight test, operation.</li><li>Build a fault matrix of faults × flight phases with expected behaviour.</li><li>Allocate V&V methods within a budget and name what the plan rests on.</li></ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="faultmx"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-hook" data-t="Hook"><div class="wrap col">
+  <div class="time">5 min</div>
+  <h2>540 hours, or 158</h2>
+  <p>Press "Flight-test everything" in the figure: 540 hours, eight cells that need a closed test range, and still no test of a brownout over a crowd, because you would never do that. Press "Simulation only": 38 hours and evidence a regulator will question. "Balanced" lands at 158. This week is about how to defend the cells in between.</p>
+  <div data-post><script type="application/json">{"title": "540 hours, or 158", "format": "LinkedIn post", "hook": "I built a fault matrix for my drone network: 19 fault-and-phase cells. Flight-testing all of them would take about 540 hours in my teaching estimate; a balanced plan takes 158.", "angle": "V&V strategy is an allocation problem.", "show": "The fault matrix with methods.", "ask": "How do you decide what must be flight-tested?", "why": "Relatable to anyone who has planned test campaigns."}</script></div>
+</div></section>
+
+<section class="band" id="s-integ" data-t="Integration strategies"><div class="wrap col">
+  <div class="time">30 min</div>
+  <h2>In what order do the pieces meet?</h2>
+  <table class="stack"><thead><tr><th>Strategy</th><th>How</th><th>Good when</th><th>Risk</th></tr></thead><tbody>
+  <tr><td>Big bang</td><td>Everything at once</td><td>Tiny systems</td><td>Failures cannot be localised; late surprises</td></tr>
+  <tr><td>Bottom-up</td><td>Components, then subsystems, then system</td><td>Hardware-heavy, stable components</td><td>System behaviour seen last</td></tr>
+  <tr><td>Top-down</td><td>System skeleton with stubs, real parts swapped in</td><td>Software-heavy, unclear requirements</td><td>Stubs hide real timing and loads</td></tr>
+  <tr><td>Thread (capability)</td><td>One end-to-end capability at a time, e.g. "one urgent delivery"</td><td>Networks of systems like ours</td><td>Needs discipline on which thread is next</td></tr>
+  </tbody></table>
+  <p>For the drone network, integrate by <b>threads ordered by interface risk</b> from week 14. The first thread is not the easiest; it is the one that exercises the riskiest interfaces early, while changes are still cheap: request from the hospital, intent accepted by the USS, flight, box hand-over at a mock landing station. Each thread climbs a ladder of increasingly real environments.</p>
+  <pre class="mermaid" aria-label="Integration ladder for one thread">flowchart LR
+  A[Software in the loop: all software, simulated drone] --> B[Hardware in the loop: real flight controller on a bench]
+  B --> C[Ground tests: real drone, tethered or on the station]
+  C --> D[Flight test: closed range]
+  D --> E[Operational trial: one route, limited hours]</pre>
+  <div data-cards><script type="application/json">[{"title": "NASA SE Handbook 5.2: Product Integration", "note": "Integration strategy, sequence and the environments it needs.", "url": "https://www.nasa.gov/seh/5-2-product-integration"}, {"title": "PX4: Simulation", "note": "Software-in-the-loop and hardware-in-the-loop simulation for an open-source flight stack.", "url": "https://docs.px4.io/main/en/simulation/"}]</script></div>
+  <div data-check><script type="application/json">{"q": "Why not start with the easiest thread, such as a routine delivery in good weather?", "a": "It exercises the low-risk interfaces and gives early confidence that is not worth much. Starting with the thread that crosses the riskiest interfaces (USS reply, box hand-over) finds the expensive problems while the design can still change."}</script></div>
+  <div data-post><script type="application/json">{"title": "Integrate the riskiest thread first", "format": "LinkedIn post", "hook": "My drone network will be integrated thread by thread, and the first thread is the one that crosses the riskiest interfaces, not the easiest one.", "angle": "Front-load risk in integration.", "show": "The integration ladder diagram.", "ask": "Which thread would you integrate first?", "why": "Clear opinion; invites debate."}</script></div>
+</div></section>
+
+<section class="band" id="s-ladder" data-t="The evidence ladder"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>Each rung buys realism and costs time</h2>
+  <table class="stack"><thead><tr><th>Rung</th><th>What it shows well</th><th>Blind spot</th></tr></thead><tbody>
+  <tr><td>Analysis</td><td>Limits, margins, worst cases on paper</td><td>Only as good as the model's assumptions</td></tr>
+  <tr><td>Simulation (software in the loop)</td><td>Logic, timing between software parts, thousands of fault cases</td><td>Physics and sensors are models; the simulator must itself be validated</td></tr>
+  <tr><td>Hardware in the loop (HIL)</td><td>Real flight controller and electronics responding to injected faults</td><td>Environment still simulated; no real aerodynamics</td></tr>
+  <tr><td>Flight test (closed range)</td><td>Real air, real sensors, real people following procedures</td><td>Few cases, expensive, some faults unsafe to inject</td></tr>
+  <tr><td>Operational trial</td><td>Real demand, real hospitals, real weather</td><td>Rare events may never happen during the trial</td></tr>
+  </tbody></table>
+  <p>Two rules follow. First, use the cheap rungs for <b>breadth</b> (every fault, every phase, many timings) and the expensive rungs for <b>credibility</b> (a few cells chosen because the simulation is least trustworthy there). Second, <b>the simulator is part of the plan</b>: flight-test results for the few flown cells are compared with the simulator's prediction for the same cells. If they disagree, every simulated cell loses value.</p>
+  <div data-cards><script type="application/json">[{"title": "NASA SE Handbook 5.3: Product Verification", "note": "Verification methods, planning and what counts as evidence.", "url": "https://www.nasa.gov/seh/5-3-product-verification"}]</script></div>
+  <div data-check><script type="application/json">{"q": "Your simulator predicts a lost-link return in 42 s; the flight test shows 55 s. What do you do with the other 15 simulated link-loss cells?", "a": "Treat them as unverified until you find the cause of the gap (wind model, climb rate, timer settings), fix or bound the simulator, and re-run them. Report the simulator correlation as part of the V&V evidence."}</script></div>
+  <div data-post><script type="application/json">{"title": "The simulator is part of the plan", "format": "LinkedIn post", "hook": "A V&V plan that leans on simulation must also verify the simulator. In my drone network plan, four flown cells exist partly to check the simulator against reality.", "angle": "Simulation credibility is a deliverable.", "show": "The evidence ladder table.", "ask": "How do you validate your simulators?", "why": "Resonates with test and V&V engineers."}</script></div>
+</div></section>
+
+<section class="band" id="s-matrix" data-t="The fault matrix"><div class="wrap col">
+  <div class="time">35 min</div>
+  <h2>Worked example: six faults, five phases</h2>
+  <p>A fault matrix lists faults against flight phases and says, for each cell, what the system must do. The approved faults for our simulator are C2 link loss, battery brownout, clock drift and message timeouts (the USS not answering), plus degraded GNSS and a blocked landing pad from the week 12 ConOps. Not every fault applies to every phase: a blocked pad only matters on approach and landing.</p>
+  <table class="stack"><thead><tr><th>Fault</th><th>Pre-flight</th><th>Take-off</th><th>Cruise</th><th>Approach</th><th>Landing</th></tr></thead><tbody>
+  <tr><td>C2 link loss</td><td>Hold</td><td colspan="3">Lost-link procedure within 7 s (pre-planned route to a contingency site)</td><td>Finish landing</td></tr>
+  <tr><td>Battery brownout</td><td>Hold</td><td colspan="4">Land at the nearest safe site within 1 s of detection</td></tr>
+  <tr><td>Clock drift &gt; 1 s</td><td>Hold until resynchronised</td><td></td><td>Flag time; stop sending stale-stamped reports</td><td></td><td></td></tr>
+  <tr><td>USS timeout</td><td>Hold: no take-off without an accepted intent</td><td></td><td>Continue within the accepted volume; alert pilot</td><td></td><td></td></tr>
+  <tr><td>GNSS degraded</td><td></td><td colspan="2">Hold position or return using backup navigation</td><td colspan="2">Abort landing; climb and divert</td></tr>
+  <tr><td>Pad blocked</td><td></td><td></td><td></td><td colspan="2">Hold above pad up to a limit, then divert</td></tr>
+  </tbody></table>
+  <p>The expected behaviours are teaching choices that follow from the week 12 contingency scenarios; your ConOps may choose differently. What matters is that every cell has a behaviour written down before testing, so a test has an oracle. Each behaviour also traces to a requirement in <code>requirements.yaml</code>; a cell with no requirement is a requirement gap.</p>
+  <div data-check><script type="application/json">{"q": "Why does \"C2 link loss in landing\" expect \"finish landing\" and not the lost-link procedure?", "a": "At that point the drone is seconds from touchdown on an approved pad; climbing away without a link may be riskier than completing the landing. The matrix makes that choice explicit so it can be reviewed and tested."}</script></div>
+  <div data-post><script type="application/json">{"title": "Write the oracle before the test", "format": "LinkedIn post", "hook": "Every cell of my drone network fault matrix says what the system must do before any test runs. Without that, a fault test has no pass criterion.", "angle": "Expected behaviour is the oracle.", "show": "The fault matrix table.", "ask": "Who writes the expected behaviour on your projects?", "why": "Simple, important principle."}</script></div>
+</div></section>
+
+<section class="band" id="s-alloc" data-t="Allocating V&V methods"><div class="wrap col">
+  <div class="time">30 min</div>
+  <h2>Which rung for which cell?</h2>
+  <div class="runner" data-runner id="py-vvplan"><script type="text/plain">
+# Fault matrix and V&amp;V method allocation for the drone network. Stdlib only.
+# Costs (hours) and confidence values are TEACHING ESTIMATES, not industry data.
+phases = ["pre-flight", "take-off", "cruise", "approach", "landing"]
+faults = {   # fault: phases where it applies
+    "C2 link loss":   ["pre-flight", "take-off", "cruise", "approach", "landing"],
+    "battery brownout": ["take-off", "cruise", "approach", "landing"],
+    "clock drift":    ["pre-flight", "cruise"],
+    "USS timeout":    ["pre-flight", "cruise"],
+    "GNSS degraded":  ["take-off", "cruise", "approach", "landing"],
+    "pad blocked":    ["approach", "landing"],
+}
+# Cells where injecting the fault in real flight needs a closed test range (cost doubles).
+hazardous = {("battery brownout", p) for p in faults["battery brownout"]} | \
+            {("C2 link loss", "approach"), ("C2 link loss", "landing"), ("GNSS degraded", "approach"), ("GNSS degraded", "landing")}
+method = {"sim": (2, 0.60), "HIL": (6, 0.75), "flight": (20, 0.90)}   # hours per cell, confidence the behaviour is right
+
+cells = [(f, p) for f, ps in faults.items() for p in ps]
+def cost(f, p, m): return method[m][0] * (2 if m == "flight" and (f, p) in hazardous else 1)
+
+def summary(name, plan):
+    hrs = sum(cost(f, p, plan[(f, p)]) for f, p in cells)
+    conf = sum(method[plan[c]][1] for c in cells) / len(cells)
+    print(f"{name:22s} {hrs:4d} h   mean confidence {conf:.2f}   flights {sum(plan[c] == 'flight' for c in cells):2d}")
+    return hrs
+
+print(f"{len(cells)} fault x phase cells, {len(hazardous)} need a closed range to flight test\n")
+summary("flight-test everything", {c: "flight" for c in cells})
+summary("simulation only", {c: "sim" for c in cells})
+
+# Balanced: simulate everything first, HIL where the hardware response matters, flight-test a few
+# representative cells where simulation is least credible (aerodynamics, sensors, real pad).
+balanced = {c: "sim" for c in cells}
+for c in cells:
+    if c[0] in ("battery brownout", "C2 link loss"): balanced[c] = "HIL"
+for c in [("C2 link loss", "cruise"), ("GNSS degraded", "cruise"), ("pad blocked", "landing"), ("battery brownout", "cruise")]:
+    balanced[c] = "flight"
+summary("balanced", balanced)
+
+print("\nbalanced plan, by cell:")
+print(" " * 18 + "".join(p[:9].ljust(10) for p in phases))
+for f in faults:
+    print(f"{f:18s}" + "".join((balanced.get((f, p), "-") + ("!" if (f, p) in hazardous else "")).ljust(10) for p in phases))
+print("(! = needs a closed range to flight test)")
+
+# The balanced plan rests on the simulator being credible. Its own V&amp;V (compare sim with flight data
+# for the four flown cells) is part of the plan, not an afterthought.
+# Try: set a budget of 120 h. Which cells would you move from HIL back to sim, and what confidence do you lose?
+</script></div>
+  <p>The balanced plan simulates everything first, puts the faults whose effect depends on real hardware (link loss, brownout) on the HIL bench, and flies four cells: link loss in cruise, degraded GNSS in cruise, a blocked pad at landing and a brownout in cruise (on a closed range). Those four are chosen because the simulator is least credible there (sensor behaviour, aerodynamics near a real pad) and because they produce data for checking the simulator.</p>
+  <p>The mean confidence numbers are teaching estimates and the average hides the weakest cell. In your plan, name the cells that rely on simulation alone and say why that is acceptable, or move them up a rung.</p>
+  <div data-check><script type="application/json">{"q": "The budget is cut to 120 h. Name a change to the balanced plan and its cost in confidence.", "a": "For example, move the four HIL link-loss cells other than cruise back to simulation: saves 16 h, but link-loss behaviour on real hardware is then shown only in cruise. Or drop the brownout flight test (40 h on a closed range) and rely on HIL: saves 34 h, but no real-air brownout evidence. State which and why."}</script></div>
+  <div data-post><script type="application/json">{"title": "Allocating V&V under a budget", "format": "LinkedIn post", "hook": "I allocated simulation, HIL and flight tests across my drone network's fault matrix within a budget, and wrote down which cells rest on simulation alone.", "angle": "Honest V&V plans name their weakest evidence.", "show": "The balanced plan grid.", "ask": "What do you cut first when the test budget shrinks?", "why": "Practical management of V&V."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>Check yourself</h2>
+  <div data-check><script type="application/json">{"q": "Give one fault that should never be injected in real flight over people, and how you would still get evidence for it.", "a": "Battery brownout. Use HIL (real controller, simulated power sag) and, if needed, a flight test on a closed range with a software-simulated sag and a safety pilot."}</script></div>
+  <div data-check><script type="application/json">{"q": "What is the difference between the integration order and the V&V plan?", "a": "The integration order says in what sequence parts are joined (threads, ordered by interface risk). The V&V plan says how each requirement and fault behaviour is shown to be met, by which method, in which environment. The integration ladder is where much of the V&V happens."}</script></div>
+  <div data-post><script type="application/json">{"title": "Two plans, one ladder", "format": "LinkedIn post", "hook": "Integration order and V&V plan are different documents that share one ladder: simulation, HIL, ground, flight, operation.", "angle": "Clarity between two plans.", "show": "The ladder.", "ask": "Do you keep them separate?", "why": "Short and clarifying."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>AI lens: let it propose faults, then check the matrix</h2>
+  <p>Ask an AI for faults you missed, phase by phase. Keep only those you can trace to a hazard or a ConOps scenario, and write their expected behaviour yourself: the AI may suggest behaviours that sound right but contradict your contingency procedures.</p>
+  <div data-prompts><script type="application/json">[{"title": "Find missing faults", "text": "Here is the fault matrix for a hospital drone delivery network (faults × flight phases, with expected behaviour). Suggest up to 8 faults or combinations of faults that are missing, each with the phase, why it matters and a hazard it could lead to. Do not suggest expected behaviours. Mark anything speculative.\n\n[paste matrix]"}]</script></div>
+  <div data-post><script type="application/json">{"title": "An AI suggested faults I had not considered", "format": "LinkedIn post", "hook": "I asked an AI for faults missing from my drone network fault matrix and kept only those I could trace to a hazard.", "angle": "AI widens the search; the engineer decides.", "show": "Suggested vs kept.", "ask": "What fault do teams forget most often?", "why": "AI-native engineering with judgement."}</script></div>
+</div></section>
+

@@ -714,6 +714,56 @@
     "hours": 1.5,
     "src": "content/c2/w14-exam.json"
    }
+  ],
+  "15": [
+   {
+    "id": "c2-w15-s1",
+    "kind": "lesson",
+    "title": "Integration order and a V&V strategy",
+    "hours": 2.5,
+    "src": "content/c2/w15-s1.html",
+    "question": "In what order do I integrate the network, and which evidence shows each fault is handled?",
+    "done": {
+     "s-hook": "you have tried the three presets",
+     "s-integ": "you can justify a risk-ordered thread",
+     "s-ladder": "you can name each rung's blind spot",
+     "s-matrix": "you can state the expected behaviour for each cell",
+     "s-alloc": "you have run the allocation runner",
+     "s-check": "you can separate integration order from V&V plan",
+     "s-ai": "you have the missing-faults prompt ready"
+    }
+   },
+   {
+    "id": "c2-w15-s2",
+    "kind": "lesson",
+    "title": "Fault injection, hidden tests and AI-written test code",
+    "hours": 2.5,
+    "src": "content/c2/w15-s2.html",
+    "question": "How do I show the system handles faults, and how do I know my tests are any good?",
+    "done": {
+     "s-inject": "you can name fault, run and oracle",
+     "s-harness": "you have found and fixed the hidden-suite bug",
+     "s-hidden": "you can explain generated and held-out tests",
+     "s-aitest": "you have run the mutation check",
+     "s-lab": "fault matrix, harness and suite are committed",
+     "s-check": "you can list the four rules for AI-written tests",
+     "s-ai": "you have the tests-from-the-matrix prompt ready"
+    }
+   },
+   {
+    "id": "c2-w15-s3",
+    "kind": "assignment",
+    "title": "Studio 15: a V&V plan you can defend",
+    "hours": 3.5,
+    "src": "content/c2/w15-s3.json"
+   },
+   {
+    "id": "c2-w15-exam",
+    "kind": "exam",
+    "title": "Week 15 exam (S4 review)",
+    "hours": 1.5,
+    "src": "content/c2/w15-exam.json"
+   }
   ]
  }
 }

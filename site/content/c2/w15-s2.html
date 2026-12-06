@@ -1,0 +1,183 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 2 of 4 · Lesson B + Lab · 2.5 h</div>
+    <h1>Fault injection, hidden tests and AI-written test code</h1>
+    <p class="lede">A test you wrote while looking at the code tends to test what you expected the code to do. This session injects faults into a mission controller, runs a hidden suite the author did not choose, and checks whether AI-written tests would catch real bugs.</p>
+    <div class="meta"><span><b>Prereq</b> Session 1 (fault matrix), F0 week 3 (your fleet simulator and its tests)</span><span><b>Deliverable</b> A fault-injection harness for your simulator and a mutation score for its tests</span></div>
+    <ol class="obj"><li>Write a fault-injection harness with an oracle per fault.</li><li>Explain why a hidden, generated test suite finds bugs your own tests miss.</li><li>Measure AI-written tests with mutation testing.</li><li>Write the V&V plan section on verifying AI-generated test code.</li></ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="faultmx"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-inject" data-t="Fault injection"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>Break it on purpose, in a safe place</h2>
+  <p>Fault injection means forcing a fault (dropped link, sagging voltage, a clock that drifts, a reply that never comes) and checking the system's response against the matrix. The Principles of Chaos Engineering describe the same idea for large software services: state the steady-state behaviour you expect, vary real-world events, and keep the blast radius small. For the drone network the "small blast radius" is the simulator and the HIL bench; the same faults reach real flight only on a closed range.</p>
+  <p>A harness has three parts: <b>the fault</b> (what, when, how big), <b>the run</b> (the system under test with the fault applied), and <b>the oracle</b> (what must be true afterwards, taken from the matrix). The oracle is the part people skip, and without it a fault test only shows that something happened.</p>
+  <div data-cards><script type="application/json">[{"title": "Principles of Chaos Engineering", "note": "Steady-state hypothesis, real-world events, minimal blast radius.", "url": "https://principlesofchaos.org/"}]</script></div>
+  <div data-check><script type="application/json">{"q": "Write the oracle for \"USS timeout in pre-flight\".", "a": "The drone never leaves pre-flight while the operational intent is not accepted: every logged phase is pre-flight and the action is hold."}</script></div>
+  <div data-post><script type="application/json">{"title": "A fault test without an oracle is a demo", "format": "LinkedIn post", "hook": "Fault, run, oracle: the three parts of every fault-injection test in my drone network simulator.", "angle": "Oracles make fault injection evidence.", "show": "The three parts with one example.", "ask": "How do you define pass criteria for fault tests?", "why": "Concise engineering principle."}</script></div>
+</div></section>
+
+<section class="band" id="s-harness" data-t="A harness with a hidden suite"><div class="wrap col">
+  <div class="time">30 min</div>
+  <h2>Four visible tests pass. Then the hidden suite runs.</h2>
+  <div class="runner" data-runner id="py-faultinj"><script type="text/plain">
+# Fault injection against a drone mission controller, with visible tests and a generated hidden suite. Stdlib only.
+# One mission, 60 one-second steps. The controller and the faults are TEACHING MODELS.
+import random
+
+PHASES = [(0, "pre-flight"), (10, "take-off"), (20, "cruise"), (40, "approach"), (50, "landing")]
+def phase(t): return [p for start, p in PHASES if t &gt;= start][-1]
+
+def controller(s):
+    """Decide one action per second from the observed state s."""
+    if s["phase"] == "pre-flight" and (not s["uss_ack"] or s["volts"] &lt; 3.3): return "hold"
+    if s["phase"] == "cruise" and s["link_lost_s"] &gt; 5: return "lost-link procedure"
+    if s["volts"] &lt; 3.3: return "land at safe site"
+    if abs(s["clock_off"]) &gt; 1.0: return "flag time"
+    return "continue"
+
+def run(fault):
+    """fault = (kind, start, size). Returns the list of (t, phase, action) until the mission ends."""
+    kind, t0, size = fault; log = []
+    for t in range(60):
+        s = {"phase": phase(t), "uss_ack": not (kind == "uss timeout" and t &gt;= t0) and t &gt;= 2 or phase(t) != "pre-flight",
+             "volts": 3.1 if kind == "brownout" and t &gt;= t0 else 3.8,
+             "link_lost_s": max(0, min(t, t0 + size) - t0 + 1) if kind == "link" and t0 &lt;= t &lt; t0 + size else 0,
+             "clock_off": size if kind == "clock" and t &gt;= t0 else 0.0}
+        a = controller(s); log.append((t, s["phase"], a))
+        if a in ("hold", "lost-link procedure", "land at safe site") and t &gt;= 2: break
+    return log
+
+def oracle(fault, log):
+    """What must be true. Returns None if it passed, else the reason."""
+    kind, t0, size = fault
+    acts = {a for _, _, a in log}
+    if kind == "uss timeout" and t0 &lt; 10 and any(p != "pre-flight" for _, p, _ in log): return "took off without an accepted intent"
+    if kind == "link" and size &gt; 5 and phase(t0 + 6) in ("take-off", "cruise", "approach"):   # already landing: finish landing
+        if not any(a == "lost-link procedure" and t &lt;= t0 + 7 for t, _, a in log): return f"no lost-link procedure within 7 s (lost at {t0} s, {phase(t0)})"
+    if kind == "brownout" and phase(t0) != "pre-flight" and not any(a == "land at safe site" and t &lt;= t0 + 1 for t, _, a in log):
+        return "kept flying on a failing battery"
+    if kind == "clock" and size &gt; 1 and not any(a in ("flag time", "hold", "lost-link procedure", "land at safe site") and t &lt;= t0 + 1 for t, _, a in log):
+        return "did not flag clock drift"
+    return None
+
+visible = [("link", 25, 10), ("brownout", 30, 0), ("uss timeout", 0, 0), ("clock", 22, 2.0)]
+print("visible tests (the ones you wrote, knowing the code):")
+for f in visible:
+    r = oracle(f, run(f)); print(f"  {'PASS' if r is None else 'FAIL'}  {f}  {r or ''}")
+
+rng = random.Random(2026)    # the hidden suite is generated, not chosen by the person who wrote the code
+hidden = [(k, rng.randrange(0, 55), {"link": rng.randrange(3, 16), "clock": round(rng.uniform(0.2, 3), 1)}.get(k, 0))
+          for k in (rng.choice(["link", "brownout", "uss timeout", "clock"]) for _ in range(40))]
+fails = [(f, oracle(f, run(f))) for f in hidden if oracle(f, run(f))]
+print(f"\nhidden suite: {len(hidden) - len(fails)}/{len(hidden)} passed")
+REVEAL = False
+for f, r in fails if REVEAL else []: print(f"  FAIL {f}: {r}")
+
+# Try: set REVEAL = True, find the pattern in the failures, fix the controller, and re-run until 40/40.
+# Then ask: which of the 4 visible tests should have caught this, and why did none of them?
+</script></div>
+  <p>The four visible tests pass. The hidden suite, 40 faults generated at random kinds, times and sizes, finds 3 failures. Set <code>REVEAL = True</code>: every failure is a link loss whose 5-second timer runs out after the drone has left cruise. The controller only checks the link in cruise. No visible test lost the link near the end of cruise, because the author tested the case they had in mind.</p>
+  <p>Fix the check to cover take-off, cruise and approach and the suite passes 40 of 40. The oracle accepts "finish landing" when the link is lost so late that the drone is already landing; that is the matrix decision from Session 1, written as code.</p>
+  <div data-check><script type="application/json">{"q": "Which visible test should have caught the bug, and what would it have needed?", "a": "The link-loss test. It needed a loss that starts late in cruise (or in approach) so that the timer expires outside cruise, for example a loss at 39 s lasting 10 s."}</script></div>
+  <div data-post><script type="application/json">{"title": "Four tests passed. The hidden suite did not.", "format": "LinkedIn post", "hook": "My drone mission controller passed all four tests I wrote. A generated suite of 40 faults found three failures: link losses that outlasted the cruise phase.", "angle": "Generated tests find the cases authors do not imagine.", "show": "Runner output before and after the fix.", "ask": "Do you use generated or randomised tests on safety logic?", "why": "Concrete and surprising result."}</script></div>
+</div></section>
+
+<section class="band" id="s-hidden" data-t="Why hidden tests"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>The author cannot also be the examiner</h2>
+  <p>When the same person writes the code and chooses the tests, the tests share the code's blind spots. Two remedies, both used in this course:</p>
+  <ul><li><b>Generated tests</b>: faults drawn at random over kinds, times and sizes, many more than anyone would write by hand. They need an oracle that works for any case, which is why the matrix behaviours must be general rules.</li>
+  <li><b>Held-out tests</b>: a suite the author never sees, kept by someone else and run at review. In the studio, your mentor holds a hidden fault suite for your simulator and runs it at the design review. Tuning your code to a suite you can see defeats it, the same way a model trained on its test set scores well and fails in use.</li></ul>
+  <div data-check><script type="application/json">{"q": "Why must a generated fault suite use a fixed random seed?", "a": "So a failure can be reproduced, investigated and re-run after the fix. Change the seed (or add seeds) deliberately to widen coverage, and record which seeds were run."}</script></div>
+  <div data-post><script type="application/json">{"title": "The author cannot be the examiner", "format": "LinkedIn post", "hook": "For my drone network simulator, a hidden fault suite is held by someone else and run at review. Here is why that matters even on a personal project.", "angle": "Independence in verification.", "show": "The two remedies.", "ask": "Who holds the tests on your team?", "why": "Links V&V independence to AI-era practice."}</script></div>
+</div></section>
+
+<section class="band" id="s-aitest" data-t="Verifying AI-written test code"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>The tests pass. Do they test anything?</h2>
+  <p>AI assistants write plausible tests quickly. Plausible is the problem: a test can pass, look sensible and still miss every boundary. Mutation testing measures this. Make small deliberate bugs (mutants) in the code; a good suite fails on each one.</p>
+  <div class="runner" data-runner id="py-mutate"><script type="text/plain">
+# Are the AI-written tests any good? A hand-rolled mutation test. Stdlib only.
+# Each mutant is a small, plausible bug. A good test suite fails ("kills") on every mutant.
+SRC = '''
+def controller(s):
+    if s["phase"] == "pre-flight" and (not s["uss_ack"] or s["volts"] &lt; 3.3): return "hold"
+    if s["phase"] in ("take-off", "cruise", "approach") and s["link_lost_s"] &gt; 5: return "lost-link procedure"
+    if s["volts"] &lt; 3.3: return "land at safe site"
+    if abs(s["clock_off"]) &gt; 1.0: return "flag time"
+    return "continue"
+'''
+def st(**kw):
+    s = {"phase": "cruise", "uss_ack": True, "volts": 3.8, "link_lost_s": 0, "clock_off": 0.0}; s.update(kw); return s
+
+# Tests as an AI assistant wrote them: they pass, and they look reasonable.
+def tests(controller):
+    assert controller(st(phase="pre-flight", uss_ack=False)) == "hold"
+    assert controller(st(link_lost_s=10)) == "lost-link procedure"
+    assert controller(st(volts=2.9)) == "land at safe site"
+    assert controller(st()) == "continue"
+
+mutants = [('&gt; 5', '&gt; 50'), ('&gt; 5', '&gt;= 5'), ('"volts"] &lt; 3.3: return "land', '"volts"] &lt; 3.0: return "land'),
+           ('"cruise", "approach")', '"cruise")'), ('&gt; 1.0', '&gt; 10.0'), ('not s["uss_ack"] or', 'not s["uss_ack"] and')]
+
+def passes(src):
+    env = {}; exec(src, env)
+    try: tests(env["controller"]); return True
+    except AssertionError: return False
+
+print("original code passes the tests:", passes(SRC))
+killed = 0
+for old, new in mutants:
+    assert old in SRC, old
+    alive = passes(SRC.replace(old, new, 1)); killed += not alive
+    print(f"  {'SURVIVED' if alive else 'killed  '}  {old!r} -&gt; {new!r}")
+print(f"mutation score: {killed}/{len(mutants)}")
+
+# Each survivor is a bug these tests would let through. The boundary (exactly 5 s), the threshold (3.2 V),
+# the approach phase and clock drift have no test.
+# Try: add one assert per survivor (e.g. link_lost_s=6 vs 5, volts=3.2, phase="approach", clock_off=1.5) until 6/6.
+</script></div>
+  <p>The AI-style tests kill 2 of 6 mutants. They test far from every threshold (2.9 V against a 3.3 V limit), never the 5-second boundary, never approach, never clock drift. Four rules for the V&V plan section on AI-written tests:</p>
+  <ol><li><b>Oracles come from the matrix and requirements</b>, written by a person, never from running the code and copying the output.</li>
+  <li><b>Every test must be seen to fail</b> on a seeded bug before it counts.</li>
+  <li><b>Report a mutation score</b> for safety-relevant modules; tools such as mutmut automate it for Python.</li>
+  <li><b>Review tests like code</b>: boundaries, phases and the cases in the fault matrix.</li></ol>
+  <div data-cards><script type="application/json">[{"title": "mutmut", "note": "Mutation testing for Python: generates mutants and reports which survive.", "url": "https://mutmut.readthedocs.io"}]</script></div>
+  <div data-check><script type="application/json">{"q": "A test suite has 100 % line coverage and a 40 % mutation score. What does that tell you?", "a": "Every line runs during the tests, but most changes to the logic go unnoticed: the asserts are weak or test the wrong values. Coverage measures execution, mutation score measures detection."}</script></div>
+  <div data-post><script type="application/json">{"title": "AI wrote my tests. They killed 2 of 6 mutants.", "format": "LinkedIn post", "hook": "The AI-style tests for my drone mission controller passed and looked fine. A mutation test showed they would catch only 2 of 6 small bugs.", "angle": "Measure tests, not just code.", "show": "The mutation output and the four rules.", "ask": "Do you measure the quality of AI-generated tests?", "why": "Timely, measured, practical."}</script></div>
+</div></section>
+
+<section class="band" id="s-lab" data-t="Lab"><div class="wrap col">
+  <div class="time">30 min</div>
+  <h2>Lab: fault injection on your own simulator</h2>
+  <ol>
+    <li><b>Matrix.</b> Write <code>docs/fault-matrix-wk15.csv</code>: fault, phase, expected behaviour, requirement ID, method (sim, HIL, flight, analysis), and whether flight injection needs a closed range.</li>
+    <li><b>Harness.</b> Add <code>sim/faults.py</code> to your F0 simulator: inject link loss, brownout, clock drift and timeouts by time and size, with one oracle function per fault.</li>
+    <li><b>Generated suite.</b> Add <code>sim/test_faults.py</code> with your visible tests plus a seeded generated suite of at least 50 cases. Record the seed.</li>
+    <li><b>Mutation check.</b> Run mutmut (or a hand-rolled version like the runner) on the fault-handling code and record the score.</li>
+    <li>Commit: <code>vv: wk15 fault matrix, fault injection, mutation score</code>. The hidden suite runs at your design review.</li>
+  </ol>
+  <div data-post><script type="application/json">{"title": "Fault injection on my own fleet simulator", "format": "LinkedIn post", "hook": "This week my drone fleet simulator got a fault-injection harness, a seeded suite of generated faults, and a mutation score for its tests.", "angle": "Robustness testing as a habit.", "show": "The fault matrix and the suite results.", "ask": "What would you inject first?", "why": "Concrete artefact."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Check yourself</h2>
+  <div data-check><script type="application/json">{"q": "Name the three parts of a fault-injection test and the four rules for AI-written tests.", "a": "Fault, run, oracle. Rules: human-written oracles from the matrix; every test seen to fail on a seeded bug; mutation score for safety-relevant code; review tests like code."}</script></div>
+  <div data-post><script type="application/json">{"title": "Fault, run, oracle", "format": "LinkedIn post", "hook": "Three parts of a fault test and four rules for AI-written tests, from this week of my systems architecture programme.", "angle": "Compact checklist.", "show": "The two lists.", "ask": "What rule would you add?", "why": "Shareable summary."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>AI lens: let it write tests, then try to break them</h2>
+  <p>Ask an AI to write tests for your fault-handling code from the fault matrix (not from the code). Then run the mutation check. Record the score before and after you add tests yourself, and log both in <code>ai-use-log.md</code>.</p>
+  <div data-prompts><script type="application/json">[{"title": "Tests from the matrix, not the code", "text": "Write pytest tests for the fault-handling function described below. Derive every expected value from the fault matrix, not from the implementation. Include boundary cases (exactly at each threshold and just past it) and one test per phase where the fault applies. Do not import or read the implementation to choose expected values.\n\nFault matrix:\n[paste]\n\nFunction signature and inputs:\n[paste]"}]</script></div>
+  <div data-post><script type="application/json">{"title": "Tests from the spec, not the code", "format": "LinkedIn post", "hook": "I asked an AI to write tests for my drone fault handling from the fault matrix rather than the code, then measured them with mutation testing.", "angle": "Specification-based tests survive mutation better.", "show": "Mutation score before and after.", "ask": "Do you give AI the spec or the code when asking for tests?", "why": "Useful AI practice with evidence."}</script></div>
+</div></section>
+
