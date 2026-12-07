@@ -202,7 +202,6 @@ C.checkers.sim = files => {
   const ok = checks.filter(c => c.ok === true).length, no = checks.filter(c => c.ok === false).length;
   return { summary: `${ok} passed, ${no} to fix. The mentor review reads sim/ and the log itself.`, checks, metrics: { ok, no } };
 };
-})();
 
 /* Generic checker for C1 onward, driven by the assignment JSON:
    "checker": "spec", "checks": [{ "file", "re", "flags", "min", "ok", "bad", "advisory", "csv": {"min_rows", "cols"} }]
@@ -233,3 +232,4 @@ C.checkers.spec = (files, A) => {
   const ok = checks.filter(c => c.ok === true).length, no = checks.filter(c => c.ok === false).length;
   return { summary: `${ok} passed, ${no} to fix. The checker tests structure and coverage; the rubric and the mentor judge the thinking.`, checks, metrics: { ok, no } };
 };
+})();
