@@ -1,0 +1,199 @@
+{
+ "id": "c2-w15-exam",
+ "title": "Week 15 exam: integration, V&V and fault injection",
+ "minutes": 60,
+ "pass": 70,
+ "intro": "Ten items on integration strategy, the evidence ladder, fault matrices, hidden and generated tests and measuring AI-written tests, plus a critique of a V&V plan and a design review with a late change.",
+ "items": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "arch"
+   ],
+   "stem": "For the drone network, which integration strategy does the lesson recommend?",
+   "options": [
+    "Big bang, to save time",
+    "Bottom-up, finishing all components first",
+    "Threads (end-to-end capabilities), ordered by interface risk",
+    "Top-down with stubs for the drone"
+   ],
+   "answer": 2,
+   "why": "Threads exercise interfaces end to end; ordering by risk finds expensive problems early."
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "sim"
+   ],
+   "stem": "What is the main blind spot of hardware-in-the-loop testing?",
+   "options": [
+    "It cannot run the real flight controller",
+    "The environment (air, sensors' physical inputs) is still simulated",
+    "It is more expensive than flight test",
+    "It cannot inject faults"
+   ],
+   "answer": 1,
+   "why": "HIL runs real electronics against a simulated world."
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "sim",
+    "rel"
+   ],
+   "stem": "Why does a V&V plan that relies on simulation include some flight tests of cells already simulated?",
+   "options": [
+    "To double-count evidence",
+    "To compare the simulator's predictions with reality and establish its credibility",
+    "Because regulators ban simulation",
+    "To train the pilots"
+   ],
+   "answer": 1,
+   "why": "Flown cells are the simulator's validation data."
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "aieval"
+   ],
+   "stem": "A suite has 100 % line coverage and kills 2 of 6 mutants. The best conclusion is:",
+   "options": [
+    "The tests are complete",
+    "Every line runs, but the asserts would miss most logic bugs",
+    "The mutants are wrong",
+    "Coverage and mutation score always agree"
+   ],
+   "answer": 1,
+   "why": "Coverage measures execution; mutation score measures detection."
+  },
+  {
+   "id": "q5",
+   "type": "multi",
+   "points": 2,
+   "skills": [
+    "sim",
+    "aieval"
+   ],
+   "stem": "Which make a fault-injection suite trustworthy? Select all that apply.",
+   "options": [
+    "An oracle per fault taken from the fault matrix",
+    "A fixed, recorded random seed for generated cases",
+    "Expected values copied from the code's current output",
+    "Tests seen to fail on a seeded bug",
+    "Some cases held by someone other than the author"
+   ],
+   "answers": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "why": "Copying current output makes the test confirm whatever the code does, bugs included."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "points": 2,
+   "skills": [
+    "sim",
+    "econ"
+   ],
+   "stem": "A cell costs 2 h in simulation, 6 h on HIL and 20 h in flight, doubled for flight on a closed range. Moving a brownout-in-cruise cell (closed range) from flight to HIL saves how many hours?",
+   "answer": 34,
+   "tol": 0,
+   "unit": "h",
+   "why": "40 h (20 × 2) minus 6 h = 34 h."
+  },
+  {
+   "id": "q7",
+   "type": "order",
+   "points": 2,
+   "skills": [
+    "sim"
+   ],
+   "stem": "Order the rungs of the evidence ladder from cheapest to most realistic.",
+   "items": [
+    "Analysis",
+    "Software-in-the-loop simulation",
+    "Hardware-in-the-loop",
+    "Flight test on a closed range",
+    "Operational trial"
+   ],
+   "why": "Each rung adds realism and cost."
+  },
+  {
+   "id": "q8",
+   "type": "open",
+   "points": 3,
+   "skills": [
+    "aieval",
+    "lead"
+   ],
+   "stem": "In 100 to 160 words, answer the CTO: can we trust the AI-written tests for the fault-handling code?",
+   "rubric": [
+    "Gives a measured result (mutation score) with what was mutated",
+    "Explains why passing tests are not enough",
+    "States where oracles come from",
+    "Gives a rule for using AI-written tests",
+    "Plain language"
+   ],
+   "model": "Not on their own. The AI wrote eight tests for the fault handling; all passed, and line coverage was 100 %. But when I planted six small bugs, the tests caught only two: they never tested exactly at the 5-second link timer, never near the 3.3 V limit, never in approach and never clock drift. After I added four tests taken from the fault matrix, they caught all six. So the rule is: the AI may write test code quickly, but expected values come from the fault matrix and requirements, written by us; every test must be seen to fail on a seeded bug; and we report a mutation score for safety-relevant code at each review. On top, a hidden generated suite runs at review time."
+  },
+  {
+   "id": "q9",
+   "type": "critique",
+   "points": 3,
+   "skills": [
+    "sim",
+    "rel"
+   ],
+   "stem": "Find what is wrong with this V&V plan extract, why it matters and how to fix it.",
+   "artifact": "V&V approach: we will simulate all faults and flight-test the system once it is complete. The simulator was written by the same team as the flight software and has been reviewed. AI will write the test cases to save time. All tests currently pass. Brownout will be flight-tested over the city route to be realistic.",
+   "flaws": [
+    "Big-bang flight test at the end: no integration order or ladder",
+    "No validation of the simulator against flight data",
+    "AI-written tests with no oracle source, seeded failures or mutation score",
+    "'All tests pass' is not evidence of test quality",
+    "Brownout flight test over a populated route is unsafe: use HIL or a closed range",
+    "No fault matrix with expected behaviours, so tests have no oracle"
+   ],
+   "model": "Integrate by risk-ordered threads up the ladder (SITL, HIL, ground, closed range, trial). Validate the simulator with flown cells and an agreement criterion. Write a fault matrix with expected behaviours as oracles. AI may draft tests, but oracles come from the matrix, each test is seen failing on a seeded bug, and a mutation score is reported. Inject brownout on HIL and, if needed, a closed range with a simulated sag."
+  },
+  {
+   "id": "q10",
+   "type": "board",
+   "points": 4,
+   "skills": [
+    "sim",
+    "rel",
+    "lead"
+   ],
+   "topic": "Design review: V&V plan (Studio 15)",
+   "bring": "Your vv-plan-wk15.md, fault matrix and simulator with faults.py.",
+   "stem": "Test lead: I am going to run my fault suite on your simulator now. While it runs, defend your weakest cell.",
+   "turns": 4,
+   "inject_at": 1,
+   "changes": [
+    "The hidden suite fails 3 of 10 cases, all at phase boundaries.",
+    "The closed test range is cancelled; you lose both flight-test days.",
+    "The simulator's lost-link return time disagrees with the one flown test by 30 %.",
+    "The battery supplier changes cells; the brownout threshold moves."
+   ],
+   "rubric": [
+    "Names the weakest cell and its evidence honestly",
+    "Explains the late change's effect on the plan and the matrix",
+    "Re-allocates methods with hours and a trade-off",
+    "Says what evidence is now missing and how to get it",
+    "Keeps the oracles and requirements consistent"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,293 @@
+{
+ "id": "c2-w15-s3",
+ "title": "Studio 15: a V&V plan you can defend",
+ "hours": 3.5,
+ "mode": "AI writes tests from the matrix; you measure them and face a hidden suite",
+ "summary": "Write the network's V&V plan: integration threads ordered by interface risk, a fault matrix with a method per cell, the simulator's own validation, flight-test scope, and how AI-generated test code is verified. Back it with a fault-injection harness on your F0 simulator, a generated suite and a mutation score. Your mentor runs a hidden fault suite at the review.",
+ "figure": "faultmx",
+ "repo_path": "docs/ and sim/",
+ "scenario": [
+  "The programme has 200 hours of test effort before the first operational trial and one closed test range booked for two days.",
+  "The regulator's first question will be how you know the drone behaves in faults you never flew. The CTO's will be whether the AI-written tests can be trusted.",
+  "Your mentor holds a hidden fault suite for your simulator. You will not see it before the review."
+ ],
+ "inputs": [
+  {
+   "title": "From S1 and S2",
+   "list": [
+    "The fault matrix and V&V allocation runner.",
+    "The fault-injection harness and mutation runners.",
+    "Week 13 requirements.yaml, week 14 interface ranking, F0 simulator."
+   ]
+  },
+  {
+   "title": "Plan sections",
+   "table": {
+    "head": [
+     "Section",
+     "Must contain"
+    ],
+    "rows": [
+     [
+      "Integration",
+      "Threads in order, each with the interfaces it exercises and its rung on the ladder"
+     ],
+     [
+      "Fault matrix",
+      "Every cell: expected behaviour, requirement, method"
+     ],
+     [
+      "Simulator credibility",
+      "Which flown cells check the simulator, and the pass criterion for agreement"
+     ],
+     [
+      "Flight test",
+      "Cells, range, safety measures"
+     ],
+     [
+      "AI-generated test code",
+      "Oracle source, seeded failures, mutation score, review"
+     ],
+     [
+      "Budget",
+      "Hours per method and the weakest cells"
+     ]
+    ]
+   }
+  }
+ ],
+ "schema_title": "First lines of fault-matrix-wk15.csv",
+ "schema": "fault,phase,expected,requirement,method,closed_range\nC2 link loss,cruise,lost-link procedure within 7 s,R18,flight,no\nbattery brownout,cruise,land at safe site within 1 s,R21,flight,yes",
+ "tasks": [
+  "Write docs/fault-matrix-wk15.csv with every applicable fault and phase (at least 15 cells), each with expected behaviour, requirement ID and method.",
+  "Write docs/vv-plan-wk15.md with the six sections above, within 200 hours.",
+  "Add sim/faults.py and sim/test_faults.py to your simulator: oracles per fault, visible tests, and a seeded generated suite of at least 50 cases.",
+  "Ask an AI to write tests from the fault matrix (not the code); measure them with a mutation check before and after your own additions; record both scores in docs/mutation-wk15.md.",
+  "Log AI use in ai-use-log.md."
+ ],
+ "acceptance": [
+  "At least 15 matrix cells with behaviour, requirement and method.",
+  "Plan within budget, with its weakest evidence named.",
+  "Simulator credibility addressed with a criterion.",
+  "Harness with oracles and a seeded generated suite.",
+  "Mutation scores before and after, with the survivors explained.",
+  "AI use logged."
+ ],
+ "ai": {
+  "encouraged": [
+   "Claude suggests missing faults",
+   "Claude writes tests from the fault matrix",
+   "Claude drafts the harness code"
+  ],
+  "required": [
+   "Oracles written by you from the matrix",
+   "Mutation score for AI-written tests",
+   "Every test seen failing on a seeded bug"
+  ],
+  "forbidden": [
+   "Expected values copied from running the code",
+   "Tuning the code to a test suite you were not meant to see"
+  ]
+ },
+ "prompts": [
+  {
+   "title": "Tests from the matrix, not the code",
+   "text": "Write pytest tests for the fault-handling function described below. Derive every expected value from the fault matrix, not from the implementation. Include boundary cases and one test per applicable phase.\n\nFault matrix:\n[paste]\n\nFunction signature and inputs:\n[paste]"
+  },
+  {
+   "title": "Review my V&V plan as a regulator",
+   "text": "Act as an aviation authority inspector reviewing this V&V plan for a hospital drone delivery operation. List the five weakest claims, each with the evidence you would ask for. Do not rewrite the plan.\n\n[paste plan]"
+  }
+ ],
+ "deliverables": [
+  {
+   "file": "fault-matrix-wk15.csv",
+   "what": "Faults × phases with behaviour, requirement, method."
+  },
+  {
+   "file": "vv-plan-wk15.md",
+   "what": "The V&V plan."
+  },
+  {
+   "file": "faults.py",
+   "what": "Fault-injection harness (sim/)."
+  },
+  {
+   "file": "test_faults.py",
+   "what": "Visible and generated fault tests (sim/)."
+  },
+  {
+   "file": "mutation-wk15.md",
+   "what": "Mutation scores and survivors."
+  },
+  {
+   "file": "ai-use-log.md",
+   "what": "AI use this week."
+  }
+ ],
+ "checker": "spec",
+ "checks": [
+  {
+   "file": "fault-matrix-wk15.csv",
+   "csv": {
+    "min_rows": 15,
+    "cols": [
+     "fault",
+     "phase",
+     "expected",
+     "requirement",
+     "method"
+    ]
+   },
+   "ok": "Fault matrix has at least 15 cells.",
+   "bad": "List at least 15 fault and phase cells with behaviour, requirement and method."
+  },
+  {
+   "file": "fault-matrix-wk15.csv",
+   "re": "brownout",
+   "ok": "Brownout is covered.",
+   "bad": "Include battery brownout."
+  },
+  {
+   "file": "fault-matrix-wk15.csv",
+   "re": "clock|drift",
+   "ok": "Clock drift is covered.",
+   "bad": "Include clock drift."
+  },
+  {
+   "file": "fault-matrix-wk15.csv",
+   "re": "timeout",
+   "ok": "Timeouts are covered.",
+   "bad": "Include message timeouts (e.g. USS not answering)."
+  },
+  {
+   "file": "fault-matrix-wk15.csv",
+   "re": "link",
+   "ok": "Link loss is covered.",
+   "bad": "Include C2 link loss."
+  },
+  {
+   "file": "vv-plan-wk15.md",
+   "re": "thread|integration order",
+   "ok": "Integration order is given.",
+   "bad": "Give the integration threads in order."
+  },
+  {
+   "file": "vv-plan-wk15.md",
+   "re": "HIL|hardware.in.the.loop",
+   "ok": "HIL is used.",
+   "bad": "Say what goes on the HIL bench."
+  },
+  {
+   "file": "vv-plan-wk15.md",
+   "re": "simulator (credib|valid|correl)|credib|correlat",
+   "ok": "Simulator credibility is addressed.",
+   "bad": "Say how the simulator itself is validated against flight data."
+  },
+  {
+   "file": "vv-plan-wk15.md",
+   "re": "\\b\\d{2,3}\\s*h(ours)?\\b",
+   "min": 2,
+   "ok": "Effort is budgeted in hours.",
+   "bad": "Give hours per method and the total."
+  },
+  {
+   "file": "vv-plan-wk15.md",
+   "re": "mutation",
+   "ok": "AI-written tests are measured.",
+   "bad": "Explain how AI-generated test code is verified (mutation score)."
+  },
+  {
+   "file": "faults.py",
+   "re": "def\\s+oracle|def\\s+check_|expected",
+   "ok": "The harness has oracles.",
+   "bad": "Write an oracle per fault in faults.py."
+  },
+  {
+   "file": "test_faults.py",
+   "re": "seed|Random\\(",
+   "ok": "The generated suite is seeded.",
+   "bad": "Seed the generated suite so failures can be reproduced."
+  },
+  {
+   "file": "test_faults.py",
+   "re": "def\\s+test_",
+   "min": 4,
+   "ok": "Visible tests are present.",
+   "bad": "Write at least 4 visible tests."
+  },
+  {
+   "file": "mutation-wk15.md",
+   "re": "\\b\\d+\\s*/\\s*\\d+\\b|\\d+\\s*%",
+   "min": 2,
+   "ok": "Mutation scores before and after are given.",
+   "bad": "Give the mutation score before and after your additions."
+  },
+  {
+   "file": "mutation-wk15.md",
+   "re": "surviv",
+   "ok": "Survivors are discussed.",
+   "bad": "Explain the surviving mutants."
+  },
+  {
+   "file": "ai-use-log.md",
+   "re": "test",
+   "ok": "AI use is logged.",
+   "bad": "Log the AI-written tests and what you changed."
+  }
+ ],
+ "hints": [
+  {
+   "title": "My F0 simulator has no notion of flight phases",
+   "tiers": [
+    "Add a phase per delivery from the times you already compute: departure, cruise, arrival.",
+    "Faults can be applied per delivery: a link loss at minute m of a flight.",
+    "Keep it simple: the point is oracles and generated cases, not a flight model."
+   ]
+  },
+  {
+   "title": "What is a good oracle for a fleet-level fault?",
+   "tiers": [
+    "State an invariant that must always hold: no sample lost silently; every diverted delivery is re-queued.",
+    "Write it as a function of the run's log.",
+    "Check it after every generated case."
+   ]
+  },
+  {
+   "title": "mutmut does not run on my setup",
+   "tiers": [
+    "Use the hand-rolled approach from the S2 runner: list mutants as text replacements.",
+    "Six to ten mutants on the fault-handling code are enough.",
+    "Report which survived and add tests to kill them."
+   ]
+  }
+ ],
+ "rubric": [
+  [
+   "Plan covers every cell with a justified method; hidden suite mostly passes",
+   "Cells without behaviour or method; harness has no oracles"
+  ],
+  [
+   "Matrix, plan, requirements and tests agree",
+   "Requirement IDs or methods differ between files"
+  ],
+  [
+   "Weakest evidence named; simulator credibility planned",
+   "Confidence claimed without evidence"
+  ],
+  [
+   "A regulator or CTO could follow the plan",
+   "Needs the author to explain it"
+  ],
+  [
+   "AI tests measured by mutation; oracles human-written",
+   "AI tests accepted because they pass"
+  ]
+ ],
+ "skills": [
+  "sim",
+  "rel",
+  "aieval",
+  "req"
+ ]
+}

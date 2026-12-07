@@ -1,0 +1,217 @@
+{
+ "id": "c2-w11-s3",
+ "title": "Studio 11: the V-model meets the regulator",
+ "hours": 3.5,
+ "mode": "AI as source finder and summariser: you verify every claim",
+ "summary": "Map the V-model onto your drone network's approval path (FAA Part 107 waivers and Part 135, the pending Part 108, or the EASA specific category with SORA), verify the current regulatory status from primary sources, and plan the evidence each lifecycle stage must produce.",
+ "figure": "vpath",
+ "repo_path": "docs/",
+ "scenario": [
+  "The operator's board approved the design phase. The first question from the new head of regulatory affairs: what will we have to show the authority, when, and is the rule we rely on actually in force?",
+  "You answer with a dated status table, an evidence map along the V, and the week you could apply.",
+  "Every status claim needs a primary source and the date you checked it."
+ ],
+ "inputs": [
+  {
+   "title": "From S1 and S2",
+   "list": [
+    "The V-model figure for the US and the EU.",
+    "The evidence-plan runner.",
+    "Your C1 decision log (which ADRs depend on regulation)."
+   ]
+  },
+  {
+   "title": "Primary sources to start from",
+   "table": {
+    "head": [
+     "Region",
+     "Source"
+    ],
+    "rows": [
+     [
+      "US",
+      "FAA UAS pages; Federal Register; reginfo.gov (OIRA)"
+     ],
+     [
+      "EU",
+      "EASA Easy Access Rules for UAS; ED Decisions; national authority pages"
+     ]
+    ]
+   }
+  }
+ ],
+ "schema_title": "Status row (in approval-path-wk11.md)",
+ "schema": "| Rule | Status | Source (primary) | Checked |\n|------|--------|------------------|---------|\n| FAA Part 108 (BVLOS) | proposed; final rule under OIRA review | reginfo.gov / Federal Register URL | 2026-12-06 |",
+ "tasks": [
+  "Write the status table in docs/approval-path-wk11.md for every rule your route depends on, each with a primary-source URL and date.",
+  "Draw your V (Mermaid or image) and add an evidence map: stage, evidence item, reader, planned week.",
+  "Adapt the evidence-plan notebook and report the application-ready week and the item that sets it; propose one way to pull it forward.",
+  "Write a lifecycle-mix paragraph (aircraft, ground, software, route rollout) and how their gates align.",
+  "Update every ADR that depends on regulation with the dated status and a revisit trigger.",
+  "Use Claude to find sources and to summarise one official page with quotes; check every quote and log the counts in ai-use-log.md.",
+  "Write three sentences for the head of regulatory affairs at the top of the file."
+ ],
+ "acceptance": [
+  "Every rule relied on has a status, primary source and date.",
+  "Evidence map covers all V stages, with readers and weeks.",
+  "Application-ready week and its driving item identified, with one acceleration idea.",
+  "Lifecycle mix stated with aligned gates.",
+  "Regulation-dependent ADRs carry dated status and triggers.",
+  "AI summary checked quote by quote."
+ ],
+ "ai": {
+  "encouraged": [
+   "Claude lists primary sources",
+   "Claude summarises pages you give it, with quotes"
+  ],
+  "required": [
+   "Check every quote against the page",
+   "Date every status claim"
+  ],
+  "forbidden": [
+   "Regulatory status taken from an AI answer",
+   "News articles as the only source for a status"
+  ]
+ },
+ "prompts": [
+  {
+   "title": "Primary sources",
+   "text": "List the official primary sources where the current status of [rule] is published, with URLs. Do not state the status yourself."
+  },
+  {
+   "title": "Quote-backed summary",
+   "text": "Here is the text of an official page (below). List the 5 requirements most relevant to a BVLOS medical delivery drone operator, each with the exact quote. Say 'not stated' where the page is silent.\n\n[paste page text]"
+  }
+ ],
+ "deliverables": [
+  {
+   "file": "approval-path-wk11.md",
+   "what": "Answer for regulatory affairs, status table, V with evidence map, application week, lifecycle mix."
+  },
+  {
+   "file": "ai-use-log.md",
+   "what": "Sources found, summary quote checks with counts."
+  },
+  {
+   "file": "11-approval.ipynb",
+   "what": "Evidence-plan notebook (optional).",
+   "optional": true
+  }
+ ],
+ "checker": "spec",
+ "checks": [
+  {
+   "file": "approval-path-wk11.md",
+   "re": "https?://\\S*(faa\\.gov|federalregister\\.gov|reginfo\\.gov|easa\\.europa\\.eu|\\.gov|\\.eu)",
+   "min": 2,
+   "ok": "Primary sources are cited.",
+   "bad": "Cite primary sources (agency, Federal Register, reginfo.gov, EASA, national authority)."
+  },
+  {
+   "file": "approval-path-wk11.md",
+   "re": "20\\d\\d-\\d\\d-\\d\\d",
+   "min": 2,
+   "ok": "Status claims are dated.",
+   "bad": "Date every status claim (YYYY-MM-DD)."
+  },
+  {
+   "file": "approval-path-wk11.md",
+   "re": "Part 1(07|08|35)|2019/947|specific category|SORA",
+   "min": 2,
+   "ok": "The relevant rules are named.",
+   "bad": "Name the rules your route depends on."
+  },
+  {
+   "file": "approval-path-wk11.md",
+   "re": "verif",
+   "min": 2,
+   "ok": "Verification appears in the V.",
+   "bad": "Show the verification side of the V."
+  },
+  {
+   "file": "approval-path-wk11.md",
+   "re": "validat",
+   "ok": "Validation appears in the V.",
+   "bad": "Show validation in operation."
+  },
+  {
+   "file": "approval-path-wk11.md",
+   "re": "week",
+   "min": 3,
+   "ok": "Evidence is planned by week.",
+   "bad": "Give each evidence item a planned week."
+  },
+  {
+   "file": "approval-path-wk11.md",
+   "re": "lifecycle|incremental|spiral|agile",
+   "ok": "Lifecycle mix is discussed.",
+   "bad": "Add the lifecycle-mix paragraph."
+  },
+  {
+   "file": "approval-path-wk11.md",
+   "re": "revisit|trigger",
+   "ok": "Revisit triggers are linked.",
+   "bad": "Link regulation-dependent ADRs and their revisit triggers."
+  },
+  {
+   "file": "ai-use-log.md",
+   "re": "quote|supported",
+   "ok": "AI summary quotes were checked.",
+   "bad": "Record how many AI quotes the page supported."
+  }
+ ],
+ "hints": [
+  {
+   "title": "I cannot tell if a rule is final",
+   "tiers": [
+    "Look for the document type in the Federal Register: proposed rule or rule.",
+    "For rules under review, reginfo.gov lists the stage.",
+    "If still unclear, write 'status unclear as of <date>' with sources. That is honest and acceptable."
+   ]
+  },
+  {
+   "title": "My EU national authority page is not in English",
+   "tiers": [
+    "Use the EASA Easy Access Rules for the EU-wide text.",
+    "Use AI translation only on the official page you give it, quote back the original sentence.",
+    "Record the page language and translation method in the log."
+   ]
+  },
+  {
+   "title": "My evidence map has empty stages",
+   "tiers": [
+    "Some stages produce no submission item; that is normal.",
+    "Write what internal evidence they produce that submitted items rely on.",
+    "Example: unit verification reports support the system description and test flights."
+   ]
+  }
+ ],
+ "rubric": [
+  [
+   "Regulatory facts sourced and dated; V pairing correct",
+   "Undated or unsourced status; V stages mispaired"
+  ],
+  [
+   "Status table, evidence map, ADR triggers agree",
+   "ADRs rely on status not in the table"
+  ],
+  [
+   "Identifies the driving evidence item and a credible way to pull it forward",
+   "Plan without critical path"
+  ],
+  [
+   "Answer for regulatory affairs short and actionable",
+   "Needs the tables to be understood"
+  ],
+  [
+   "AI used for sources and checked summaries only",
+   "AI used as a source of status"
+  ]
+ ],
+ "skills": [
+  "reg",
+  "arch",
+  "aieval",
+  "lead"
+ ]
+}

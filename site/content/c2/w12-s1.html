@@ -1,0 +1,101 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 1 of 4 · Lesson · 2.5 h</div>
+    <h1>Four people, four different networks</h1>
+    <p class="lede">The lab manager, the remote pilot, the regulator and the neighbour each imagine a different drone network. This lesson shows how to find stakeholders, draw out needs that conflict, and write a concept of operations (ConOps) that tells all of them, in plain words, how the network will actually work.</p>
+    <div class="meta"><span><b>Prereq</b> Week 11 (approval path)</span><span><b>Deliverable</b> a stakeholder map and a ConOps outline</span></div>
+    <ol class="obj"><li>Identify stakeholders and rank them by power and interest.</li><li>Elicit needs and tell needs from requirements.</li><li>Find conflicting needs and describe the compromise.</li><li>Write a ConOps with operational scenarios.</li></ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="stake"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-hook" data-t="Hook"><div class="wrap col">
+  <div class="time">5 min</div>
+  <h2>Move one slider, upset someone</h2>
+  <p>Set the figure to 24-hour operation with direct routes over homes. The lab manager is delighted; the neighbour and the regulator are not. Route along roads only: the regulator relaxes, the lab manager loses minutes. There is no setting that makes everyone happy. A concept of operations is where you decide, in writing, who gets what and why.</p>
+  <div data-post><script type="application/json">{"title": "No setting makes everyone happy", "format": "LinkedIn post", "hook": "In my drone network model, every operating choice helps one stakeholder and hurts another. The concept of operations is where that trade is decided in writing.", "angle": "Stakeholder conflict is a design input, not a communication problem.", "show": "The four satisfaction bars at two settings.", "ask": "Which stakeholder conflict shaped your last product most?", "why": "Universal tension, concrete example."}</script></div>
+</div></section>
+
+<section class="band" id="s-stakeholders" data-t="Finding stakeholders"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>More than the customer</h2>
+  <p>A stakeholder is anyone who affects or is affected by the system. For the drone network: clinicians and lab staff, patients, remote pilots, the operations manager, maintenance, hospital facilities and IT, the aviation authority, the USS provider, neighbours, insurers, the health-system executive. Put them on a <b>power/interest grid</b>:</p>
+  <table class="stack"><thead><tr><th></th><th>Low interest</th><th>High interest</th></tr></thead><tbody>
+    <tr><td><b>High power</b></td><td>Keep satisfied: insurers, hospital IT security</td><td>Manage closely: regulator, health-system executive, lab director</td></tr>
+    <tr><td><b>Low power</b></td><td>Monitor: general public</td><td>Keep informed: neighbours (until they organise; then power rises), remote pilots</td></tr>
+  </tbody></table>
+  <p>Notice the neighbours. In week 4 their complaints drove a balancing loop that cut operating hours. Low power today can become high power through a regulator or a council.</p>
+  <div data-post><script type="application/json">{"title": "The stakeholder whose power grows", "format": "LinkedIn post", "hook": "On a power/interest grid, neighbours of a drone network start with low power. In a feedback model, their complaints become operating limits.", "angle": "Stakeholder power is dynamic; model it.", "show": "The grid with an arrow on the neighbours.", "ask": "Which low-power stakeholder ended up deciding your project?", "why": "Insightful link between stakeholder analysis and systems thinking."}</script></div>
+</div></section>
+
+<section class="band" id="s-needs" data-t="Needs, not requirements"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>What people need, in their words</h2>
+  <p>A <b>need</b> is a stakeholder's statement of what they want to achieve, in their language: "I need night-shift samples at the lab before morning rounds." A <b>requirement</b> (week 13) is the engineer's verifiable statement derived from it: "The system shall deliver samples dispatched between 22:00 and 06:00 within 45 minutes." Keep both, and link them, so every requirement can be traced back to a person.</p>
+  <p>Elicitation methods: interviews, observing work (watch how samples move today), workshops, and for this course, <b>AI role-play</b> of stakeholders you cannot reach. Role-play is useful for practice and for finding questions, never as evidence of what real people need.</p>
+  <div data-check><script type="application/json">{"q": "Turn 'The neighbour wants less noise' into a sharper need statement you could ask them to confirm.", "a": "'I do not want drones audible inside my house between 22:00 and 07:00.' It names the situation and time, in their language, and can later be turned into requirements on routes, hours and height."}</script></div>
+  <div data-post><script type="application/json">{"title": "Needs in their words, requirements in ours", "format": "LinkedIn post", "hook": "A need is what a person wants in their own words. A requirement is the engineer's verifiable version. Keep both, linked, or you lose why the requirement exists.", "angle": "Traceability starts with the person, not the spec.", "show": "One need and the requirement derived from it.", "ask": "Do your requirements trace back to a named stakeholder need?", "why": "Classic SE principle, crisply stated."}</script></div>
+</div></section>
+
+<section class="band" id="s-conflict" data-t="Conflicting needs"><div class="wrap col">
+  <div class="time">35 min</div>
+  <h2>Worked example: four conflicts and a compromise</h2>
+  <p>From role-play interviews, seven needs emerge. Three pairs pull the same design parameter in opposite directions:</p>
+  <table class="stack"><thead><tr><th>Parameter</th><th>Pushes up</th><th>Pushes down</th></tr></thead><tbody>
+    <tr><td>Operating hours</td><td>Lab manager: night-shift samples</td><td>Neighbour: no night flights</td></tr>
+    <tr><td>Directness of route</td><td>Lab manager: under 30 minutes</td><td>Regulator: avoid populated areas</td></tr>
+    <tr><td>Drones per pilot</td><td>Executive: lower cost per delivery</td><td>Remote pilot: safe workload</td></tr>
+  </tbody></table>
+  <p>The Session 2 runner searches for the setting where the least-satisfied stakeholder is best off. It picks 24-hour operation along roads only, cruising at 120 m, with <b>one drone per pilot</b>. That last choice is a warning: the executive is not in the satisfaction model, so the search spent the executive's money freely. A stakeholder missing from your model gets nothing. The ConOps must state the compromise in words, including what the executive gives up or gains.</p>
+  <div data-post><script type="application/json">{"title": "The stakeholder missing from the model gets nothing", "format": "Article (600 words)", "hook": "When I searched for a fair compromise between four drone-network stakeholders, the optimiser chose one pilot per drone. The executive paying for pilots was not in the model.", "angle": "Optimisation is only as fair as the stakeholder list behind it.", "show": "The conflict table and the optimiser's choice.", "ask": "Who is missing from your trade-off models?", "why": "Memorable, generalisable insight."}</script></div>
+</div></section>
+
+<section class="band" id="s-conops" data-t="The concept of operations"><div class="wrap col">
+  <div class="time">40 min</div>
+  <h2>How the network works, told to everyone</h2>
+  <p>A ConOps describes the system from the users' point of view: who does what, where, when, and what happens when things go wrong. It is written before detailed requirements and it is what you validate against at the end of the V. SORA step 1 also asks for one, so your ConOps doubles as approval evidence (week 16).</p>
+  <p>A three-page ConOps for the network can follow this outline (NASA's annotated outline has more detail):</p>
+  <ol>
+    <li><b>Purpose and scope:</b> the value function, the region, what is out of scope.</li>
+    <li><b>Stakeholders and their needs:</b> the table from this lesson, with conflicts and the chosen compromise.</li>
+    <li><b>Operational environment:</b> sites, routes, airspace, weather limits, hours.</li>
+    <li><b>Normal operation:</b> a day in the life, from request to sample at the lab.</li>
+    <li><b>Contingency scenarios:</b> lost link, weather change, hospital pad blocked, sample damaged.</li>
+    <li><b>Roles and responsibilities:</b> who decides what (pilot, operations manager, hospital staff).</li>
+  </ol>
+  <pre class="mermaid" aria-label="Normal operation sequence">sequenceDiagram
+  participant W as Ward nurse
+  participant D as Dispatch
+  participant P as Remote pilot
+  participant U as USS
+  participant L as Lab
+  W->>D: request pickup (urgent)
+  D->>U: flight intent
+  U-->>D: authorised
+  D->>P: mission assigned
+  P->>P: pre-flight checks, launch
+  P-->>W: drone arriving in 4 min
+  P->>L: hand-over at lab station
+  L-->>D: sample received, intact</pre>
+  <div data-cards><script type="application/json">[{"title": "NASA SE Handbook Appendix S: Concept of Operations annotated outline", "note": "nasa.gov · what a ConOps contains, section by section", "url": "https://nasa.gov/reference/appendix-s-concept-of-operations-annotated-outline"}, {"title": "SEBoK glossary: Concept of Operations (ConOps)", "note": "Definition and related terms", "url": "https://sebokwiki.org/wiki/Concept_of_Operations_(ConOps)_(glossary)"}]</script></div>
+  <div data-post><script type="application/json">{"title": "A day in the life of a drone network", "format": "LinkedIn post", "hook": "My concept of operations for a hospital drone network starts with one page: a day in the life, from a nurse's request to a sample at the lab, with every role named.", "angle": "ConOps is the story everyone can check.", "show": "The sequence diagram.", "ask": "What is the first scenario you write in a ConOps?", "why": "Readable, visual, relatable."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Check yourself</h2>
+  <div data-check><script type="application/json">{"q": "Why must contingency scenarios be in the ConOps and not only in the safety analysis?", "a": "Because stakeholders (pilots, hospital staff, neighbours) need to know and agree what happens when things go wrong: who acts, what they see, what the drone does. Those scenarios generate requirements and procedures, and the safety analysis then checks them."}</script></div>
+  <div data-post><script type="application/json">{"title": "Write the bad day into the ConOps", "format": "LinkedIn post", "hook": "My drone network ConOps has as many pages on bad days (lost link, blocked pad, sudden weather) as on normal days.", "angle": "Contingency scenarios are design inputs for people, not just safety analysts.", "show": "The list of four contingency scenarios.", "ask": "Which bad-day scenario is missing from your ConOps?", "why": "Practical, safety-minded."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>AI lens: role-play stakeholders, then challenge the role-play</h2>
+  <p>An AI can play a lab manager or a neighbour convincingly. That is useful for rehearsing interviews and for spotting needs you had not thought of. It is also risky: the AI plays a stereotype. Two rules: give each role specific context (shift patterns, street layout), and treat every need it produces as a hypothesis to check with real people or public evidence (complaint records, published surveys).</p>
+  <div data-prompts><script type="application/json">[{"title": "Stakeholder role-play", "text": "Role-play a [lab manager at a 400-bed hospital / remote pilot supervising delivery drones / aviation authority inspector / resident living under a planned drone route]. I am designing a hospital medical drone delivery network and will interview you. Answer as that person in plain words, with concrete examples from your daily work or life. Push back when my questions assume things. Stay in role until I write 'END'."}, {"title": "Audit the role-play", "text": "Here is the transcript of my role-play interview (below). List the needs the 'stakeholder' expressed as need statements. For each, mark whether it is specific to this context or a generic stereotype, and suggest one public source or real-world check that could confirm it.\n\n[paste transcript]"}]</script></div>
+  <div data-post><script type="application/json">{"title": "Interviewing an AI neighbour", "format": "LinkedIn post", "hook": "I rehearsed stakeholder interviews for my drone network with AI role-play: lab manager, pilot, regulator, neighbour. Then I audited every 'need' as a hypothesis to check with real people.", "angle": "AI role-play is rehearsal, not evidence.", "show": "Two needs: one specific, one stereotype.", "ask": "Have you used AI role-play for requirements elicitation?", "why": "Novel AI use, honestly framed."}</script></div>
+</div></section>
+

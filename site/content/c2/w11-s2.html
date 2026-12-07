@@ -1,0 +1,100 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 2 of 4 · Lesson B + Lab · 2.5 h</div>
+    <h1>Plan the approval evidence</h1>
+    <p class="lede">You will plan the evidence each lifecycle stage must produce for the authority, find what sets the date you can apply, and verify the current regulatory status yourself from primary sources.</p>
+    <div class="meta"><span><b>Prereq</b> Session 1 of this week</span><span><b>Deliverable</b> docs/approval-path-wk11.md with a dated regulatory status table</span></div>
+    <ol class="obj"><li>Build an evidence plan along the V.</li><li>Find which item sets the application date and how to pull it forward.</li><li>Verify regulatory status from primary sources and date it.</li><li>Choose a lifecycle mix for the network.</li></ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="vpath"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-model" data-t="The evidence plan in Python"><div class="wrap col">
+  <div class="time">30 min</div>
+  <h2>When can you apply?</h2>
+  <div class="runner" data-runner id="py-vpath"><script type="text/plain">
+# Plan approval evidence along the V-model: which stage produces what, and when the application is ready.
+# Durations are TEACHING ASSUMPTIONS (weeks). Evidence lists are simplified; check the authority's current guidance.
+stages = [("concept", 4), ("req", 6), ("arch", 6), ("design", 10), ("build", 12),
+          ("unit", 4), ("integ", 6), ("sys", 8), ("valid", 10)]
+evidence = {   # item: (producing stage, region)
+    "ConOps and operating area": ("concept", "US"), "Safety risk assessment": ("arch", "US"),
+    "Aircraft and system description": ("design", "US"), "Operations manual": ("design", "US"),
+    "Training programme": ("build", "US"), "Test and demonstration flights": ("sys", "US"),
+    "Proving operations": ("valid", "US"),
+    "ConOps (SORA step 1)": ("concept", "EU"), "GRC/ARC and mitigations (SORA)": ("arch", "EU"),
+    "Containment and system description": ("design", "EU"), "Ops manual and emergency response plan": ("design", "EU"),
+    "OSO evidence": ("sys", "EU"), "Crew competence": ("build", "EU"),
+}
+# Sequential V: each stage starts when the previous ends.
+end, t = {}, 0
+for s, d in stages:
+    t += d; end[s] = t
+print("stage end weeks:", end)
+for region in ("US", "EU"):
+    items = {k: v[0] for k, v in evidence.items() if v[1] == region}
+    ready = max(end[s] for s in items.values())
+    last = [k for k, s in items.items() if end[s] == ready]
+    print(f"{region}: application evidence complete in week {ready}; last item: {last}")
+
+# Pull evidence forward: start the safety assessment and ops manual drafts in parallel with design,
+# and plan system-verification flights so they double as demonstration flights.
+overlap = {"sys": 4}   # weeks saved by running demonstration flights inside system verification
+print("with overlap, system verification ends in week", end["sys"] - overlap["sys"])
+
+# Which stages produce no submission item? Their evidence is still needed, indirectly.
+used = {v[0] for v in evidence.values()}
+print("stages with no direct submission item:", [s for s, _ in stages if s not in used])
+# Try: move "Safety risk assessment" to "concept" (an early, coarse assessment) and see what changes;
+# then add your own region's items.
+</script></div>
+  <p><b>What to notice.</b> With a purely sequential V, the US application is complete only after validation (proving operations), the EU one after system verification. Running demonstration flights inside system verification saves weeks. Three stages produce no submission item at all; their evidence is still what makes the submitted items credible. Durations are teaching assumptions.</p>
+  <div data-post><script type="application/json">{"title": "What sets the date you can apply?", "format": "LinkedIn post", "hook": "A simple evidence plan for a drone network shows that the last piece of approval evidence, not the hardware, sets the earliest application date.", "angle": "Plan the critical path of evidence, not just of build.", "show": "The runner output.", "ask": "What was the real critical path in your last certification?", "why": "Practical, numbers-backed."}</script></div>
+</div></section>
+
+<section class="band" id="s-status" data-t="Verify the status yourself"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>Primary sources, dated</h2>
+  <ul>
+    <li><b>US:</b> the FAA's UAS pages, the Federal Register (proposed and final rules), and reginfo.gov for rules under OIRA review.</li>
+    <li><b>EU:</b> EASA's Easy Access Rules for UAS and its document library (ED Decisions), then your national authority's page on specific-category authorisations.</li>
+    <li><b>News</b> is useful for knowing that something changed; always confirm on the primary source.</li>
+  </ul>
+  <p>Record each finding as: rule, status, source URL, date you checked. One table, kept in the repo, updated whenever an ADR's revisit trigger fires.</p>
+  <div data-check><script type="application/json">{"q": "A news article says Part 108 was finalised. What do you do before updating your ADR?", "a": "Find the final rule in the Federal Register (or the FAA's own announcement), read the effective date and the parts relevant to your operation, then update the status table with the URL and the date, and re-open the ADRs whose trigger fires."}</script></div>
+  <div data-post><script type="application/json">{"title": "A dated regulatory status table", "format": "LinkedIn post", "hook": "My drone network repo has one small table: rule, status, primary source, date checked. Every decision that depends on regulation points to it.", "angle": "Dated, sourced status beats remembered status.", "show": "The table.", "ask": "Where does your team keep regulatory status?", "why": "Simple, credible practice."}</script></div>
+</div></section>
+
+<section class="band" id="s-lab" data-t="Lab"><div class="wrap col">
+  <div class="time">70 min</div>
+  <h2>Lab: your approval path</h2>
+  <ol>
+    <li><b>Region.</b> Pick the region you chose in F0 (US, EU member state, or both).</li>
+    <li><b>Status table.</b> In <code>docs/approval-path-wk11.md</code>, record the current status of the rules that matter (Part 107/135/108, or Regulation (EU) 2019/947 with SORA 2.5 and your national authority), each with a primary-source URL and the date you checked.</li>
+    <li><b>Evidence map.</b> Add a table: V stage, evidence item, reader (which authority office or reviewer), planned week. Adapt the runner to your plan and record the application-ready week.</li>
+    <li><b>Lifecycle mix.</b> Write one paragraph: which lifecycle model for the aircraft, the ground system, the software and the route rollout, and how their gates line up.</li>
+    <li><b>ADRs.</b> Add the regulatory status as context and a revisit trigger to every ADR that depends on it.</li>
+    <li>Commit: <code>docs: wk11 approval path and regulatory status</code>.</li>
+  </ol>
+  <div data-cards><script type="application/json">[{"title": "EASA Easy Access Rules for Unmanned Aircraft Systems", "note": "Consolidated Regulation (EU) 2019/947 and 2019/945 with AMC and GM", "url": "https://www.easa.europa.eu/en/document-library/easy-access-rules/easy-access-rules-unmanned-aircraft-systems"}, {"title": "FAA: Package Delivery by Drone (Part 135)", "note": "faa.gov · how drone delivery operators are certified today", "url": "https://www.faa.gov/uas/advanced_operations/package_delivery_drone"}]</script></div>
+  <div data-post><script type="application/json">{"title": "My drone network's approval path", "format": "LinkedIn post", "hook": "I mapped every stage of my drone network's lifecycle to the approval evidence it produces, with a dated status for every rule it depends on.", "angle": "Approval planning is architecture work.", "show": "The evidence map.", "ask": "What would you add to this approval plan?", "why": "Portfolio artefact."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Check yourself</h2>
+  <div data-check><script type="application/json">{"q": "Why might an incremental route rollout help approval?", "a": "Each route can be assessed and approved with a smaller, well-understood risk case, and evidence from operating early routes supports later ones. It also limits exposure while rules are still changing."}</script></div>
+  <div data-post><script type="application/json">{"title": "Approve one route, learn, then expand", "format": "LinkedIn post", "hook": "Rolling out a drone network one route at a time is not only commercial caution. Each approved route produces evidence for the next.", "angle": "Incremental lifecycles generate approval evidence.", "show": "A three-step rollout sketch.", "ask": "Did incremental rollout ever speed up your approvals?", "why": "Practical regulatory strategy."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>AI lens: summarise, then check each quote</h2>
+  <p>Give the AI an official page and ask for a summary with a quote for each point. Then check every quote against the page. Count how many points were supported, partly supported or not on the page. Record the counts; it is your evidence of how far to trust AI summaries of regulation.</p>
+  <div data-prompts><script type="application/json">[{"title": "Quote-backed summary", "text": "Here is the text of an official regulatory page (below). List the 5 requirements most relevant to a beyond-visual-line-of-sight medical delivery drone operator. For each, quote the exact sentence from the page. Say 'not stated' if the page does not cover it.\n\n[paste page text]"}]</script></div>
+  <div data-post><script type="application/json">{"title": "Checking an AI's regulatory summary quote by quote", "format": "LinkedIn post", "hook": "I asked an AI to summarise an aviation regulation page with a quote for each point, then checked every quote against the page.", "angle": "Quote-checking makes AI summaries auditable.", "show": "Your supported, partly supported and unsupported counts.", "ask": "Would you accept AI summaries of regulation in your team?", "why": "Measured AI trust; on theme."}</script></div>
+</div></section>
+

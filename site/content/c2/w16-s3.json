@@ -1,0 +1,289 @@
+{
+ "id": "c2-w16-s3",
+ "title": "Studio 16: one route, assessed three ways (C2 close)",
+ "hours": 3.5,
+ "mode": "AI as brainstormer and consistency checker, grounded in the source tables",
+ "summary": "Run a SORA 2.5 assessment for one route of the network to the SAIL, with every assumption marked and sourced. Build an FMEA for the box hand-over and a 15-entry programme risk register, and trace them to each other, to the fault matrix and to requirements. Close C2 with a one-page map of the module.",
+ "figure": "sora",
+ "repo_path": "docs/",
+ "scenario": [
+  "The national authority has agreed to a pre-application meeting about your first route. They want to see your SORA reasoning, not a finished portfolio.",
+  "The CTO wants the programme's top risks with owners, and the integration lead wants the FMEA for the box hand-over before the station design freezes.",
+  "Every number from SORA must come from the 2.5 tables, and every assumption must say what evidence would support it."
+ ],
+ "inputs": [
+  {
+   "title": "From S1 and S2",
+   "list": [
+    "SORA 2.5 Tables 2, 5 and 7 and the SORA runner.",
+    "templates/fmea.md and the FMEA and register runners.",
+    "Week 12 ConOps, week 13 requirements, week 14 ICDs, week 15 fault matrix."
+   ]
+  },
+  {
+   "title": "SORA report sections",
+   "table": {
+    "head": [
+     "Section",
+     "Must contain"
+    ],
+    "rows": [
+     [
+      "Route and ConOps",
+      "Map description, times, drone, link to the week 12 ConOps"
+     ],
+     [
+      "Ground risk",
+      "Column, density band with its data source, iGRC, each mitigation with robustness and evidence"
+     ],
+     [
+      "Air risk",
+      "Airspace description, initial ARC reasoning, strategic mitigations, residual ARC marked as assumption"
+     ],
+     [
+      "SAIL",
+      "From Table 7, and three OSOs whose robustness your V&V plan does not yet meet"
+     ],
+     [
+      "Assumptions",
+      "Numbered, each with the evidence that would settle it"
+     ]
+    ]
+   }
+  }
+ ],
+ "schema_title": "First lines of risk-register-wk16.csv",
+ "schema": "id,risk,kind,likelihood,impact,response,residual_likelihood,residual_impact,owner,links\nK01,If the USS rejects intents at peak hours then urgent deliveries are delayed,technical,3,4,reduce: standing intents for corridors,2,3,Dispatch lead,ICD-02",
+ "tasks": [
+  "Write docs/sora-route-wk16.md for one route, steps 1 to 7, with numbered assumptions and the OSO gaps at your SAIL.",
+  "Write docs/fmea-handover-wk16.md from templates/fmea.md: at least 10 rows for the box hand-over, severity-first ranking, actions with new scores.",
+  "Write docs/risk-register-wk16.csv with 15 entries across at least four kinds, each with response, owner and residual scores.",
+  "Trace at least five items across SORA, FMEA, register, fault matrix and requirements in docs/risk-trace-wk16.md.",
+  "Write docs/c2-map.md: one page linking weeks 11 to 16.",
+  "Log AI use in ai-use-log.md, including suggestions you rejected and why."
+ ],
+ "acceptance": [
+  "SORA values match the 2.5 tables; every assumption numbered with its evidence.",
+  "FMEA with at least 10 rows, every S >= 9 row actioned.",
+  "15 register entries, four or more kinds, owners and residuals.",
+  "At least five cross-links.",
+  "A one-page C2 map.",
+  "AI use logged with rejections."
+ ],
+ "ai": {
+  "encouraged": [
+   "Claude brainstorms failure modes and risks",
+   "Claude checks your SORA against tables you paste"
+  ],
+  "required": [
+   "SORA values from the source tables, not from AI memory",
+   "You score S, O, D and likelihood and impact yourself"
+  ],
+  "forbidden": [
+   "SORA numbers with no table reference",
+   "Risk scores copied from an AI"
+  ]
+ },
+ "prompts": [
+  {
+   "title": "Check my SORA against pasted tables",
+   "text": "Using only the SORA 2.5 Tables 2, 5 and 7 below (not your memory), check my assessment: the iGRC cell, each mitigation value, the floor rule and the SAIL. List inconsistencies and every assumption an authority would want evidence for.\n\nTABLES:\n[paste]\n\nASSESSMENT:\n[paste]"
+  },
+  {
+   "title": "Brainstorm failure modes",
+   "text": "List failure modes for the box hand-over between a delivery drone and a hospital landing station: mode, likely cause, system effect. Do not score them. Mark modes you are unsure are physically plausible."
+  }
+ ],
+ "deliverables": [
+  {
+   "file": "sora-route-wk16.md",
+   "what": "SORA to SAIL for one route."
+  },
+  {
+   "file": "fmea-handover-wk16.md",
+   "what": "FMEA for the box hand-over."
+  },
+  {
+   "file": "risk-register-wk16.csv",
+   "what": "15 programme risks."
+  },
+  {
+   "file": "risk-trace-wk16.md",
+   "what": "Links across risk artefacts."
+  },
+  {
+   "file": "c2-map.md",
+   "what": "C2 in one page."
+  },
+  {
+   "file": "ai-use-log.md",
+   "what": "AI use this week."
+  }
+ ],
+ "checker": "spec",
+ "checks": [
+  {
+   "file": "sora-route-wk16.md",
+   "re": "iGRC",
+   "ok": "Intrinsic GRC is stated.",
+   "bad": "State the intrinsic GRC from Table 2."
+  },
+  {
+   "file": "sora-route-wk16.md",
+   "re": "Table\\s*[257]",
+   "min": 3,
+   "ok": "SORA tables are referenced.",
+   "bad": "Reference Tables 2, 5 and 7 for each value."
+  },
+  {
+   "file": "sora-route-wk16.md",
+   "re": "M1\\s*\\((A|B|C)\\)|\\bM2\\b",
+   "ok": "Ground risk mitigations are claimed.",
+   "bad": "Name each ground risk mitigation and its robustness."
+  },
+  {
+   "file": "sora-route-wk16.md",
+   "re": "ARC-?[abcd]",
+   "ok": "Air risk class is stated.",
+   "bad": "State the initial and residual ARC."
+  },
+  {
+   "file": "sora-route-wk16.md",
+   "re": "SAIL\\s*(I{1,3}|IV|V|VI)\\b",
+   "ok": "The SAIL is stated.",
+   "bad": "State the SAIL from Table 7."
+  },
+  {
+   "file": "sora-route-wk16.md",
+   "re": "assum",
+   "min": 4,
+   "ok": "Assumptions are marked.",
+   "bad": "Number every assumption (at least four) with the evidence that would settle it."
+  },
+  {
+   "file": "sora-route-wk16.md",
+   "re": "OSO",
+   "min": 3,
+   "ok": "OSO gaps are listed.",
+   "bad": "List OSOs whose required robustness your V&V plan does not yet meet."
+  },
+  {
+   "file": "fmea-handover-wk16.md",
+   "re": "^\\|\\s*F\\d+",
+   "flags": "im",
+   "min": 10,
+   "ok": "FMEA has at least 10 rows.",
+   "bad": "Write at least 10 FMEA rows (| F01 | ...)."
+  },
+  {
+   "file": "fmea-handover-wk16.md",
+   "re": "RPN",
+   "ok": "RPN is computed.",
+   "bad": "Compute RPN for each row."
+  },
+  {
+   "file": "fmea-handover-wk16.md",
+   "re": "severity",
+   "ok": "Severity-first rule is applied.",
+   "bad": "Rank by severity first and action every S >= 9 row."
+  },
+  {
+   "file": "risk-register-wk16.csv",
+   "csv": {
+    "min_rows": 15,
+    "cols": [
+     "id",
+     "risk",
+     "kind",
+     "likelihood",
+     "impact",
+     "response",
+     "owner"
+    ]
+   },
+   "ok": "15 register entries with owners.",
+   "bad": "Write 15 entries with kind, scores, response and owner."
+  },
+  {
+   "file": "risk-register-wk16.csv",
+   "re": "\\bif\\b[^,\\n]*\\bthen\\b",
+   "min": 10,
+   "ok": "Risks are written as if ... then.",
+   "bad": "Write risks as 'If [event] then [consequence]'."
+  },
+  {
+   "file": "risk-trace-wk16.md",
+   "re": "\\b(K\\d+|F\\d+|R\\d+|OSO)",
+   "min": 10,
+   "ok": "Cross-links are present.",
+   "bad": "Link at least five items across SORA, FMEA, register, fault matrix and requirements."
+  },
+  {
+   "file": "c2-map.md",
+   "re": "week\\s*1[1-6]|wk\\s*1[1-6]",
+   "min": 5,
+   "ok": "The C2 map links the weeks.",
+   "bad": "Link weeks 11 to 16 in the C2 map."
+  },
+  {
+   "file": "ai-use-log.md",
+   "re": "reject",
+   "ok": "Rejected AI suggestions are logged.",
+   "bad": "Log the AI suggestions you rejected and why."
+  }
+ ],
+ "hints": [
+  {
+   "title": "I do not know the population density along my route",
+   "tiers": [
+    "Use public census or population grid data for the operational volume plus the ground risk buffer.",
+    "Take the maximum band along the route, not the average.",
+    "Write the source and date as an assumption; the authority will check it."
+   ]
+  },
+  {
+   "title": "I cannot decide the ARC",
+   "tiers": [
+    "Describe the airspace: class, nearest airport and hospital helipad, typical manned traffic, altitude.",
+    "State the initial ARC you believe applies and why, and mark it as an assumption.",
+    "Show the SAIL for the next ARC up too, so the meeting can see the effect."
+   ]
+  },
+  {
+   "title": "My FMEA rows feel like the register entries",
+   "tiers": [
+    "FMEA rows are failure modes of an item; register entries are uncertain events affecting the programme.",
+    "A latch failing is an FMEA row; 'if the latch supplier is late' is a register entry.",
+    "Link them where one causes the other."
+   ]
+  }
+ ],
+ "rubric": [
+  [
+   "SORA values correct and sourced; FMEA and register complete and scored with reasons",
+   "Values without table references; unscored rows"
+  ],
+  [
+   "SORA, FMEA, register, fault matrix and requirements linked consistently",
+   "Artefacts contradict each other"
+  ],
+  [
+   "Assumptions and OSO gaps identified honestly; severity-first applied",
+   "Risk presented as settled"
+  ],
+  [
+   "An authority or CTO could follow the reasoning",
+   "Needs the author to explain it"
+  ],
+  [
+   "AI used for breadth, grounded in sources, rejections logged",
+   "AI-recalled SORA values or AI scores"
+  ]
+ ],
+ "skills": [
+  "risk",
+  "reg",
+  "rel",
+  "aieval"
+ ]
+}

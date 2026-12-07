@@ -1,0 +1,232 @@
+{
+ "id": "c2-w16-exam",
+ "title": "Week 16 exam: SORA, FMEA and risk (C2 close)",
+ "minutes": 75,
+ "pass": 70,
+ "intro": "Eleven items closing C2: SORA 2.5 tables and steps, FMEA ranking, the risk register, and two design-review items. The second board covers the whole module.",
+ "items": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "reg",
+    "risk"
+   ],
+   "stem": "What does SORA assess?",
+   "options": [
+    "The aircraft's airworthiness only",
+    "A specific operation: drone, route, people below and airspace",
+    "The operator's finances",
+    "Only the remote pilot's training"
+   ],
+   "answer": 1,
+   "why": "SORA is an operation-centric risk assessment."
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "risk"
+   ],
+   "stem": "In SORA 2.5 Table 2, a 3 m / 35 m/s drone over a band under 5,000 people/km² has an intrinsic GRC of:",
+   "options": [
+    "4",
+    "5",
+    "6",
+    "7"
+   ],
+   "answer": 2,
+   "why": "Row < 5,000, column 3 m: 6."
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "risk"
+   ],
+   "stem": "Final GRC 4 and residual ARC-c give which SAIL (Table 7)?",
+   "options": [
+    "III",
+    "IV",
+    "V",
+    "VI"
+   ],
+   "answer": 1,
+   "why": "GRC 4, ARC-c: SAIL IV."
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "rel",
+    "risk"
+   ],
+   "stem": "Why does the FMEA template rank by severity first?",
+   "options": [
+    "RPN is always wrong",
+    "RPN multiplies ordinal scores, so rare catastrophic modes can rank below frequent minor ones",
+    "Severity is easier to score",
+    "Occurrence is never known"
+   ],
+   "answer": 1,
+   "why": "A severity 10 row can have a lower RPN than a severity 6 row."
+  },
+  {
+   "id": "q5",
+   "type": "multi",
+   "points": 2,
+   "skills": [
+    "risk",
+    "reg"
+   ],
+   "stem": "Which are SORA 2.5 ground risk mitigations? Select all that apply.",
+   "options": [
+    "M1(A) sheltering",
+    "M1(B) operational restrictions",
+    "M1(C) ground observation",
+    "M2 effects of impact dynamics reduced",
+    "M3 emergency response plan"
+   ],
+   "answers": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "why": "Table 5 of SORA 2.5 lists M1(A), M1(B), M1(C) and M2."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "points": 2,
+   "skills": [
+    "risk"
+   ],
+   "stem": "iGRC 6. Apply M1(B) at medium and M2 at high (Table 5). What is the final GRC?",
+   "answer": 3,
+   "tol": 0,
+   "unit": "",
+   "why": "6 − 1 − 2 = 3; above the controlled-ground-area floor."
+  },
+  {
+   "id": "q7",
+   "type": "order",
+   "points": 2,
+   "skills": [
+    "reg",
+    "risk"
+   ],
+   "stem": "Order these SORA steps.",
+   "items": [
+    "Document the proposed operation",
+    "Determine the intrinsic GRC",
+    "Final GRC with ground mitigations",
+    "Initial ARC",
+    "Residual ARC with strategic mitigations",
+    "Determine the SAIL",
+    "Identify the OSOs"
+   ],
+   "why": "Steps 1, 2, 3, 4, 5, 7 and 9 of SORA 2.5."
+  },
+  {
+   "id": "q8",
+   "type": "open",
+   "points": 3,
+   "skills": [
+    "risk",
+    "lead"
+   ],
+   "stem": "In 100 to 160 words, prepare the authority meeting: state your route's SAIL, the assumptions it rests on, and what you will bring as evidence.",
+   "rubric": [
+    "States iGRC, final GRC, ARC and SAIL with table references",
+    "Names the assumptions that most affect the SAIL",
+    "Says what evidence will settle each",
+    "Shows the effect if a key assumption fails",
+    "Plain language"
+   ],
+   "model": "Our first route, hospital A to the central lab over suburbs, comes out at SAIL III. The drone is under 3 m and 35 m/s; the worst density band in the volume and buffer is under 5,000 people per km², so Table 2 gives iGRC 6. We claim M1(B) at medium (a corridor over main roads at limited hours) and M2 at medium (a parachute), giving final GRC 4. We assume residual ARC-b after strategic mitigation. Three assumptions carry the result: the density band (we will bring census grid data for the buffer), the parachute's medium robustness (test evidence per Annex B), and the ARC, given the hospital helipad nearby. If the ARC is c, the SAIL becomes IV; we show both so the meeting can decide what further strategic mitigation is needed."
+  },
+  {
+   "id": "q9",
+   "type": "critique",
+   "points": 3,
+   "skills": [
+    "risk",
+    "aieval"
+   ],
+   "stem": "An AI drafted this risk section. Find what is wrong, why it matters and how to fix it.",
+   "artifact": "Ground risk: GRC 3 (as per SORA). Mitigations: parachute, so GRC goes down by 3. Final GRC 0, so the operation is low risk and SAIL I. Air risk: ARC-a because drones fly low. FMEA: top risk is sample temperature (RPN 144), so we focus there. Risk register: 'Things could go wrong with the hospital.'",
+   "flaws": [
+    "No table, column or density band for the GRC",
+    "M2 is worth at most −2 (high); −3 is not in Table 5",
+    "Final GRC cannot go below the controlled-ground-area floor of the column",
+    "ARC asserted without airspace reasoning; flying low is not a criterion",
+    "FMEA ranked by RPN alone, ignoring higher-severity rows",
+    "Register entry has no if-then form, scores, response or owner"
+   ],
+   "model": "Take the iGRC from Table 2 with the drone's column and the sourced density band. M2 gives at most −2 at high robustness, with evidence; apply mitigations in sequence and respect the column's floor. Derive the ARC from the airspace (class, airports, helipads) and mark it as an assumption. Rank the FMEA by severity first. Rewrite the register entry as 'If the hospital withdraws the landing site, then the route stops', with scores, response and owner."
+  },
+  {
+   "id": "q10",
+   "type": "board",
+   "points": 4,
+   "skills": [
+    "risk",
+    "reg",
+    "lead"
+   ],
+   "topic": "Design review: SORA, FMEA and register (Studio 16)",
+   "bring": "Your sora-route-wk16.md, FMEA and register.",
+   "stem": "Authority inspector: Walk me through your SAIL and tell me which assumption you are least sure of.",
+   "turns": 4,
+   "inject_at": 1,
+   "changes": [
+    "Census data shows part of the buffer is above 5,000 people/km².",
+    "The parachute supplier cannot provide test evidence for medium robustness.",
+    "A new heliport opens 1 km from the route.",
+    "Your FMEA's latch failure occurs once on the test bench."
+   ],
+   "rubric": [
+    "States the SAIL derivation precisely with tables",
+    "Recomputes GRC, ARC or SAIL after the change",
+    "Updates FMEA, register and trace consistently",
+    "Proposes a mitigation with its cost to the network",
+    "Separates evidence from assumption"
+   ]
+  },
+  {
+   "id": "q11",
+   "type": "board",
+   "points": 4,
+   "skills": [
+    "req",
+    "arch",
+    "rel",
+    "risk",
+    "lead"
+   ],
+   "topic": "C2 module review: from needs to risk",
+   "bring": "Your c2-map.md and the C2 artefacts: ConOps, requirements.yaml, ICDs, V&V plan, SORA.",
+   "stem": "Board chair: Take one stakeholder need and follow it to a requirement, an interface, a test and a risk. Then tell me where the chain is weakest.",
+   "turns": 5,
+   "inject_at": 2,
+   "changes": [
+    "The lab changes its target: 20 minutes for the most urgent samples.",
+    "The EU authority asks for the operation to be reassessed with a larger drone (8 m class).",
+    "The USS provider's interface moves to a new major version.",
+    "The hidden fault suite finds a lost-link failure in approach."
+   ],
+   "rubric": [
+    "Traces one need through requirement, ICD, test and risk without gaps",
+    "Uses the right tool for each question (SORA, FMEA, register, fault matrix)",
+    "Propagates the late change through every affected artefact",
+    "Proposes a response that keeps the chain consistent",
+    "Names the weakest link honestly and what would strengthen it"
+   ]
+  }
+ ]
+}

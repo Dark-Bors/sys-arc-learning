@@ -1,0 +1,114 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 2 of 4 · Lesson B + Lab · 2.5 h</div>
+    <h1>Screen, improve, then score</h1>
+    <p class="lede">Pugh's method compares concepts against a reference, criterion by criterion, so the team argues about one difference at a time. In this session you screen the network's concepts, use the minuses to improve them, and then score the survivors with weights, checking whether the ranking survives a change of weights.</p>
+    <div class="meta"><span><b>Prereq</b> Session 1 of this week</span><span><b>Deliverable</b> docs/concepts-wk08.md with 20 concepts, pruning rules, a Pugh matrix and the final 3</span></div>
+    <ol class="obj"><li>Screen concepts against a datum with +, 0 and −.</li><li>Use a concept's minuses to generate an improved concept.</li><li>Score survivors with weights and test sensitivity to weights.</li><li>Document the pruning so a reviewer can repeat it.</li></ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="morph"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-pugh" data-t="Pugh screening"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>Compare against one reference</h2>
+  <p>Stuart Pugh's concept selection picks one concept as the <b>datum</b> and rates every other concept as better (+), the same (0) or worse (−) on each criterion. No weights, no numbers. The point is not the total. It is the conversation: every − is a question ("what would fix this?") and every + is something worth borrowing.</p>
+  <p>Rules that keep it honest: criteria come from stakeholder needs, not from the concepts; the datum is a strong concept, not a straw man; and after one round you change the datum to the best concept and run it again.</p>
+  <div data-post><script type="application/json">{"title": "Pugh's method is a conversation, not a score", "format": "LinkedIn post", "hook": "The totals in a Pugh matrix matter less than the questions it forces: what would turn this minus into a zero?", "angle": "Use concept screening to improve concepts, not just rank them.", "show": "A five-concept Pugh matrix for the drone network.", "ask": "Do you use Pugh matrices to improve concepts or only to choose?", "why": "Reframes a familiar tool usefully."}</script></div>
+</div></section>
+
+<section class="band" id="s-model" data-t="Screening in Python"><div class="wrap col">
+  <div class="time">30 min</div>
+  <h2>Run the screen and the scoring</h2>
+  <div class="runner" data-runner id="py-pugh"><script type="text/plain">
+# Concept screening (Pugh) then weighted scoring for 5 drone-network concepts. Stdlib only.
+# Ratings are the learner's JUDGEMENT relative to the datum, not measurements.
+concepts = ["A datum: hybrid, tether, hubs",          # the reference everyone is compared with
+            "B fixed-wing, parachute, hubs", "C multirotor, land at station, mixed",
+            "D hybrid, land at station, p2p", "E multirotor, tether, hubs"]
+criteria = ["delivery time", "cost per delivery", "ground risk", "space needed at hospital", "regulatory effort"]
+
+# + better than datum, 0 same, - worse
+ratings = {
+    "B fixed-wing, parachute, hubs":        ["+", "+", "-", "-", "0"],
+    "C multirotor, land at station, mixed": ["-", "-", "+", "-", "+"],
+    "D hybrid, land at station, p2p":       ["+", "-", "+", "-", "-"],
+    "E multirotor, tether, hubs":           ["-", "+", "0", "0", "+"],
+}
+val = {"+": 1, "0": 0, "-": -1}
+
+print(f"{'concept':38s} " + " ".join(c[:6].ljust(6) for c in criteria) + "  +  -  net")
+for name in concepts:
+    r = ratings.get(name, ["0"] * len(criteria))
+    plus, minus = r.count("+"), r.count("-")
+    print(f"{name:38s} " + " ".join(x.ljust(6) for x in r) + f"  {plus}  {minus}  {plus - minus:+d}")
+
+# Pugh is for screening and for improving concepts, not for picking a winner.
+# Next: weighted scoring of the survivors (weights must sum to 1; scores 1-5 are judgement).
+weights = {"delivery time": 0.30, "cost per delivery": 0.25, "ground risk": 0.25,
+           "space needed at hospital": 0.10, "regulatory effort": 0.10}
+scores = {
+    "A datum: hybrid, tether, hubs":  [4, 3, 3, 4, 3],
+    "B fixed-wing, parachute, hubs":  [5, 4, 2, 2, 3],
+    "E multirotor, tether, hubs":     [3, 4, 3, 4, 4],
+}
+assert abs(sum(weights.values()) - 1) &lt; 1e-9
+print()
+for name, s in scores.items():
+    total = sum(weights[c] * x for c, x in zip(criteria, s))
+    print(f"{name:38s} weighted score {total:.2f}")
+
+# Does the ranking survive a change of weights? Move 0.15 from delivery time to ground risk.
+w2 = dict(weights); w2["delivery time"] -= 0.15; w2["ground risk"] += 0.15
+print("\nwith more weight on ground risk:")
+for name, s in scores.items():
+    print(f"{name:38s} {sum(w2[c] * x for c, x in zip(criteria, s)):.2f}")
+
+# Try: improve concept B by fixing its two minuses (what change would turn 'ground risk' to 0?),
+# then re-run. Pugh's real value is in that question, not in the totals.
+</script></div>
+  <p><b>What to notice.</b> With the first weights, concept B (fixed-wing, parachute) scores highest. Move 0.15 of weight from delivery time to ground risk and E (multirotor, tether) wins, with B last. The ranking depends on weights you chose. That is not a flaw to hide; it is the result to report: "B wins if speed matters most, E if ground risk does". It tells the stakeholders which value judgement they need to make.</p>
+  <div data-post><script type="application/json">{"title": "The ranking flipped when I changed the weights", "format": "LinkedIn post", "hook": "In my drone concept scoring, shifting 15% of the weight from speed to ground risk turned the winner into last place.", "angle": "Report the weight sensitivity; it is the decision stakeholders must make.", "show": "The two score tables side by side.", "ask": "Do your trade studies show weight sensitivity?", "why": "Honest, counter-intuitive and useful."}</script></div>
+</div></section>
+
+<section class="band" id="s-improve" data-t="Improve, don't just rank"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>Turn a minus into a new concept</h2>
+  <p>Concept B loses on ground risk (a falling package) and on space at the hospital (a drop zone). Ask what change would fix each. A smaller, slower parachute and a drop zone at an existing helipad might fix both, at some cost in delivery time. That is concept B′, and it goes back into the screen. Two rounds of this usually produce a concept better than any of the originals.</p>
+  <div data-check><script type="application/json">{"q": "Concept E is worse than the datum on delivery time. Suggest one change that might fix it and what it costs.", "a": "Use a hybrid with tether only for the longest routes, or move hubs closer to the far sites. The first adds a second vehicle type (maintenance, training); the second adds hub infrastructure. Either becomes E′ and is screened again."}</script></div>
+  <div data-post><script type="application/json">{"title": "Concept B prime", "format": "LinkedIn post", "hook": "The best concept in my drone network study did not exist at the start. It came from asking how to fix the two minuses of the runner-up.", "angle": "Iterate concepts using the screen's weaknesses.", "show": "The B to B′ change in two lines.", "ask": "When did fixing a weakness create your best design?", "why": "Story of improvement; engaging."}</script></div>
+</div></section>
+
+<section class="band" id="s-lab" data-t="Lab"><div class="wrap col">
+  <div class="time">55 min</div>
+  <h2>Lab: generate, prune, screen</h2>
+  <ol>
+    <li><b>Matrix.</b> Create <code>docs/concepts-wk08.md</code> with your morphological matrix (at least 6 rows from your week 7 decisions).</li>
+    <li><b>Generate.</b> Use the "Generate with coverage" prompt to get 20 concepts. Paste them as a numbered table. Add the option-frequency count.</li>
+    <li><b>Prune.</b> Write your pruning rules first (feasibility, must-haves), then apply them and mark each removed concept with the rule that removed it.</li>
+    <li><b>Screen.</b> Pugh-screen the survivors against a datum on five criteria from stakeholder needs. Improve one concept from its minuses.</li>
+    <li><b>Final 3.</b> Score the final three with weights in <code>notebooks/08-concepts.ipynb</code> and report the weight sensitivity.</li>
+    <li><b>Missed.</b> Add a section "What the AI missed" with at least three items.</li>
+    <li>Commit: <code>docs: wk08 concept generation and selection</code>.</li>
+  </ol>
+  <div data-post><script type="application/json">{"title": "My concept funnel, in public", "format": "LinkedIn post", "hook": "Matrix, twenty generated concepts, written pruning rules, a Pugh screen and a weighted score with sensitivity: my drone network concept funnel is in a public repository.", "angle": "Transparent concept selection is rare and valuable.", "show": "The funnel: 324 → 20 → 9 → 3.", "ask": "What does your concept funnel look like?", "why": "Strong portfolio piece."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Check yourself</h2>
+  <div data-check><script type="application/json">{"q": "Why change the datum after the first Pugh round?", "a": "Because ratings are relative. With the strongest concept as datum, the comparisons become sharper and weaknesses of the leader become visible. A weak datum makes everything look good."}</script></div>
+  <div data-post><script type="application/json">{"title": "Change the datum", "format": "LinkedIn post", "hook": "After my first Pugh round, I made the leader the new reference. Its weaknesses only became visible when everything was compared against it.", "angle": "Relative methods need a strong reference.", "show": "Round 1 and round 2 matrices.", "ask": "How do you pick the reference in comparisons?", "why": "Short, practical."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>AI lens: let the AI argue for the loser</h2>
+  <p>After you pick three, ask the AI to argue for the best concept you removed. If its argument exposes a rule you applied wrongly, put the concept back. If not, you have a stronger reason in your notes.</p>
+  <div data-prompts><script type="application/json">[{"title": "Argue for the loser", "text": "Here are my 20 drone network concepts, my pruning rules and my final three (below). Pick the removed concept with the strongest case and argue for it in under 150 words. Then name the rule that removed it and say whether the rule was applied fairly.\n\n[paste concepts-wk08.md]"}]</script></div>
+  <div data-post><script type="application/json">{"title": "I asked the AI to defend the concept I rejected", "format": "LinkedIn post", "hook": "After choosing three drone network concepts, I asked an AI to argue for the best one I had removed. If it finds a rule I applied too strictly, the concept comes back.", "angle": "Use AI as a devil's advocate for your own decisions.", "show": "The removed concept, the AI's argument and your decision.", "ask": "Do you test your rejections as hard as your choices?", "why": "Memorable technique, good engagement."}</script></div>
+</div></section>
+

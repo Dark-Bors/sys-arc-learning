@@ -1,0 +1,82 @@
+{
+ "id": "c1-w05-s3",
+ "title": "Studio 5: what your network is for, and how others built theirs",
+ "hours": 3.5,
+ "mode": "AI as research assistant: it finds sources, you read them and decide",
+ "summary": "Write your network's value-related function, solution-neutral and solution-specific. Then sketch the form of three existing operators from their public pages only, with every figure quoted, dated and cited. Finish with the concept you lean towards and the internal functions it creates.",
+ "figure": "formfn",
+ "repo_path": "docs/",
+ "scenario": [
+  "Before the funder signs off on a drone network, the hospital group's chief medical officer asks: what exactly are we buying, and why not copy what Zipline, Wing or Matternet do?",
+  "You answer in two pages: what the network does for patients, how three existing operators turned that same job into very different systems, and which concept you would start from.",
+  "Use only public information. No employer data, no figures without a source."
+ ],
+ "inputs": [
+  {"title": "From S1 and S2", "list": ["The worked example table (three operators, sources and dates).", "Your function-form model and matrix from the lab.", "The concept builder figure."]},
+  {"title": "What each operator entry must cover", "table": {"head": ["Item", "Why"], "rows": [["Vehicle form (hover or not)", "Decides which hand-over is possible"], ["Hand-over at the site", "Decides what form sits at the hospital"], ["Network form (hubs or stations)", "Decides infrastructure and staffing"], ["Payload and reach, quoted", "Context only; do not rank on marketing figures"], ["Source URL and date for each figure", "Traceability"]]}}
+ ],
+ "schema_title": "Operator entry (in operators-wk05.md)",
+ "schema": "## Wing\nValue function: transport a retail or medical item to a customer (operand: the item; process: transport)\nVehicle form: vertical lift motors plus separate cruise motors   [source: wing.com technology page, read 2026-12-xx]\nHand-over: lowers the order on a tether   [same source]\nNetwork form: staff load at a pickup station   [same source]\nPayload / reach (quoted, not compared): \"Up to 5 lbs\", \"up to 12 miles round trip\"\nInternal functions this concept creates: hover hold, winch, tether snag handling, ...\nWhat I could not find: ...",
+ "tasks": [
+  "Write docs/value-function-wk05.md: the value-related function as process + operand, one solution-neutral and one solution-specific version, and the beneficiary who pays for it.",
+  "Write docs/operators-wk05.md: one entry per operator for three operators, in the format above. Every figure is quoted with a URL and the date you read it.",
+  "Add a comparison table of concepts (not of marketing figures) to operators-wk05.md: vehicle form, hand-over, network form, internal functions created.",
+  "Write docs/concept-wk05.md: the concept you lean towards, the internal functions it creates, one inconsistency you ruled out, and what would make you change your mind.",
+  "Ask Claude to find primary sources and to challenge your table (prompts below). Log what you accepted or rejected in ai-use-log.md.",
+  "Write a three-sentence answer for the chief medical officer at the top of concept-wk05.md."
+ ],
+ "acceptance": [
+  "The value function names a process, an operand and the change the beneficiary pays for.",
+  "Both a solution-neutral and a solution-specific statement exist, and the neutral one does not mention drones.",
+  "Three operators, each with vehicle form, hand-over and network form, every figure sourced and dated.",
+  "No operator is ranked on figures that measure different things.",
+  "The chosen concept lists its internal functions and one ruled-out inconsistency.",
+  "AI use is logged; no figure came from the AI without a page that states it."
+ ],
+ "ai": {
+  "encouraged": ["Claude finds operators' primary pages", "Claude challenges your function and form split", "Claude lists internal functions you missed"],
+  "required": ["Open every source yourself before using a figure", "Log each AI suggestion as accepted or rejected"],
+  "forbidden": ["Any figure taken from an AI answer without a source page", "Non-public or employer information"]
+ },
+ "prompts": [
+  {"title": "Find primary sources", "text": "I am comparing the architecture of medical drone delivery operators: vehicle form, how the payload reaches the ground, hub or station network, payload and range. For [operator], list the operator's own public pages or official filings where these are stated, with URLs. Do not state any figures yourself."},
+  {"title": "Challenge my reading", "text": "Here are my value function, my three-operator table and my chosen concept for a hospital drone network (below). As a strict systems architect: 1) Where have I mixed up function and form? 2) Which internal functions of my chosen concept did I miss? 3) Which comparison is unfair because the figures measure different things? Be brief.\n\n[paste value-function-wk05.md, operators-wk05.md and concept-wk05.md]"}
+ ],
+ "deliverables": [
+  {"file": "value-function-wk05.md", "what": "Value-related function: neutral and specific, beneficiary."},
+  {"file": "operators-wk05.md", "what": "Three operator entries with sources, and a concept comparison table."},
+  {"file": "concept-wk05.md", "what": "Answer for the CMO, chosen concept, internal functions, ruled-out inconsistency."},
+  {"file": "ai-use-log.md", "what": "This week's AI suggestions, accepted or rejected."},
+  {"file": "formfn-wk05.md", "what": "Function-to-form matrix and value path from the lab (optional, helps the marker).", "optional": true}
+ ],
+ "checker": "spec",
+ "checks": [
+  {"file": "value-function-wk05.md", "re": "operand", "ok": "The operand is named.", "bad": "Name the operand: the thing the network changes (for example a blood sample)."},
+  {"file": "value-function-wk05.md", "re": "solution[- ]neutral", "ok": "A solution-neutral statement is there.", "bad": "Add a solution-neutral version that does not assume drones."},
+  {"file": "value-function-wk05.md", "re": "beneficiar|pays|patient|clinician", "ok": "The beneficiary is named.", "bad": "Say who benefits and pays for the change to the operand."},
+  {"file": "operators-wk05.md", "re": "https?://", "min": 3, "ok": "Sources are linked.", "bad": "Every operator entry needs at least one source URL."},
+  {"file": "operators-wk05.md", "re": "20\\d\\d-\\d\\d|20\\d\\d", "min": 3, "ok": "Sources carry dates.", "bad": "Date every source: when it was published or when you read it."},
+  {"file": "operators-wk05.md", "re": "hand[- ]?over|tether|parachute|land", "min": 3, "ok": "Hand-over concepts are described.", "bad": "Each operator entry needs the hand-over at the site."},
+  {"file": "operators-wk05.md", "re": "hub|station", "min": 3, "ok": "Network form is described.", "bad": "Each operator entry needs the network form: hubs, stations or both."},
+  {"file": "operators-wk05.md", "re": "internal function", "ok": "Internal functions are listed.", "bad": "List the internal functions each concept creates."},
+  {"file": "operators-wk05.md", "re": "\\|.*\\|.*\\|", "min": 4, "ok": "There is a comparison table.", "bad": "Add a concept comparison table (vehicle form, hand-over, network form, internal functions)."},
+  {"file": "operators-wk05.md", "re": "best|winner|superior|better than", "bad": "Looks like you rank operators. Compare concepts, not marketing figures.", "ok": "No ranking language found.", "advisory": true, "max": 0},
+  {"file": "concept-wk05.md", "re": "internal function", "ok": "Your concept's internal functions are listed.", "bad": "List the internal functions your chosen concept creates."},
+  {"file": "concept-wk05.md", "re": "inconsisten", "ok": "A ruled-out inconsistency is named.", "bad": "Name one concept you ruled out as inconsistent, and why."},
+  {"file": "concept-wk05.md", "re": "change my mind|would change|revisit", "ok": "You say what would change your mind.", "bad": "Say what evidence would make you change the concept."},
+  {"file": "ai-use-log.md", "re": "accept|reject", "ok": "AI suggestions are logged with decisions.", "bad": "Log each AI suggestion as accepted or rejected."}
+ ],
+ "hints": [
+  {"title": "My value function keeps saying 'drone'", "tiers": ["Ask what the hospital would still want if drones were banned tomorrow.", "The operand is the sample or drug; the change is its location, condition and time.", "Try: 'Move a time-critical medical item between hospital sites so it arrives usable within the clinical time limit.'"]},
+  {"title": "I cannot find a figure on the operator's page", "tiers": ["Then it does not go in the table. Write 'not stated' instead.", "Look for a fact sheet, a regulator filing or a dated news report quoting the company.", "'Not stated' is a finding: it tells you what the operator chooses not to publish."]},
+  {"title": "How do I compare without ranking?", "tiers": ["Compare choices, not numbers.", "Columns: can it hover, where does the hand-over happen, what infrastructure sits at the hospital.", "Then say which internal functions each choice creates. That is the architect's comparison."]}
+ ],
+ "rubric": [
+  ["Function, form and concept used correctly; every figure sourced and dated", "Function and form mixed up; unsourced figures"],
+  ["Value function, operator table and chosen concept tell one consistent story", "The chosen concept does not follow from the comparison"],
+  ["Internal functions and inconsistencies reasoned through for each concept", "Concepts described without what they create or require"],
+  ["The CMO answer is short, plain and stands alone", "The reader needs the tables to understand the answer"],
+  ["AI use logged; every AI suggestion checked against a page", "AI figures used without sources"]
+ ],
+ "skills": ["arch", "decide", "aieval", "lead"]
+}

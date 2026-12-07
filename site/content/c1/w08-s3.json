@@ -1,0 +1,237 @@
+{
+ "id": "c1-w08-s3",
+ "title": "Studio 8: twenty concepts, three survivors, and what the AI missed",
+ "hours": 3.5,
+ "mode": "AI as concept generator: it diverges, you converge",
+ "summary": "Have Claude generate 20 concepts from your morphological matrix, prune them to three by hand with written rules, screen with a Pugh matrix, score the finalists with weights and a sensitivity check, and document what the AI missed. This becomes the concept-selection section of the C1 architecture description.",
+ "figure": "morph",
+ "repo_path": "docs/",
+ "scenario": [
+  "The operator's CTO approved your decision order. Now they want three concepts worth a real trade study in C2, and evidence that you did not just pick the first idea.",
+  "You show the whole funnel: the matrix, twenty generated concepts, the rules that removed each one, the screen, the scores, and the blind spots.",
+  "Scores and ratings are judgement. Label them, and show how sensitive the result is."
+ ],
+ "inputs": [
+  {
+   "title": "From S1 and S2",
+   "list": [
+    "Your week 7 decision list (rows of the matrix).",
+    "The two AI prompts (coverage, missing dimension).",
+    "Your notebook 08-concepts.ipynb."
+   ]
+  },
+  {
+   "title": "Criteria to screen on (adapt from stakeholder needs)",
+   "table": {
+    "head": [
+     "Criterion",
+     "Stakeholder"
+    ],
+    "rows": [
+     [
+      "Delivery time",
+      "Clinicians, lab"
+     ],
+     [
+      "Cost per delivery",
+      "Health-system executive"
+     ],
+     [
+      "Ground risk",
+      "Regulator, community"
+     ],
+     [
+      "Space and staff needed at the hospital",
+      "Hospital facilities"
+     ],
+     [
+      "Regulatory effort",
+      "Operator"
+     ]
+    ]
+   }
+  }
+ ],
+ "schema_title": "Pruning log entry (in concepts-wk08.md)",
+ "schema": "| # | Concept (one option per row) | Removed by | Note |\n|---|------------------------------|------------|------|\n| 7 | fixed-wing · tether · hubs · swap · 1:1 · onboard | R1 physics: no hover | AI marked it feasible |",
+ "tasks": [
+  "Write the morphological matrix (at least 6 rows) at the top of docs/concepts-wk08.md.",
+  "Generate 20 concepts with Claude using the coverage prompt; paste them with an option-frequency count.",
+  "Write pruning rules before applying them; log which rule removed each concept.",
+  "Pugh-screen the survivors on five criteria against a strong datum; improve one concept from its minuses and re-screen.",
+  "Score the final three with weights in the notebook and report what happens when you move weight between two criteria.",
+  "Write 'What the AI missed' with at least three items, and ask the AI for the missing dimension. Log both in ai-use-log.md.",
+  "Write three sentences for the CTO: the three concepts and the value judgement that decides between them."
+ ],
+ "acceptance": [
+  "Matrix with at least 6 rows from the decision list.",
+  "20 AI-generated concepts with a coverage count.",
+  "Pruning rules written first; every removed concept names its rule.",
+  "Pugh matrix with a datum, five criteria, and one improved concept.",
+  "Weighted scores for three finalists with a weight-sensitivity result.",
+  "At least three AI blind spots documented."
+ ],
+ "ai": {
+  "encouraged": [
+   "Claude generates the 20 concepts",
+   "Claude names missing dimensions",
+   "Claude argues for a rejected concept"
+  ],
+  "required": [
+   "Check every AI feasibility claim against your rules",
+   "Count option coverage",
+   "Log what the AI missed"
+  ],
+  "forbidden": [
+   "Letting the AI choose the final three",
+   "Unlabelled AI ratings or scores"
+  ]
+ },
+ "prompts": [
+  {
+   "title": "Generate with coverage",
+   "text": "Here is my morphological matrix for a hospital drone delivery network and my feasibility rules (below). Generate 20 distinct concepts, one option per row. Every option must appear in at least 2 concepts; include 3 'wild' concepts that break one rule and say which. Table only.\n\n[paste matrix and rules]"
+  },
+  {
+   "title": "Missing dimension",
+   "text": "Here is my morphological matrix for a hospital drone delivery network (below). Do not generate concepts. Name up to three missing rows or options, each with one sentence on why it could change which concept wins."
+  }
+ ],
+ "deliverables": [
+  {
+   "file": "concepts-wk08.md",
+   "what": "CTO answer, matrix, 20 concepts, pruning log, Pugh screen, scores, what the AI missed."
+  },
+  {
+   "file": "ai-use-log.md",
+   "what": "This week's AI use, accepted or rejected."
+  },
+  {
+   "file": "08-concepts.ipynb",
+   "what": "Scoring notebook (optional, helps the marker).",
+   "optional": true
+  }
+ ],
+ "checker": "spec",
+ "checks": [
+  {
+   "file": "concepts-wk08.md",
+   "re": "^\\|\\s*\\d+\\s*\\|",
+   "flags": "im",
+   "min": 20,
+   "ok": "Twenty numbered concepts are listed.",
+   "bad": "List the 20 concepts as numbered table rows."
+  },
+  {
+   "file": "concepts-wk08.md",
+   "re": "frequen|coverage|count",
+   "ok": "Option coverage is counted.",
+   "bad": "Add an option-frequency count to audit the generator."
+  },
+  {
+   "file": "concepts-wk08.md",
+   "re": "rule",
+   "min": 3,
+   "ok": "Pruning rules are used.",
+   "bad": "Write pruning rules and cite them for each removed concept."
+  },
+  {
+   "file": "concepts-wk08.md",
+   "re": "datum",
+   "ok": "The Pugh datum is named.",
+   "bad": "Name the datum of your Pugh matrix."
+  },
+  {
+   "file": "concepts-wk08.md",
+   "re": "\\|\\s*[+−-]\\s*\\|",
+   "min": 8,
+   "ok": "The Pugh matrix has ratings.",
+   "bad": "Rate concepts +, 0 or − against the datum in a table."
+  },
+  {
+   "file": "concepts-wk08.md",
+   "re": "weight",
+   "ok": "Weighted scoring is there.",
+   "bad": "Score the final three with weights."
+  },
+  {
+   "file": "concepts-wk08.md",
+   "re": "sensitiv|flip|robust",
+   "ok": "Weight sensitivity is discussed.",
+   "bad": "Report what happens when weights change."
+  },
+  {
+   "file": "concepts-wk08.md",
+   "re": "missed|blind spot|missing",
+   "ok": "AI blind spots are documented.",
+   "bad": "Add a 'What the AI missed' section."
+  },
+  {
+   "file": "concepts-wk08.md",
+   "re": "improv|prime|′",
+   "ok": "An improved concept appears.",
+   "bad": "Improve one concept from its minuses and re-screen it.",
+   "advisory": true
+  },
+  {
+   "file": "ai-use-log.md",
+   "re": "accept|reject",
+   "ok": "AI use is logged with decisions.",
+   "bad": "Log AI suggestions as accepted or rejected."
+  }
+ ],
+ "hints": [
+  {
+   "title": "The AI keeps marking impossible concepts feasible",
+   "tiers": [
+    "That is expected; it is why you check.",
+    "Put your rules in the prompt as numbered rules and ask it to cite a rule number for each concept.",
+    "Still check every one yourself and log the AI's errors: they are good evidence for your AI-use reflection."
+   ]
+  },
+  {
+   "title": "My Pugh totals are all close to zero",
+   "tiers": [
+    "That is common and fine; totals are not the point.",
+    "Look at the pattern: which criterion has the most minuses across concepts?",
+    "Use that criterion to generate an improved concept, then re-screen."
+   ]
+  },
+  {
+   "title": "I cannot find what the AI missed",
+   "tiers": [
+    "Look outside the matrix, not inside it.",
+    "Ask: a different operand? a non-drone option? a different owner? a different business model?",
+    "Example: move the test, not the sample (point-of-care testing). It does not fit any row, which is exactly why it was missed."
+   ]
+  }
+ ],
+ "rubric": [
+  [
+   "Matrix, rules and screen applied correctly; scores labelled and tested for sensitivity",
+   "Rules applied inconsistently; unlabelled scores"
+  ],
+  [
+   "Matrix, generated list, pruning log and final three agree",
+   "Concepts appear or vanish without a logged rule"
+  ],
+  [
+   "Uses the screen to improve concepts and states the value judgement between finalists",
+   "Ranks only; no reasoning about why concepts win"
+  ],
+  [
+   "CTO answer is short and names the value judgement",
+   "Needs the tables to be understood"
+  ],
+  [
+   "AI generation audited for coverage, errors and blind spots",
+   "AI output used as is"
+  ]
+ ],
+ "skills": [
+  "arch",
+  "decide",
+  "aieval",
+  "lead"
+ ]
+}

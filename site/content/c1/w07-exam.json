@@ -1,0 +1,200 @@
+{
+ "id": "c1-w07-exam",
+ "title": "Week 7 exam: architecture as decisions",
+ "minutes": 60,
+ "pass": 70,
+ "intro": "Ten items on architectural decisions: certainty-marked multiple choice, a count, an ordering task, an open answer, a critique of an AI-drafted ADR, and a design review with a late change.",
+ "items": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "arch"
+   ],
+   "stem": "Which is an architectural decision for the drone network?",
+   "options": [
+    "The font on the dispatch screen",
+    "Whether one pilot supervises one drone or many",
+    "The supplier of screws for the payload box",
+    "The name of the hub"
+   ],
+   "answer": 1,
+   "why": "Pilot ratio is hard to reverse, coupled to DAA, links and software, and drives cost and approval."
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "arch",
+    "decide"
+   ],
+   "stem": "Ordering decisions by 'sensitivity and connectivity' means deciding first those that:",
+   "options": [
+    "Are cheapest to make",
+    "Most affect the key metrics and are coupled to the most other decisions",
+    "Have the most options",
+    "The team agrees on fastest"
+   ],
+   "answer": 1,
+   "why": "High impact and high coupling: deciding them late would reopen the most work."
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "arch"
+   ],
+   "stem": "Which ADR section says what new information would reopen the decision?",
+   "options": [
+    "Status",
+    "Context",
+    "Revisit if (a trigger added to the consequences)",
+    "Title"
+   ],
+   "answer": 2,
+   "why": "Nygard's format has Title, Status, Context, Decision, Consequences; this course adds a revisit trigger."
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "arch",
+    "decide"
+   ],
+   "stem": "A rule says 'one pilot for many drones needs onboard or ground detect-and-avoid'. Until a regulator or safety analysis confirms it, it should be labelled:",
+   "options": [
+    "Physics",
+    "Regulation",
+    "Assumption",
+    "Requirement"
+   ],
+   "answer": 2,
+   "why": "It is plausible but unconfirmed. Label it so reviewers know it removes options on judgement."
+  },
+  {
+   "id": "q5",
+   "type": "multi",
+   "points": 2,
+   "skills": [
+    "arch"
+   ],
+   "stem": "Which pairs of decisions are strongly coupled? Select all that apply.",
+   "options": [
+    "Vehicle type and hand-over",
+    "Payload box colour and dispatch software",
+    "Pilot ratio and detect-and-avoid",
+    "Network form and where charging happens",
+    "Hub name and command link"
+   ],
+   "answers": [
+    0,
+    2,
+    3
+   ],
+   "why": "Hover decides hand-over; 1:N needs DAA; hubs or stations decide where charging sits."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "points": 2,
+   "skills": [
+    "decide",
+    "data"
+   ],
+   "stem": "Five decisions have 3, 2, 3, 2 and 2 options. A rule forbids one option of the first decision with two options of the third (all other choices free). How many combinations are feasible?",
+   "answer": 56,
+   "tol": 0,
+   "unit": "",
+   "why": "Total 3 × 2 × 3 × 2 × 2 = 72. Forbidden combinations fix the first decision (1 option) and the third (2 options) and leave the rest free: 1 × 2 × 2 × 2 × 2 = 16. Feasible: 72 − 16 = 56."
+  },
+  {
+   "id": "q7",
+   "type": "order",
+   "points": 2,
+   "skills": [
+    "arch",
+    "decide"
+   ],
+   "stem": "Put the steps for building a decision log in order.",
+   "items": [
+    "List candidate decisions from the decomposition and interfaces",
+    "Keep only architectural ones (hard to reverse, coupled, drive metrics)",
+    "Give each at least two real options",
+    "Map couplings between decisions",
+    "Score sensitivity and order by sensitivity × connectivity",
+    "Record the top decisions as ADRs with revisit triggers"
+   ],
+   "why": "Find, filter, open options, couple, order, record."
+  },
+  {
+   "id": "q8",
+   "type": "open",
+   "points": 3,
+   "skills": [
+    "arch",
+    "lead"
+   ],
+   "stem": "In 100–160 words, tell the CTO which three decisions to make in the first three months and why.",
+   "rubric": [
+    "Names three decisions that are high in sensitivity and connectivity",
+    "Explains coupling: what each decision unlocks or constrains",
+    "Shows what deciding late would cost (rework, reopened decisions)",
+    "Labels scores as judgement and says what evidence would change them",
+    "Plain language"
+   ],
+   "model": "Decide the vehicle type, the pilot ratio and the network form first. The vehicle type touches six other decisions: it sets how we hand over at hospitals, where hubs go, which batteries and links we need. The pilot ratio decides our biggest running cost and which detect-and-avoid and approval route we need, so the regulator conversation starts from it. The network form decides whether we build hubs or put stations at every hospital, which drives the contracts with hospitals. Deciding any of these after detailed design starts would reopen most of that work. These priorities rest on our engineering judgement; a first trade study on delivery time and cost per delivery in month two will confirm or change them. Dispatch software and the payload box can wait."
+  },
+  {
+   "id": "q9",
+   "type": "critique",
+   "points": 3,
+   "skills": [
+    "aieval",
+    "arch"
+   ],
+   "stem": "An AI drafted this ADR. Find what is wrong, why it matters and how to fix it.",
+   "artifact": "ADR-002: Battery\nStatus: accepted\nContext: Batteries are important for drones.\nDecision: Use the best battery available.\nConsequences: The drone will fly well.",
+   "flaws": [
+    "The title does not state the decision (swap or charge? which chemistry?)",
+    "No options are listed",
+    "Context has no facts, constraints or the question being answered",
+    "'Best battery' is not a decision; it is unverifiable",
+    "Consequences are generic, with no trade-offs, and there is no revisit trigger",
+    "Status 'accepted' with no evidence or date"
+   ],
+   "model": "Rewrite as 'ADR-002: Energy concept, battery swap or charge in place'. Context: turnaround target, hub concept from ADR-001, assumptions labelled. Options: swap at hub, charge in place, hybrid. Decision: one option with the reason. Consequences: positive and negative (spare packs and handling vs aircraft idle time), effects on D1 and D3. Revisit if turnaround target or hub concept changes. Status proposed with a date until reviewed."
+  },
+  {
+   "id": "q10",
+   "type": "board",
+   "points": 4,
+   "skills": [
+    "arch",
+    "decide",
+    "lead"
+   ],
+   "topic": "Design review: decision log and first ADRs (Studio 7)",
+   "bring": "Your decisions-wk07.md and ADR-001 to ADR-003.",
+   "stem": "Chief engineer: Which three decisions are you making first, what did you choose in ADR-001, and what would make you revisit it?",
+   "turns": 4,
+   "inject_at": 1,
+   "changes": [
+    "A new rule requires every drone supervised by one pilot to carry onboard detect-and-avoid, adding mass.",
+    "The health system adds blood products that need 2–6 °C for up to 60 minutes.",
+    "Your preferred aircraft supplier stops making hybrid VTOL aircraft.",
+    "Hospitals refuse equipment on their roofs."
+   ],
+   "rubric": [
+    "States the order and ADR-001 precisely, with options and reasons",
+    "Identifies which decisions the late change reopens via coupling",
+    "Says whether ADR-001 survives and what its revisit trigger says",
+    "Proposes the next decision step with trade-offs",
+    "Says what evidence or analysis to get next"
+   ]
+  }
+ ]
+}

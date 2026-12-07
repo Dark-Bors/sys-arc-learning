@@ -143,7 +143,7 @@ C.hydrateHooks.push((root, pageId) => {
     const P = JSON.parse(el.querySelector('script').textContent), id = `${pageId}:${el.closest('section')?.id || el.id}`, saved = docs.get('posts')[id];
     el.innerHTML = `<details class="hint" style="border-color:var(--teal)"><summary style="color:var(--teal)">Post idea: ${esc(P.title)}</summary>
       <p><b>Hook.</b> ${esc(P.hook)}</p><p><b>Angle.</b> ${esc(P.angle)}</p><p><b>Show.</b> ${esc(P.show)}</p><p><b>Ask the audience.</b> ${esc(P.ask)}</p>
-      <p style="font-size:14px;color:var(--mute)">${esc(P.format)} · Why it gets replies: ${esc(P.why)}</p>
+      <p style="font-size:14px;color:var(--mute)">${esc(P.format)} · Why it gets replies: ${esc(P.why)}</p><p style="font-size:13px;color:var(--mute)">The hook describes a likely result. Before you post, replace it with what you actually did and found.</p>
       <div class="row"><button class="ai need-ai" data-a="draft">Draft it in my voice</button><button data-a="save">${saved ? 'Saved to portfolio' : 'Save idea to portfolio'}</button></div><textarea data-mic placeholder="Your draft appears here; edit it before you post." hidden>${esc(saved?.draft || '')}</textarea></details>`;
     const ta = $('textarea', el); if (saved?.draft) ta.hidden = false;
     el.addEventListener('click', async e => {

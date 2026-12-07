@@ -34,6 +34,16 @@ Focus fields in `pages.json` (the learner finds the course hard to take in all a
 - AI lens section with copyable prompts: `<div data-prompts>…[{"title","text"}]…</div>` and an explicit verification step.
 - **A post idea at the end of every section** (the learner's O-1 evidence): `<div data-post><script type="application/json">{"title","format":"LinkedIn post|Article","hook","angle","show","ask","why"}</script></div>`. Hooks must describe things the learner will actually have done in this week; never invent experiences. No employer content.
 
+## Diagrams as code
+
+Draw structure and behaviour with Mermaid inside the lesson: `<pre class="mermaid" aria-label="what it shows">sequenceDiagram …</pre>`. The bundled library (`site/assets/vendor/`, MIT) loads only on pages with a diagram. Use block (flowchart), sequence and state diagrams for architecture views; every C1 and C2 week should have at least one. Keep the same diagram source in the learner's repo so it is versioned with the model.
+
+## Planned for C2 (Boris approved 2026-12-06)
+- Week 13: `docs/requirements.yaml` with IDs (R01…), each traced to needs and linked to test IDs, plus a trace-gap runner (built).
+- Week 14: `templates/icd.md` (messages, timing, error codes, verification) with the N² diagram and interface risk ranking (built).
+- Week 15: a fault matrix for the fleet simulator (link loss, brownout, clock drift, timeouts) and a hidden fault-injection test suite (built; the held-out suite is mentor-only and stays out of this repo).
+- Week 16: `templates/fmea.md` next to SORA (built).
+
 ## Interactive figures (widgets)
 
 Put new widgets for a week in `site/assets/wNN.js` (or `<code>.js`), register with `W.name = el => { … }`, and add the script to `site/index.html`. Rules:
@@ -45,9 +55,11 @@ Put new widgets for a week in `site/assets/wNN.js` (or `<code>.js`), register wi
 
 `assignment.json` fields are shown in the template. Each studio gets a JS checker in `site/assets/assign.js` (`C.checkers.<name> = files => ({summary, checks, metrics})`) that reads the uploaded text files and checks what can be checked mechanically. Checks return `ok: true | false | null` (null = advisory).
 
+From C1 on, most studios use the generic checker: set `"checker": "spec"` and list `checks`, each `{file, re, flags?, min?, max?, ok, bad, advisory?, csv?: {min_rows, cols}}`. A check passes when the regex matches at least `min` times (default 1), or at most `max` times when `max` is given (use `max: 0` to flag text that should not appear). The spec checker also requires every non-optional deliverable and scans for secrets.
+
 ## Exams
 
-Item types: `mcq` (certainty-marked), `multi`, `numeric` (`tol` or `tol_pct`), `estimate` (`factor`), `order`, `open` (rubric), `critique` (artifact + flaws), `viva` (AI examiner, `turns`). Tag every item with `skills` from `site/content/skills.json`; the spaced-review queue and skills map use them. Compute every numeric answer in code before writing it.
+Item types: `board` (design review: `topic`, `stem`, `bring`, `changes` = late requirement changes, one injected after the first answer, `turns`, `rubric`; required in every S4 exam from C1 onward), `mcq` (certainty-marked), `multi`, `numeric` (`tol` or `tol_pct`), `estimate` (`factor`), `order`, `open` (rubric), `critique` (artifact + flaws), `viva` (AI examiner, `turns`). Tag every item with `skills` from `site/content/skills.json`; the spaced-review queue and skills map use them. Compute every numeric answer in code before writing it.
 
 ## Before publishing
 

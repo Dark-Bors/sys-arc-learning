@@ -1,0 +1,108 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 1 of 4 · Lesson · 2.5 h</div>
+    <h1>Thirty requirements a tester can use</h1>
+    <p class="lede">Requirements are where needs become something you can build and test. This lesson covers what makes a requirement good, the wording rules from NASA's handbook, the main types, and why the verification method is chosen when the requirement is written, not later.</p>
+    <div class="meta"><span><b>Prereq</b> Week 12 (needs and ConOps)</span><span><b>Deliverable</b> 15 first requirements traced to your week 12 needs</span></div>
+    <ol class="obj"><li>Write requirements that are necessary, unambiguous, singular, feasible and verifiable.</li><li>Apply NASA's wording rules and explain each.</li><li>Classify requirements by type and level.</li><li>Assign a verification method to every requirement.</li></ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="reqlint"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-hook" data-t="Hook"><div class="wrap col">
+  <div class="time">5 min</div>
+  <h2>"Fast and robust" cannot be tested</h2>
+  <p>Pick the first example in the figure: "The drone shall be fast and robust." Every engineer agrees with it and no tester can verify it. Now pick the delivery-time requirement: a number, a condition, a percentile. That one can be tested, argued about and traced to the lab manager's need. This week you write thirty of those.</p>
+  <div data-post><script type="application/json">{"title": "Fast and robust cannot be tested", "format": "LinkedIn post", "hook": "'The drone shall be fast and robust' is a requirement everyone agrees with and nobody can verify. This week I am rewriting requirements until a tester could use every one.", "angle": "Verifiability is the first test of a requirement.", "show": "A bad and a good requirement side by side.", "ask": "What is the most untestable requirement you have seen approved?", "why": "Every engineer has a story; high engagement."}</script></div>
+</div></section>
+
+<section class="band" id="s-good" data-t="What makes a requirement good"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>Six properties</h2>
+  <table class="stack"><thead><tr><th>Property</th><th>Question</th><th>Drone network example of failure</th></tr></thead><tbody>
+    <tr><td>Necessary</td><td>Would anything break without it?</td><td>"The drone shall be blue"</td></tr>
+    <tr><td>Unambiguous</td><td>Would two engineers read it the same way?</td><td>"Deliver quickly"</td></tr>
+    <tr><td>Singular</td><td>Is it one thought?</td><td>"Log every flight and alert the pilot"</td></tr>
+    <tr><td>Feasible</td><td>Can it be met with known technology and budget?</td><td>"Zero noise over homes"</td></tr>
+    <tr><td>Verifiable</td><td>How would you prove it is met?</td><td>"Robust in all weather"</td></tr>
+    <tr><td>Traceable</td><td>Which need or parent does it come from?</td><td>A requirement nobody can explain</td></tr>
+  </tbody></table>
+  <p>Requirements also state <b>what</b>, not <b>how</b>. "The drone shall use a specific flight controller" is a design decision disguised as a requirement; put it in an ADR, unless a real constraint forces it.</p>
+  <div data-post><script type="application/json">{"title": "Six questions for every requirement", "format": "LinkedIn post", "hook": "Necessary, unambiguous, singular, feasible, verifiable, traceable. I run every requirement for my drone network through those six questions.", "angle": "A compact checklist that catches most requirement defects.", "show": "The six-row table with drone examples.", "ask": "Which of the six fails most often in your projects?", "why": "Practical, shareable checklist."}</script></div>
+</div></section>
+
+<section class="band" id="s-rules" data-t="NASA's wording rules"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>Appendix C in practice</h2>
+  <p>NASA's Systems Engineering Handbook, Appendix C, gives editorial and goodness checklists. The rules that matter most for this week:</p>
+  <ul>
+    <li>Use <b>shall</b> for binding requirements; "will" for statements of fact and "should" for goals.</li>
+    <li>Write in <b>active voice</b> and state requirements <b>positively</b> where possible.</li>
+    <li>Avoid open-ended or unverifiable terms: <i>as appropriate, etc., but not limited to, and/or,</i> and adjectives like <i>flexible, easy, robust, user-friendly, fast</i>.</li>
+    <li>Minimise <b>TBD</b>; where a value is uncertain, give a best estimate marked TBR (to be reviewed) with an owner.</li>
+    <li>One thought per requirement; state what is needed, not how to do it.</li>
+  </ul>
+  <p>The figure applies these as simple rules. Rules are fast and consistent, and they are also blunt: "shall not fly over schools" is a legitimate prohibition, yet a "positive statement" rule flags it. Session 2 measures that bluntness.</p>
+  <div data-cards><script type="application/json">[{"title": "NASA SE Handbook Appendix C: How to Write a Good Requirement", "note": "nasa.gov · terms, editorial and goodness checklists, validation checklist", "url": "https://www.nasa.gov/reference/appendix-c-how-to-write-a-good-requirement"}]</script></div>
+  <div data-post><script type="application/json">{"title": "NASA's requirement rules, applied to drones", "format": "LinkedIn post", "hook": "I applied NASA's Appendix C wording rules to my drone network requirements. They catch vague words in seconds, and they also flag a perfectly good 'shall not fly over schools'.", "angle": "Rules are fast and blunt; know both.", "show": "Three requirements with what the rules said.", "ask": "Which requirement-writing rule do you break on purpose?", "why": "Grounded in a free public source; credible."}</script></div>
+</div></section>
+
+<section class="band" id="s-types" data-t="Types and levels"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>Functional, performance, interface, environment, constraint</h2>
+  <ul>
+    <li><b>Functional:</b> what the system does. "The dispatch software shall assign each request to an available drone."</li>
+    <li><b>Performance:</b> how well. "…within 30 minutes of the request (95th percentile)."</li>
+    <li><b>Interface:</b> what crosses a boundary (week 14). "The drone shall report position to the USS every 1 s."</li>
+    <li><b>Environmental:</b> conditions it must survive. "…in winds up to 10 m/s and rain up to 4 mm/h."</li>
+    <li><b>Constraints:</b> imposed from outside: regulation, budget, standards.</li>
+  </ul>
+  <p>Requirements also come in levels: stakeholder needs (week 12) → system requirements (the network) → subsystem requirements (drone, hub, dispatch). A lower-level requirement that traces to no parent is either missing a parent or unnecessary.</p>
+  <div data-check><script type="application/json">{"q": "Classify: 'The payload box shall keep blood products between 2 and 6 °C for 60 minutes.'", "a": "A performance requirement on a subsystem (the payload box), with an environmental aspect. It traces to the lab manager's cold-chain need and is verified by test (chamber test)."}</script></div>
+  <div data-post><script type="application/json">{"title": "Five kinds of requirement", "format": "LinkedIn post", "hook": "Functional, performance, interface, environmental, constraint. Sorting my drone network's requirements by type showed I had plenty of functions and almost no environment.", "angle": "Type coverage reveals blind spots.", "show": "A count of your requirements by type.", "ask": "Which requirement type does your team neglect?", "why": "Quick, practical insight."}</script></div>
+</div></section>
+
+<section class="band" id="s-example" data-t="Worked example"><div class="wrap col">
+  <div class="time">30 min</div>
+  <h2>From needs to requirements</h2>
+  <table class="stack"><thead><tr><th>Need (week 12)</th><th>Weak requirement</th><th>Better requirement</th><th>Method</th></tr></thead><tbody>
+    <tr><td>N02 Lab: urgent samples under 30 min</td><td>The system shall deliver quickly.</td><td>The system shall deliver urgent samples to the lab within 30 minutes of the request, for 95 % of requests in a month.</td><td>Analysis (simulation) then test (operations data)</td></tr>
+    <tr><td>N05 Neighbour: no night flights over homes</td><td>Drones should minimise noise at night.</td><td>Between 22:00 and 07:00, the dispatch software shall plan routes only along the corridors in the approved night-route map.</td><td>Inspection (route plans) and demonstration</td></tr>
+    <tr><td>N03 Pilot: safe workload</td><td>The pilot workload shall be adequate.</td><td>The operations centre shall assign no more than [3, TBR: ops manager] drones in flight to one remote pilot.</td><td>Inspection (dispatch logs)</td></tr>
+    <tr><td>N11 Regulator: know where every drone is</td><td>The drone shall report its position and/or status.</td><td>The drone shall transmit its position to the USS at least once per second while airborne.</td><td>Test</td></tr>
+  </tbody></table>
+  <p>Notice the TBR in the pilot requirement: the value is uncertain, so it carries a best estimate and an owner instead of a TBD. Notice too that the night-route requirement constrains dispatch software, not the drone: allocating a requirement to the right element is part of writing it.</p>
+  <div data-post><script type="application/json">{"title": "From a neighbour's need to a testable requirement", "format": "Article (600 words)", "hook": "'No night flights over our street' became: between 22:00 and 07:00, dispatch shall plan routes only along approved night corridors. Verified by inspecting route plans.", "angle": "Good requirements translate needs into verifiable, allocated statements.", "show": "The four-row needs-to-requirements table.", "ask": "What need was hardest to turn into a requirement in your work?", "why": "Shows the craft step by step."}</script></div>
+</div></section>
+
+<section class="band" id="s-verify" data-t="Verification method from day one"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>Test, analysis, inspection, demonstration</h2>
+  <p>Assign a method when you write the requirement. If none fits, the requirement is probably not verifiable. For the network:</p>
+  <ul><li><b>Test:</b> measure under controlled conditions (cold-box chamber, lost-link flight).</li>
+    <li><b>Analysis:</b> models and calculations (delivery-time simulation, link budget).</li>
+    <li><b>Inspection:</b> examine documents or hardware (route maps, logs, labels).</li>
+    <li><b>Demonstration:</b> operate and observe, without detailed measurement (hand-over at a ward).</li></ul>
+  <p>This is your V&amp;V background, applied earlier than usual. In week 15 these methods become a verification plan; this week they become a column in <code>requirements.yaml</code>.</p>
+  <div data-post><script type="application/json">{"title": "Pick the verification method while writing the requirement", "format": "LinkedIn post", "hook": "Every requirement in my drone network file has a verification method from the day it is written. If none fits, the requirement goes back for rework.", "angle": "Verification thinking belongs at the left of the V.", "show": "Your method counts: test, analysis, inspection, demonstration.", "ask": "When does your team decide how a requirement will be verified?", "why": "V&V-led design; your strength."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Check yourself</h2>
+  <div data-check><script type="application/json">{"q": "Rewrite: 'The hub shall charge batteries quickly and safely.'", "a": "Split and quantify: 'The hub charger shall charge a battery pack from 20 % to 90 % state of charge in no more than 40 minutes [TBR: hub engineer].' and 'The hub charger shall stop charging within 2 s when pack temperature exceeds 55 °C.' Each has one thought and a test."}</script></div>
+  <div data-post><script type="application/json">{"title": "Split, quantify, verify", "format": "LinkedIn post", "hook": "'The hub shall charge batteries quickly and safely' became two requirements with numbers and a test each. Most requirement fixes are those three moves.", "angle": "A repeatable rewrite pattern.", "show": "Before and after.", "ask": "What is your go-to requirement rewrite move?", "why": "Practical pattern."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>AI lens: a requirements reviewer you measure</h2>
+  <p>This module's AI lens is "AI as requirements reviewer, with measured precision, not trust". In Session 2 you build an LLM-based checker and compare it with your own review: of the problems it flags, how many are real (precision)? Of the real problems, how many does it find (recall)? A checker you have not measured is an opinion.</p>
+  <div data-prompts><script type="application/json">[{"title": "Draft requirements from needs", "text": "Here are stakeholder needs for a hospital drone delivery network, with IDs (below). For each need, draft one or two system requirements using 'shall', one thought each, with a number and a condition, and propose a verification method (test, analysis, inspection or demonstration). Mark uncertain values TBR. Keep the need ID.\n\n[paste needs-wk12.md]"}]</script></div>
+  <p><b>Verify:</b> run every drafted requirement through the six questions and the figure. Rewrite in your own words before it goes into your file.</p>
+  <div data-post><script type="application/json">{"title": "An AI reviewer is an opinion until you measure it", "format": "LinkedIn post", "hook": "I am building an AI requirements checker for my drone network, and the first deliverable is its precision and recall against my own review.", "angle": "Measure AI reviewers like any instrument.", "show": "The plan: labelled set, metrics, threshold.", "ask": "How do you measure the AI tools your team relies on?", "why": "Strong O-1 theme: verified AI use."}</script></div>
+</div></section>
+

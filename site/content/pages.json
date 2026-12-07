@@ -164,5 +164,656 @@
     "src": "content/f0/w03-drill.json"
    }
   ]
+ },
+ "C1": {
+  "4": [
+   {
+    "id": "c1-w04-s1",
+    "kind": "lesson",
+    "title": "More drones can make deliveries slower",
+    "hours": 2.5,
+    "src": "content/c1/w04-s1.html",
+    "question": "Why does a network of well-built parts still behave badly, and where should I intervene?",
+    "done": {
+     "s-hook": "you have moved the sliders and seen deliveries slow down while the fleet grows",
+     "s-emerge": "you can name two emergent properties of the network and say why a bench test cannot verify them",
+     "s-boundary": "you can list what is inside, in the environment and outside your system",
+     "s-loops": "you can read R1, B1 and B2 in the diagram and type any loop by counting minus signs",
+     "s-delay": "you have compared a 1-month and a 6-month perception delay in the figure",
+     "s-example": "you have reproduced the three policy rows and can explain each with loops",
+     "s-leverage": "you have placed three drone-network fixes on Meadows' list",
+     "s-check": "you have answered all three questions in your own words",
+     "s-ai": "you have copied one prompt and know how you will check each AI suggestion"
+    }
+   },
+   {
+    "id": "c1-w04-s2",
+    "kind": "lesson",
+    "title": "A causal loop diagram you can run",
+    "hours": 2.5,
+    "src": "content/c1/w04-s2.html",
+    "question": "How do I turn a loop diagram into a model that tests policies?",
+    "done": {
+     "s-stocks": "you can name four stocks in the network with their flows and units",
+     "s-model": "the loop model runner has run and you can map three lines of code to links in the diagram",
+     "s-policy": "the policy runner has run and you can say why a 6-month lead time defeats the rule",
+     "s-lab": "your diagram, notebook and policy table are committed and one equation is checked against SimPy",
+     "s-check": "you have answered both questions in your own words",
+     "s-ai": "you know how you will check AI-written equations against your diagram"
+    }
+   },
+   {
+    "id": "c1-w04-s3",
+    "kind": "assignment",
+    "title": "Studio 4: the loops that will shape your network",
+    "hours": 3.5,
+    "src": "content/c1/w04-s3.json"
+   },
+   {
+    "id": "c1-w04-exam",
+    "kind": "exam",
+    "title": "Week 4 exam (S4 review)",
+    "hours": 1.5,
+    "src": "content/c1/w04-exam.json"
+   }
+  ],
+  "5": [
+   {
+    "id": "c1-w05-s1",
+    "kind": "lesson",
+    "title": "Three operators, three answers to the same job",
+    "hours": 2.5,
+    "src": "content/c1/w05-s1.html",
+    "question": "What is my network for, and how do I describe the way a system turns that purpose into parts?",
+    "done": {
+     "s-hook": "you have tried three combinations in the concept builder, including one inconsistent one",
+     "s-function": "you can write the network's value function as process + operand, neutral and specific",
+     "s-form": "you can list the network's form and tell instruments from operands",
+     "s-concept": "you can name the internal functions each of the three concepts creates",
+     "s-example": "you can explain the three operators' concepts and why their figures are not comparable",
+     "s-consistency": "you have written one line on each of the three combinations",
+     "s-check": "you have answered all three questions in your own words",
+     "s-ai": "you know your rule for AI-found figures: URL and date or it stays out",
+     "s-read": "you have opened one of the three resources and noted one idea"
+    }
+   },
+   {
+    "id": "c1-w05-s2",
+    "kind": "lesson",
+    "title": "A function–form model you can query",
+    "hours": 2.5,
+    "src": "content/c1/w05-s2.html",
+    "question": "How do I turn a function-form table into a model that finds gaps for me?",
+    "done": {
+     "s-opm": "you can read the object-process diagram as a value path",
+     "s-model": "the runner has run and you can explain both planted gaps",
+     "s-zigzag": "you can decompose 'fly' and 'hand over' two levels deep with alternatives",
+     "s-lab": "your own model runs clean and the matrix and value path are committed",
+     "s-check": "you have answered both questions in your own words",
+     "s-ai": "you have re-run the model on at least one AI suggestion"
+    }
+   },
+   {
+    "id": "c1-w05-s3",
+    "kind": "assignment",
+    "title": "Studio 5: what your network is for, and how others built theirs",
+    "hours": 3.5,
+    "src": "content/c1/w05-s3.json"
+   },
+   {
+    "id": "c1-w05-exam",
+    "kind": "exam",
+    "title": "Week 5 exam (S4 review)",
+    "hours": 1.5,
+    "src": "content/c1/w05-exam.json"
+   }
+  ],
+  "6": [
+   {
+    "id": "c1-w06-s1",
+    "kind": "lesson",
+    "title": "Ten interfaces or sixteen?",
+    "hours": 2.5,
+    "src": "content/c1/w06-s1.html",
+    "question": "How do I break the network into parts, and how do I tell whether one architecture is more complex than another?",
+    "done": {
+     "s-hook": "you have compared the two presets in the figure",
+     "s-decompose": "you can state the three decomposition rules and read the two-level tree",
+     "s-criteria": "you can say which split suits integration testing and why",
+     "s-complexity": "you can name the three kinds of complexity with a network example each",
+     "s-metric": "you can compute C from C1, C2 and C3 and explain the dispatch α catch",
+     "s-manage": "you can say where each of the four tools moves complexity",
+     "s-check": "you have answered all three questions in your own words",
+     "s-ai": "you have one AI decomposition to compare with yours",
+     "s-read": "you have opened one resource and noted one idea"
+    }
+   },
+   {
+    "id": "c1-w06-s2",
+    "kind": "lesson",
+    "title": "Score your own architecture",
+    "hours": 2.5,
+    "src": "content/c1/w06-s2.html",
+    "question": "How do I compute a complexity score for my network, and how far can I trust it?",
+    "done": {
+     "s-model": "the runner has run and you can explain why a moderate interface came out most expensive",
+     "s-limits": "you have done the break-even calculation",
+     "s-lab": "your decomposition, notebook and sensitivity check are committed",
+     "s-check": "you have answered both questions",
+     "s-ai": "any AI-written metric code passes the star and complete-graph tests"
+    }
+   },
+   {
+    "id": "c1-w06-s3",
+    "kind": "assignment",
+    "title": "Studio 6: decompose the network and measure its complexity",
+    "hours": 3.5,
+    "src": "content/c1/w06-s3.json"
+   },
+   {
+    "id": "c1-w06-exam",
+    "kind": "exam",
+    "title": "Week 6 exam (S4 review)",
+    "hours": 1.5,
+    "src": "content/c1/w06-exam.json"
+   }
+  ],
+  "7": [
+   {
+    "id": "c1-w07-s1",
+    "kind": "lesson",
+    "title": "Decide the expensive things first",
+    "hours": 2.5,
+    "src": "content/c1/w07-s1.html",
+    "question": "Which decisions make up my network's architecture, and in what order should I make them?",
+    "done": {
+     "s-hook": "you have changed one sensitivity estimate and seen the order change",
+     "s-decisions": "you can apply the three tests for an architectural decision",
+     "s-options": "you can write a decision with options and a constraint",
+     "s-coupling": "you can say why D1 must be decided early",
+     "s-upstream": "you can explain the 96 versus 270 comparison",
+     "s-adr": "you can name the parts of an ADR and why the revisit trigger matters",
+     "s-check": "you have answered both questions",
+     "s-ai": "you know how you will check AI-added options",
+     "s-read": "you have opened one resource"
+    }
+   },
+   {
+    "id": "c1-w07-s2",
+    "kind": "lesson",
+    "title": "Explore the decision space in code",
+    "hours": 2.5,
+    "src": "content/c1/w07-s2.html",
+    "question": "How big is my architecture space, and how much does each decision remove?",
+    "done": {
+     "s-model": "the runner has run and you can explain the two orders",
+     "s-rules": "every rule you write carries a physics, regulation or assumption label",
+     "s-lab": "your decision list, notebook and ADR-001 to 003 are committed",
+     "s-check": "you have answered both questions",
+     "s-ai": "you have marked one AI-drafted ADR"
+    }
+   },
+   {
+    "id": "c1-w07-s3",
+    "kind": "assignment",
+    "title": "Studio 7: the ten decisions that shape your network",
+    "hours": 3.5,
+    "src": "content/c1/w07-s3.json"
+   },
+   {
+    "id": "c1-w07-exam",
+    "kind": "exam",
+    "title": "Week 7 exam (S4 review)",
+    "hours": 1.5,
+    "src": "content/c1/w07-exam.json"
+   }
+  ],
+  "8": [
+   {
+    "id": "c1-w08-s1",
+    "kind": "lesson",
+    "title": "Twenty concepts, then three",
+    "hours": 2.5,
+    "src": "content/c1/w08-s1.html",
+    "question": "How do I generate many concepts, use AI without narrowing my thinking, and prune fairly?",
+    "done": {
+     "s-hook": "you have generated 20 concepts in the figure and seen the infeasible ones",
+     "s-diverge": "you can name divergent and convergent activities",
+     "s-morph": "you can build a matrix from your decisions and state its weakness",
+     "s-aigen": "you know how to audit AI concepts for coverage",
+     "s-example": "you can explain the three pruning passes and four blind spots",
+     "s-check": "you have answered both questions",
+     "s-ai": "you have both prompts ready",
+     "s-read": "you have opened the reading"
+    }
+   },
+   {
+    "id": "c1-w08-s2",
+    "kind": "lesson",
+    "title": "Screen, improve, then score",
+    "hours": 2.5,
+    "src": "content/c1/w08-s2.html",
+    "question": "How do I compare concepts fairly and report what the choice depends on?",
+    "done": {
+     "s-pugh": "you can explain the datum and the rules of a Pugh screen",
+     "s-model": "the runner has run and you can explain why the ranking flipped",
+     "s-improve": "you have improved one concept from its minuses",
+     "s-lab": "your concept funnel is committed",
+     "s-check": "you can say why the datum changes",
+     "s-ai": "the AI has argued for one rejected concept"
+    }
+   },
+   {
+    "id": "c1-w08-s3",
+    "kind": "assignment",
+    "title": "Studio 8: twenty concepts, three survivors, and what the AI missed",
+    "hours": 3.5,
+    "src": "content/c1/w08-s3.json"
+   },
+   {
+    "id": "c1-w08-exam",
+    "kind": "exam",
+    "title": "Week 8 exam (S4 review)",
+    "hours": 1.5,
+    "src": "content/c1/w08-exam.json"
+   }
+  ],
+  "9": [
+   {
+    "id": "c1-w09-s1",
+    "kind": "lesson",
+    "title": "A heavier payload changes the hospital roof",
+    "hours": 2.5,
+    "src": "content/c1/w09-s1.html",
+    "question": "Which parts of my network depend on each other, how should I group them, and how far will a change travel?",
+    "done": {
+     "s-hook": "you have toggled the standard interface and seen the station's number drop",
+     "s-dsm": "you can read a DSM row and name four kinds of DSM",
+     "s-cluster": "you can explain why the landing station is an integrative element",
+     "s-modularity": "you can give two benefits and two costs of modularity",
+     "s-propagation": "you can compute one propagation step and explain multipliers and absorbers",
+     "s-check": "you have answered both questions",
+     "s-ai": "you can state the mechanism test for AI-drafted marks",
+     "s-read": "you have opened one resource"
+    }
+   },
+   {
+    "id": "c1-w09-s2",
+    "kind": "lesson",
+    "title": "Cluster and trace in code",
+    "hours": 2.5,
+    "src": "content/c1/w09-s2.html",
+    "question": "How do I build, cluster and test my own DSM?",
+    "done": {
+     "s-model": "the runner has run and you can explain why reordering matters",
+     "s-nx": "you have run NetworkX locally and compared its modules with yours",
+     "s-lab": "your DSM notebook and dsm-wk09.md are committed",
+     "s-check": "you can spot a driver in a DSM",
+     "s-ai": "AI-written clustering code passes the two-block test"
+    }
+   },
+   {
+    "id": "c1-w09-s3",
+    "kind": "assignment",
+    "title": "Studio 9: modules, and where a payload change stops",
+    "hours": 3.5,
+    "src": "content/c1/w09-s3.json"
+   },
+   {
+    "id": "c1-w09-exam",
+    "kind": "exam",
+    "title": "Week 9 exam (S4 review)",
+    "hours": 1.5,
+    "src": "content/c1/w09-exam.json"
+   }
+  ],
+  "10": [
+   {
+    "id": "c1-w10-s1",
+    "kind": "lesson",
+    "title": "Would your architecture survive a hostile review?",
+    "hours": 2.5,
+    "src": "content/c1/w10-s1.html",
+    "question": "How do I describe my architecture so every stakeholder finds their answer, and how do I handle critique?",
+    "done": {
+     "s-hook": "you have unticked views and seen concerns lose coverage",
+     "s-ad": "you can name the parts of an AD and map your weeks to views",
+     "s-views": "you have listed your coverage gaps",
+     "s-critique": "you can name the three responses to a finding",
+     "s-example": "you can explain why the reject in the example is acceptable",
+     "s-rationale": "you can link a decision to concerns both ways",
+     "s-check": "you have answered both questions",
+     "s-ai": "you have the hostile-review prompt ready"
+    }
+   },
+   {
+    "id": "c1-w10-s2",
+    "kind": "lesson",
+    "title": "Assemble and defend the C1 architecture",
+    "hours": 2.5,
+    "src": "content/c1/w10-s2.html",
+    "question": "How do I turn six weeks of work into one reviewed architecture description?",
+    "done": {
+     "s-lint": "the linter runs on your own AD",
+     "s-hostile": "you can explain the two critique rounds",
+     "s-lab": "your AD, decision log and critique response are committed and tagged",
+     "s-check": "you can say what the linter does not check",
+     "s-ai": "you have scored the AI's findings"
+    }
+   },
+   {
+    "id": "c1-w10-s3",
+    "kind": "assignment",
+    "title": "Studio 10: the C1 architecture description, critiqued",
+    "hours": 3.5,
+    "src": "content/c1/w10-s3.json"
+   },
+   {
+    "id": "c1-w10-exam",
+    "kind": "exam",
+    "title": "Week 10 exam (S4 review, C1 close)",
+    "hours": 1.5,
+    "src": "content/c1/w10-exam.json"
+   }
+  ]
+ },
+ "C2": {
+  "11": [
+   {
+    "id": "c2-w11-s1",
+    "kind": "lesson",
+    "title": "The same V, two approval paths",
+    "hours": 2.5,
+    "src": "content/c2/w11-s1.html",
+    "question": "How does the lifecycle I know map onto an aviation approval, in the US and in the EU?",
+    "done": {
+     "s-hook": "you have clicked through the V for both regions",
+     "s-lifecycle": "you can say when to use V, incremental, spiral and agile",
+     "s-vmodel": "you can pair each left stage with its verification",
+     "s-us": "you can state the US route and Part 108's dated status",
+     "s-eu": "you can state the EU category, document and method",
+     "s-example": "you can explain why most evidence comes from the left of the V",
+     "s-check": "you have answered both questions",
+     "s-ai": "you know what not to ask an AI about regulation"
+    }
+   },
+   {
+    "id": "c2-w11-s2",
+    "kind": "lesson",
+    "title": "Plan the approval evidence",
+    "hours": 2.5,
+    "src": "content/c2/w11-s2.html",
+    "question": "What must each stage produce for the authority, and when can I apply?",
+    "done": {
+     "s-model": "the runner has run and you can name the item that sets the date",
+     "s-status": "you know the primary sources for your region",
+     "s-lab": "your status table and evidence map are committed",
+     "s-check": "you can explain how incremental rollout helps approval",
+     "s-ai": "you have checked an AI summary quote by quote"
+    }
+   },
+   {
+    "id": "c2-w11-s3",
+    "kind": "assignment",
+    "title": "Studio 11: the V-model meets the regulator",
+    "hours": 3.5,
+    "src": "content/c2/w11-s3.json"
+   },
+   {
+    "id": "c2-w11-exam",
+    "kind": "exam",
+    "title": "Week 11 exam (S4 review)",
+    "hours": 1.5,
+    "src": "content/c2/w11-exam.json"
+   }
+  ],
+  "12": [
+   {
+    "id": "c2-w12-s1",
+    "kind": "lesson",
+    "title": "Four people, four different networks",
+    "hours": 2.5,
+    "src": "content/c2/w12-s1.html",
+    "question": "Who are my network's stakeholders, where do their needs clash, and how do I tell them all how it will work?",
+    "done": {
+     "s-hook": "you have found settings that upset different stakeholders",
+     "s-stakeholders": "you have placed the stakeholders on a power/interest grid",
+     "s-needs": "you can turn a vague wish into a need statement",
+     "s-conflict": "you can explain why the optimiser chose one pilot per drone",
+     "s-conops": "you can list the six ConOps sections and read the sequence diagram",
+     "s-check": "you can say why contingencies belong in the ConOps",
+     "s-ai": "you have the role-play and audit prompts ready"
+    }
+   },
+   {
+    "id": "c2-w12-s2",
+    "kind": "lesson",
+    "title": "From interviews to a ConOps",
+    "hours": 2.5,
+    "src": "content/c2/w12-s2.html",
+    "question": "How do I turn interviews into needs, conflicts and a ConOps?",
+    "done": {
+     "s-model": "the runner has run with the executive added",
+     "s-interview": "you have five open questions per stakeholder",
+     "s-lab": "your needs and ConOps are committed",
+     "s-check": "each compromise in your ConOps has a sentence",
+     "s-ai": "you have recorded the stereotype rate"
+    }
+   },
+   {
+    "id": "c2-w12-s3",
+    "kind": "assignment",
+    "title": "Studio 12: four stakeholders and a three-page ConOps",
+    "hours": 3.5,
+    "src": "content/c2/w12-s3.json"
+   },
+   {
+    "id": "c2-w12-exam",
+    "kind": "exam",
+    "title": "Week 12 exam (S4 review)",
+    "hours": 1.5,
+    "src": "content/c2/w12-exam.json"
+   }
+  ],
+  "13": [
+   {
+    "id": "c2-w13-s1",
+    "kind": "lesson",
+    "title": "Thirty requirements a tester can use",
+    "hours": 2.5,
+    "src": "content/c2/w13-s1.html",
+    "question": "What makes a requirement good, and how do I write thirty of them for the network?",
+    "done": {
+     "s-hook": "you have run the examples through the checker",
+     "s-good": "you can name the six properties",
+     "s-rules": "you can explain NASA's main wording rules",
+     "s-types": "you can classify a requirement by type and level",
+     "s-example": "you can turn a need into an allocated, verifiable requirement",
+     "s-verify": "you can assign one of four verification methods",
+     "s-check": "you can split and quantify a compound requirement",
+     "s-ai": "you know why the AI checker must be measured"
+    }
+   },
+   {
+    "id": "c2-w13-s2",
+    "kind": "lesson",
+    "title": "Measure the checker, trace the requirements",
+    "hours": 2.5,
+    "src": "content/c2/w13-s2.html",
+    "question": "How do I measure an AI reviewer and keep traceability alive?",
+    "done": {
+     "s-checker": "you can compute precision and recall from the runner's counts",
+     "s-trace": "you can name the four kinds of trace gap",
+     "s-llm": "you have labelled before running the AI",
+     "s-lab": "requirements.yaml, labels and reports are committed",
+     "s-check": "you can say how to use a high-precision, low-recall checker",
+     "s-ai": "you have the structured-check prompt ready"
+    }
+   },
+   {
+    "id": "c2-w13-s3",
+    "kind": "assignment",
+    "title": "Studio 13: thirty requirements and a checker you can trust (or not)",
+    "hours": 3.5,
+    "src": "content/c2/w13-s3.json"
+   },
+   {
+    "id": "c2-w13-exam",
+    "kind": "exam",
+    "title": "Week 13 exam (S4 review)",
+    "hours": 1.5,
+    "src": "content/c2/w13-exam.json"
+   }
+  ],
+  "14": [
+   {
+    "id": "c2-w14-s1",
+    "kind": "lesson",
+    "title": "Interfaces: where integration fails",
+    "hours": 2.5,
+    "src": "content/c2/w14-s1.html",
+    "question": "Where will my network fail in integration, and which interfaces deserve a contract?",
+    "done": {
+     "s-hook": "you have clicked the reddest cells",
+     "s-what": "you can classify an interface by what crosses",
+     "s-n2": "you can read an N² cell with the clockwise convention",
+     "s-example": "you have run the N² runner and compared top 5 lists",
+     "s-risk": "you can explain each risk factor",
+     "s-own": "you can name owners for cross-boundary interfaces",
+     "s-check": "you can name the top 5 and their dominant factors",
+     "s-ai": "you have the interface-extraction prompt ready"
+    }
+   },
+   {
+    "id": "c2-w14-s2",
+    "kind": "lesson",
+    "title": "Write the contract: ICDs and contract checks",
+    "hours": 2.5,
+    "src": "content/c2/w14-s2.html",
+    "question": "What must an ICD pin down, and how do I check both sides against it?",
+    "done": {
+     "s-icd": "you can list the sections of an ICD",
+     "s-contract": "you have run the contract check",
+     "s-lab": "N² CSV, ranking and two ICDs are committed",
+     "s-change": "you can classify an interface change",
+     "s-check": "you can list what every field needs",
+     "s-ai": "you have seeded five mismatches for the AI reviewer"
+    }
+   },
+   {
+    "id": "c2-w14-s3",
+    "kind": "assignment",
+    "title": "Studio 14: the network's interfaces, ranked and contracted",
+    "hours": 3.5,
+    "src": "content/c2/w14-s3.json"
+   },
+   {
+    "id": "c2-w14-exam",
+    "kind": "exam",
+    "title": "Week 14 exam (S4 review)",
+    "hours": 1.5,
+    "src": "content/c2/w14-exam.json"
+   }
+  ],
+  "15": [
+   {
+    "id": "c2-w15-s1",
+    "kind": "lesson",
+    "title": "Integration order and a V&V strategy",
+    "hours": 2.5,
+    "src": "content/c2/w15-s1.html",
+    "question": "In what order do I integrate the network, and which evidence shows each fault is handled?",
+    "done": {
+     "s-hook": "you have tried the three presets",
+     "s-integ": "you can justify a risk-ordered thread",
+     "s-ladder": "you can name each rung's blind spot",
+     "s-matrix": "you can state the expected behaviour for each cell",
+     "s-alloc": "you have run the allocation runner",
+     "s-check": "you can separate integration order from V&V plan",
+     "s-ai": "you have the missing-faults prompt ready"
+    }
+   },
+   {
+    "id": "c2-w15-s2",
+    "kind": "lesson",
+    "title": "Fault injection, hidden tests and AI-written test code",
+    "hours": 2.5,
+    "src": "content/c2/w15-s2.html",
+    "question": "How do I show the system handles faults, and how do I know my tests are any good?",
+    "done": {
+     "s-inject": "you can name fault, run and oracle",
+     "s-harness": "you have found and fixed the hidden-suite bug",
+     "s-hidden": "you can explain generated and held-out tests",
+     "s-aitest": "you have run the mutation check",
+     "s-lab": "fault matrix, harness and suite are committed",
+     "s-check": "you can list the four rules for AI-written tests",
+     "s-ai": "you have the tests-from-the-matrix prompt ready"
+    }
+   },
+   {
+    "id": "c2-w15-s3",
+    "kind": "assignment",
+    "title": "Studio 15: a V&V plan you can defend",
+    "hours": 3.5,
+    "src": "content/c2/w15-s3.json"
+   },
+   {
+    "id": "c2-w15-exam",
+    "kind": "exam",
+    "title": "Week 15 exam (S4 review)",
+    "hours": 1.5,
+    "src": "content/c2/w15-exam.json"
+   }
+  ],
+  "16": [
+   {
+    "id": "c2-w16-s1",
+    "kind": "lesson",
+    "title": "SORA: the risk of one route",
+    "hours": 2.5,
+    "src": "content/c2/w16-s1.html",
+    "question": "How risky is one route, and how much evidence does SORA say I owe?",
+    "done": {
+     "s-hook": "you have toggled the parachute in the figure",
+     "s-why": "you can say why SORA assesses the operation",
+     "s-steps": "you can name the ten steps and their products",
+     "s-ground": "you can derive iGRC and final GRC",
+     "s-air": "you can explain ARC and strategic mitigation",
+     "s-sail": "you can read the SAIL table",
+     "s-check": "you can map course artefacts to SORA evidence",
+     "s-ai": "you have the grounded SORA-check prompt ready"
+    }
+   },
+   {
+    "id": "c2-w16-s2",
+    "kind": "lesson",
+    "title": "FMEA, the risk register and closing C2",
+    "hours": 2.5,
+    "src": "content/c2/w16-s2.html",
+    "question": "What can fail inside the operation, what could stop the programme, and how do the risk tools fit together?",
+    "done": {
+     "s-fmea": "you can rank an FMEA severity-first",
+     "s-register": "you can write a register entry with response and owner",
+     "s-complex": "you can give a hazard with no failed component",
+     "s-lab": "SORA, FMEA and register are committed",
+     "s-check": "you can match each risk tool to its question",
+     "s-ai": "you have drafted the C2 one-page map"
+    }
+   },
+   {
+    "id": "c2-w16-s3",
+    "kind": "assignment",
+    "title": "Studio 16: one route, assessed three ways (C2 close)",
+    "hours": 3.5,
+    "src": "content/c2/w16-s3.json"
+   },
+   {
+    "id": "c2-w16-exam",
+    "kind": "exam",
+    "title": "Week 16 exam (S4 review, C2 close)",
+    "hours": 1.5,
+    "src": "content/c2/w16-exam.json"
+   }
+  ]
  }
 }

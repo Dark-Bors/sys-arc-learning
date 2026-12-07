@@ -1,0 +1,159 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 2 of 4 · Lesson B + Lab · 2.5 h</div>
+    <h1>Measure the checker, trace the requirements</h1>
+    <p class="lede">You will measure a rule-based checker's precision and recall against human review, design an LLM checker the same way, and set up requirements.yaml with links from needs to requirements to tests, so gaps show up automatically.</p>
+    <div class="meta"><span><b>Prereq</b> Session 1 of this week</span><span><b>Deliverable</b> docs/requirements.yaml, a precision/recall report, a trace report</span></div>
+    <ol class="obj"><li>Compute precision and recall of a checker against human labels.</li><li>Design an LLM checker with structured output and measure it.</li><li>Store requirements in YAML with needs, method and tests.</li><li>Find trace gaps automatically.</li></ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="reqlint"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-checker" data-t="Measure a checker"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>Precision and recall</h2>
+  <div class="runner" data-runner id="py-reqlint"><script type="text/plain">
+# A rule-based requirement checker (after NASA SE Handbook Appendix C) and its precision and recall
+# against a human review. Stdlib only.
+import re
+RULES = [
+    ("no 'shall'",          lambda r: not re.search(r"\bshall\b", r, re.I)),
+    ("vague term",          lambda r: re.search(r"\b(fast|quick|robust|user[- ]friendly|easy|flexible|adequate|sufficient|minimi[sz]e|maximi[sz]e|as appropriate|etc\.?|but not limited to)\b", r, re.I)),
+    ("and/or",              lambda r: re.search(r"\band/or\b", r, re.I)),
+    ("TBD",                 lambda r: re.search(r"\bTBD\b", r)),
+    ("negative statement",  lambda r: re.search(r"\bshall not\b", r, re.I)),
+    ("two thoughts",        lambda r: len(re.findall(r"\bshall\b", r, re.I)) &gt; 1 or re.search(r"\bshall\b[^.]*\band\b[^.]*\bshall\b", r, re.I)),
+    ("passive voice",       lambda r: re.search(r"\bshall be \w+ed\b", r, re.I)),
+]
+reqs = [  # (id, text, human verdict: True = has a real defect)
+    ("R1", "The system shall deliver urgent samples to the lab within 30 minutes of the request (95th percentile).", False),
+    ("R2", "The drone shall be fast and robust.", True),
+    ("R3", "The dispatch software shall log every flight and shall alert the pilot on lost link.", True),
+    ("R4", "The payload box shall keep blood products between 2 and 6 C for 60 minutes.", False),
+    ("R5", "The drone shall not fly over schools.", False),           # a legitimate prohibition, written negatively
+    ("R6", "Landing stations shall be inspected daily.", False),       # passive but clear: who inspects is a procedure question
+    ("R7", "The system should minimise noise.", True),
+    ("R8", "The drone shall carry a payload of TBD kg.", True),
+    ("R9", "The operator shall provide training as appropriate.", True),
+    ("R10", "The drone shall transmit its position to the USS every 1 s.", False),
+]
+tp = fp = fn = tn = 0
+for rid, text, human in reqs:
+    hits = [name for name, rule in RULES if rule(text)]
+    flagged = bool(hits)
+    tp += flagged and human; fp += flagged and not human; fn += (not flagged) and human; tn += (not flagged) and (not human)
+    print(f"{rid:4s} {'FLAG' if flagged else 'ok  '} human={'defect' if human else 'fine  '} {', '.join(hits)}")
+precision, recall = tp / (tp + fp), tp / (tp + fn)
+print(f"\nprecision {precision:.2f}  recall {recall:.2f}  (tp {tp}, fp {fp}, fn {fn}, tn {tn})")
+# Try: drop the 'negative statement' and 'passive voice' rules and watch precision change;
+# then add a requirement the rules miss (for example a 'how' requirement: "The drone shall use a Pixhawk 6X").
+</script></div>
+  <p><b>What to notice.</b> Recall is 1.00: the rules missed no defect in this small set. Precision is 0.71: two of seven flags were wrong (a legitimate prohibition and a clear passive). Which matters more depends on use: a checker that gates commits needs high precision or people will ignore it; a checker that helps review can live with lower precision if recall is high.</p>
+  <div data-post><script type="application/json">{"title": "Precision 0.71, recall 1.00", "format": "LinkedIn post", "hook": "My rule-based requirement checker caught every real defect in a test set, and two of its seven flags were wrong. Whether that is good enough depends on how the checker is used.", "angle": "Choose the metric by the checker's job.", "show": "The confusion counts.", "ask": "Would you gate commits on a checker with 0.71 precision?", "why": "Clear numbers, real dilemma."}</script></div>
+</div></section>
+
+<section class="band" id="s-trace" data-t="requirements.yaml and traceability"><div class="wrap col">
+  <div class="time">30 min</div>
+  <h2>Needs → requirements → tests, as data</h2>
+  <p>Keep requirements in a YAML file in the repo: one entry per requirement with <code>id, text, need, method, tests</code>. Git then gives you history, review and diffs for free, and a script can check the links.</p>
+  <div class="runner" data-runner id="py-trace"><script type="text/plain">
+# requirements.yaml -&gt; traceability matrix: need -&gt; requirement -&gt; verification test. Stdlib only.
+# The tiny parser below handles the flat YAML subset used in docs/requirements.yaml (lists in [a, b]).
+YAML = """
+- id: R1
+  text: The system shall deliver urgent samples to the lab within 30 minutes of the request (95th percentile).
+  need: [N02]
+  method: test
+  tests: [T-SIM-01, T-FLT-03]
+- id: R2
+  text: The payload box shall keep blood products between 2 and 6 C for 60 minutes.
+  need: [N08]
+  method: test
+  tests: [T-LAB-02]
+- id: R3
+  text: The drone shall transmit its position to the USS every 1 s.
+  need: [N11]
+  method: analysis
+  tests: []
+- id: R4
+  text: The drone shall return to the nearest hub within 120 s of a lost command link.
+  need: []
+  method: test
+  tests: [T-FLT-07]
+"""
+needs = {"N02": "Lab: urgent samples under 30 min", "N08": "Lab: blood products kept cold",
+         "N11": "Regulator: know where every drone is", "N05": "Neighbour: no night flights over homes"}
+tests = {"T-SIM-01": "SimPy delivery-time run", "T-FLT-03": "Flight test, route A", "T-LAB-02": "Cold-box chamber test",
+         "T-FLT-07": "Lost-link flight test", "T-FLT-09": "Noise measurement at 90 m"}
+
+def parse(y):
+    items, cur = [], None
+    for line in y.strip().splitlines():
+        if line.startswith("- "): cur = {}; items.append(cur); line = line[2:]
+        k, v = [s.strip() for s in line.strip().split(":", 1)]
+        cur[k] = [x.strip() for x in v[1:-1].split(",") if x.strip()] if v.startswith("[") else v
+    return items
+
+reqs = parse(YAML)
+print(f"{'req':4s} {'method':9s} needs        tests")
+for r in reqs:
+    print(f"{r['id']:4s} {r['method']:9s} {','.join(r['need']) or '-':12s} {','.join(r['tests']) or '-'}")
+problems = [f"{r['id']} traces to no need" for r in reqs if not r["need"]]
+problems += [f"{r['id']} ({r['method']}) has no verification activity" for r in reqs if not r["tests"]]
+problems += [f"need {n} ({t}) has no requirement" for n, t in needs.items() if not any(n in r["need"] for r in reqs)]
+problems += [f"test {t} verifies no requirement" for t in tests if not any(t in r["tests"] for r in reqs)]
+problems += [f"{r['id']} cites unknown test {t}" for r in reqs for t in r["tests"] if t not in tests]
+print("\n" + "\n".join("TRACE GAP: " + p for p in problems))
+cov = sum(1 for r in reqs if r["need"] and r["tests"]) / len(reqs)
+print(f"\nfully traced requirements: {cov:.0%}")
+# Try: write R5 for need N05 and link T-FLT-09; give R4 a need (which stakeholder asked for lost-link behaviour?).
+</script></div>
+  <p><b>What to notice.</b> Four kinds of gap: a requirement with no need (why does it exist?), a requirement with no verification activity, a need with no requirement (a stakeholder ignored), and a test that verifies nothing (wasted effort or a missing requirement). Lost-link behaviour (R4) is a classic: everyone agrees it is needed, nobody wrote down who needs it. In week 16 you will find that the regulator and the SORA containment objectives do.</p>
+  <div data-post><script type="application/json">{"title": "requirements.yaml: traceability as code", "format": "LinkedIn post", "hook": "My drone network's requirements live in a YAML file, each with its stakeholder need, verification method and tests. A script reports four kinds of trace gap on every commit.", "angle": "Traceability you can diff and check beats a spreadsheet nobody opens.", "show": "The trace gap output.", "ask": "How do you keep traceability alive in your projects?", "why": "Engineering-practice post with code."}</script></div>
+</div></section>
+
+<section class="band" id="s-llm" data-t="Designing an LLM checker"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>Same measurement, smarter checker</h2>
+  <ol>
+    <li><b>Labelled set.</b> Label your 30 requirements yourself first: defect or fine, and which rule. Do this before you see any AI output.</li>
+    <li><b>Prompt with rules and structure.</b> Give the model the NASA rules and ask for JSON: <code>{"id": "R3", "defect": true, "rule": "two thoughts", "quote": "…"}</code>. Structured output makes it measurable.</li>
+    <li><b>Run and score.</b> Compute precision and recall against your labels. Look at every disagreement: sometimes the model is right and your label was wrong. Change a label only with a written reason.</li>
+    <li><b>Compare.</b> Put the rule checker and the LLM checker side by side. Use each where it is strong.</li>
+  </ol>
+  <div data-check><script type="application/json">{"q": "The LLM flags R5 ('shall not fly over schools') as a negative statement. Is that a false positive?", "a": "By your label, yes: it is a legitimate prohibition, and NASA's rule says state positively 'where possible'. Count it as a false positive, and note in the report that the rule itself is ambiguous for safety prohibitions."}</script></div>
+  <div data-post><script type="application/json">{"title": "Label first, then let the AI check", "format": "LinkedIn post", "hook": "Before running an AI requirements checker, I labelled every requirement myself. Otherwise I would have graded the AI against its own suggestions.", "angle": "Human labels first keep the measurement honest.", "show": "Your labelling sheet.", "ask": "How do you avoid anchoring on AI output?", "why": "Methodologically sound, on theme."}</script></div>
+</div></section>
+
+<section class="band" id="s-lab" data-t="Lab"><div class="wrap col">
+  <div class="time">50 min</div>
+  <h2>Lab: 30 requirements, measured</h2>
+  <ol>
+    <li><b>Write.</b> Create <code>docs/requirements.yaml</code> with 30 system requirements traced to your week 12 needs: id, text, need, type, method, tests (planned test IDs are fine).</li>
+    <li><b>Label.</b> In <code>docs/req-labels-wk13.csv</code>, label each requirement yourself (id, defect yes/no, rule).</li>
+    <li><b>Check.</b> In <code>notebooks/13-requirements.ipynb</code>, run the rule checker and an LLM checker (structured JSON output) and compute precision and recall of each against your labels.</li>
+    <li><b>Trace.</b> Run the trace check on your YAML and fix or explain every gap.</li>
+    <li><b>Report.</b> Write <code>docs/req-check-wk13.md</code>: metrics table, three disagreements discussed, your decision on how to use each checker.</li>
+    <li>Commit: <code>req: wk13 requirements, checker metrics, trace report</code>.</li>
+  </ol>
+  <div data-post><script type="application/json">{"title": "30 requirements and two measured checkers", "format": "LinkedIn post", "hook": "This week: 30 requirements for my drone network in YAML, traced to stakeholder needs, and two automated checkers measured against my own review.", "angle": "Requirements engineering with measurable quality.", "show": "The metrics table.", "ask": "What precision would you need before trusting an AI requirements reviewer?", "why": "Strong, concrete artefact; matches the module stretch goal."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Check yourself</h2>
+  <div data-check><script type="application/json">{"q": "Your LLM checker has precision 0.9 and recall 0.5. How would you use it?", "a": "As a high-confidence flagger: when it flags, act. But it misses half the real defects, so it cannot replace human review or the rule checker. Combine them and keep a human pass."}</script></div>
+  <div data-post><script type="application/json">{"title": "High precision, low recall: how to use it", "format": "LinkedIn post", "hook": "An AI checker that is right when it flags but misses half the problems is still useful, as long as nobody mistakes it for a reviewer.", "angle": "Match tool behaviour to role.", "show": "The two metrics and your usage rule.", "ask": "How do you combine automated checks with human review?", "why": "Practical AI-integration lesson."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>AI lens: publish the numbers</h2>
+  <p>The module's stretch goal: open-source your checker with its precision and recall report. A small, honest evaluation of an AI tool on a real engineering task is rare and useful to others, and it is good evidence of your judgement.</p>
+  <div data-prompts><script type="application/json">[{"title": "Structured requirement check", "text": "You are a requirements reviewer applying NASA SE Handbook Appendix C. For each requirement below, return one JSON object per line: {\"id\": ..., \"defect\": true|false, \"rule\": one of [no shall, vague term, and/or, TBD, negative statement, two thoughts, passive voice, how-not-what, unverifiable, none], \"quote\": the offending words or \"\"}. No other text.\n\n[paste requirements]"}]</script></div>
+  <div data-post><script type="application/json">{"title": "Open-sourcing a measured AI requirements checker", "format": "Article (600 words)", "hook": "I published a small requirements checker for my drone network with its precision and recall against human review, including where the AI was wrong.", "angle": "Honest evaluations of AI tools are rare and valuable.", "show": "Repository link, metrics table, three disagreements.", "ask": "What would you want to see in an evaluation of an AI engineering tool?", "why": "Original contribution; strong O-1 evidence."}</script></div>
+</div></section>
+

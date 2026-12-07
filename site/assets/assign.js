@@ -202,4 +202,34 @@ C.checkers.sim = files => {
   const ok = checks.filter(c => c.ok === true).length, no = checks.filter(c => c.ok === false).length;
   return { summary: `${ok} passed, ${no} to fix. The mentor review reads sim/ and the log itself.`, checks, metrics: { ok, no } };
 };
+
+/* Generic checker for C1 onward, driven by the assignment JSON:
+   "checker": "spec", "checks": [{ "file", "re", "flags", "min", "ok", "bad", "advisory", "csv": {"min_rows", "cols"} }]
+   Every non-optional deliverable must be present. A check passes when the regex matches at least `min` times (default 1),
+   or, for csv checks, when the file has the columns and at least min_rows rows. Advisory checks report null instead of false. */
+C.checkers.spec = (files, A) => {
+  const checks = [], add = (ok, msg) => checks.push({ ok, msg });
+  const need = (A.deliverables || []).filter(d => !d.optional).map(d => d.file), miss = need.filter(n => !(n in files));
+  add(!miss.length, miss.length ? 'Missing files: ' + miss.join(', ') : `All ${need.length} required files are here.`);
+  const all = Object.values(files).join('\n');
+  const secret = all.match(/sk-ant-[\w-]{8,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}/);
+  if (secret) add(false, 'Something that looks like a secret key is in your files. Remove it and rotate the key.');
+  (A.checks || []).forEach(c => {
+    const t = c.file === '*' ? all : files[c.file];
+    if (t == null) return;
+    let pass;
+    if (c.csv) {
+      const { h, rows } = csvRows(t), lower = h.map(x => x.toLowerCase());
+      const missCols = (c.csv.cols || []).filter(x => !lower.includes(x.toLowerCase()));
+      pass = !missCols.length && rows.length >= (c.csv.min_rows || 1);
+      add(pass ? true : c.advisory ? null : false, pass ? c.ok : `${c.bad}${missCols.length ? ' Missing columns: ' + missCols.join(', ') + '.' : ''} (${rows.length} rows found.)`);
+      return;
+    }
+    const n = (t.match(new RegExp(c.re, (c.flags || 'i').replace('g', '') + 'g')) || []).length;
+    pass = c.max != null ? n <= c.max : n >= (c.min || 1);   // max: flag text that should NOT appear
+    add(pass ? true : c.advisory ? null : false, (pass ? c.ok : c.bad) + (c.min > 1 ? ` (${n} found, ${c.min} needed)` : ''));
+  });
+  const ok = checks.filter(c => c.ok === true).length, no = checks.filter(c => c.ok === false).length;
+  return { summary: `${ok} passed, ${no} to fix. The checker tests structure and coverage; the rubric and the mentor judge the thinking.`, checks, metrics: { ok, no } };
+};
 })();

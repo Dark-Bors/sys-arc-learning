@@ -1,0 +1,283 @@
+{
+ "id": "c1-w10-s3",
+ "title": "Studio 10: the C1 architecture description, critiqued",
+ "hours": 3.5,
+ "mode": "AI as hostile reviewer: it attacks, you respond with evidence",
+ "summary": "Assemble the C1 module artifact: an architecture description of the drone network with stakeholder concerns, six views, a decision log and an open-issues list. Claude runs a hostile peer critique in two rounds; you answer every finding. The mentor then writes a full review of the artifact.",
+ "figure": "adcheck",
+ "repo_path": "docs/",
+ "scenario": [
+  "The operator's board meets next month to approve the design phase. Before that, an independent review board will read your architecture description cold.",
+  "You give them a document where every stakeholder can find their answer, every decision has a reason and a revisit trigger, and every weakness you know about is listed.",
+  "Then you face the critique and answer every finding."
+ ],
+ "inputs": [
+  {
+   "title": "From weeks 4 to 9",
+   "list": [
+    "Week 4 loops and boundary; week 5 concept; week 6 decomposition and complexity.",
+    "Week 7 decisions and ADR-001 to 003; week 8 concept funnel; week 9 DSM.",
+    "The AD linter runner."
+   ]
+  },
+  {
+   "title": "Stakeholders your AD must address",
+   "table": {
+    "head": [
+     "Stakeholder",
+     "Typical concern"
+    ],
+    "rows": [
+     [
+      "Lab manager / clinicians",
+      "Usable items, in time"
+     ],
+     [
+      "Regulator (FAA or EASA)",
+      "Ground and air risk"
+     ],
+     [
+      "Health-system executive",
+      "Cost per delivery"
+     ],
+     [
+      "Hospital facilities and IT",
+      "Space, equipment, integration"
+     ],
+     [
+      "Community",
+      "Noise and flight frequency"
+     ],
+     [
+      "Operations manager",
+      "Staffing and pilots"
+     ]
+    ]
+   }
+  }
+ ],
+ "schema_title": "Critique response entry (in critique-response.md)",
+ "schema": "| ID | Round | Finding (quote) | Response | Reason or evidence | Change made |\n|----|-------|-----------------|----------|--------------------|-------------|\n| F3 | blind | \"Cost concern has no view\" | accept risk | C1 covers structure; cost study is C2 wk 15 | added to Open issues |",
+ "tasks": [
+  "Write docs/architecture-description.md: concerns with IDs (at least 6 stakeholders), views V1 to V6 each stating 'addresses', correspondences where views refer to the same parts, and Open issues.",
+  "Write docs/decision-log.md: one row per ADR with status, 'addresses' concern IDs and revisit trigger.",
+  "Run the AD linter until clean or every remaining problem is an accepted open issue.",
+  "Run the hostile critique in two rounds (blind, full) and answer every finding in docs/critique-response.md.",
+  "Apply accepted fixes and tag the version c1-ad-v1.",
+  "Score the AI's findings (valid and specific / generic / wrong) in ai-use-log.md.",
+  "Write a half-page summary at the top of the AD for the board: what the architecture is, the three key decisions, the top three open risks."
+ ],
+ "acceptance": [
+  "At least six stakeholders with concern IDs; every concern addressed by a view or listed as an open issue.",
+  "Six views, each with 'addresses' and trimmed to what a reviewer needs.",
+  "Decision log covering every ADR with addresses and revisit trigger.",
+  "Two critique rounds with every finding answered by fix, accept risk or reject with evidence.",
+  "Linter clean or remaining items accepted.",
+  "Board summary stands alone in half a page."
+ ],
+ "ai": {
+  "encouraged": [
+   "Claude as hostile reviewer, blind then full",
+   "Claude second-guesses your responses",
+   "Claude checks correspondences between views"
+  ],
+  "required": [
+   "Every finding answered",
+   "AI findings scored for usefulness",
+   "Rejections cite evidence"
+  ],
+  "forbidden": [
+   "AI-written views presented as your analysis",
+   "Deleting findings you dislike"
+  ]
+ },
+ "prompts": [
+  {
+   "title": "Hostile review",
+   "text": "You are a hostile peer reviewer on a design review board for a hospital drone delivery network. Here is the architecture description (below). Find the 8 weakest claims, ranked by how much damage they would do if wrong. For each: quote the claim, say why it is weak, and say what evidence would fix it. No praise, no summary.\n\n[paste your AD; in round 1 leave out the ADRs]"
+  },
+  {
+   "title": "Board chair",
+   "text": "Act as the chair of the operator's board. Read this half-page summary of the drone network architecture (below). What one question would you ask before approving the design phase, and what answer would satisfy you?\n\n[paste the summary]"
+  }
+ ],
+ "deliverables": [
+  {
+   "file": "architecture-description.md",
+   "what": "Board summary, concerns, six views, correspondences, open issues."
+  },
+  {
+   "file": "decision-log.md",
+   "what": "One row per ADR with addresses and revisit trigger."
+  },
+  {
+   "file": "critique-response.md",
+   "what": "Every finding from both rounds with response and evidence."
+  },
+  {
+   "file": "ai-use-log.md",
+   "what": "AI findings scored; this week's AI use."
+  }
+ ],
+ "checker": "spec",
+ "checks": [
+  {
+   "file": "architecture-description.md",
+   "re": "^\\|\\s*C\\d+\\s*\\|",
+   "flags": "im",
+   "min": 6,
+   "ok": "At least six concerns have IDs.",
+   "bad": "List at least six stakeholder concerns as table rows with IDs (C1, C2 ...)."
+  },
+  {
+   "file": "architecture-description.md",
+   "re": "^#+\\s*V\\d",
+   "flags": "im",
+   "min": 6,
+   "ok": "Six views are present.",
+   "bad": "Add views V1 to V6 as headings."
+  },
+  {
+   "file": "architecture-description.md",
+   "re": "addresses",
+   "min": 6,
+   "ok": "Views state the concerns they address.",
+   "bad": "Each view needs an 'addresses: C..' line."
+  },
+  {
+   "file": "architecture-description.md",
+   "re": "open issue",
+   "ok": "Open issues are listed.",
+   "bad": "Add an Open issues section."
+  },
+  {
+   "file": "architecture-description.md",
+   "re": "regulator|FAA|EASA",
+   "ok": "The regulator is a stakeholder.",
+   "bad": "Include the regulator (FAA or EASA) as a stakeholder."
+  },
+  {
+   "file": "architecture-description.md",
+   "re": "SIMULATED|estimate|assum",
+   "ok": "Simulated and estimated content is labelled.",
+   "bad": "Label simulated results and estimates."
+  },
+  {
+   "file": "architecture-description.md",
+   "re": "correspond|same (part|element)|maps to",
+   "ok": "Correspondences between views are stated.",
+   "bad": "State where views refer to the same parts (correspondences).",
+   "advisory": true
+  },
+  {
+   "file": "decision-log.md",
+   "re": "ADR-\\d+",
+   "min": 3,
+   "ok": "The decision log lists the ADRs.",
+   "bad": "List every ADR in the decision log."
+  },
+  {
+   "file": "decision-log.md",
+   "re": "revisit",
+   "min": 3,
+   "ok": "Decisions carry revisit triggers.",
+   "bad": "Give every decision a revisit trigger."
+  },
+  {
+   "file": "decision-log.md",
+   "re": "address",
+   "min": 3,
+   "ok": "Decisions say which concerns they address.",
+   "bad": "Add 'addresses' concern IDs to each decision."
+  },
+  {
+   "file": "critique-response.md",
+   "re": "^\\|\\s*F\\d+",
+   "flags": "im",
+   "min": 6,
+   "ok": "Findings are recorded with IDs.",
+   "bad": "Record at least six findings with IDs (F1, F2 ...)."
+  },
+  {
+   "file": "critique-response.md",
+   "re": "blind",
+   "ok": "The blind round is recorded.",
+   "bad": "Record the blind round."
+  },
+  {
+   "file": "critique-response.md",
+   "re": "reject",
+   "ok": "At least one rejection is reasoned.",
+   "bad": "A critique with no rejection is suspicious: did you check every finding?",
+   "advisory": true
+  },
+  {
+   "file": "critique-response.md",
+   "re": "fix|accept",
+   "min": 3,
+   "ok": "Findings have responses.",
+   "bad": "Give every finding a response: fix, accept risk or reject."
+  },
+  {
+   "file": "ai-use-log.md",
+   "re": "generic|valid|wrong",
+   "ok": "AI findings are scored.",
+   "bad": "Score the AI's findings: valid and specific, generic, or wrong."
+  }
+ ],
+ "hints": [
+  {
+   "title": "My AD is 40 pages",
+   "tiers": [
+    "The AD points to work; it does not have to contain all of it.",
+    "Each view: one figure, one paragraph on what it shows, the concerns it addresses, and a link to the details.",
+    "Target: a reviewer reads the AD in 30 minutes."
+   ]
+  },
+  {
+   "title": "I disagree with a finding but cannot prove it",
+   "tiers": [
+    "Then you cannot reject it yet.",
+    "Accept the risk with a trigger: what evidence would settle it and when you will get it.",
+    "That is an honest answer and reviewers respect it."
+   ]
+  },
+  {
+   "title": "The AI's findings are all generic",
+   "tiers": [
+    "Make the prompt stricter: ask it to quote the claim it attacks.",
+    "Run it per view instead of on the whole document.",
+    "Score the generic ones as generic; that is useful data for your AI-use reflection."
+   ]
+  }
+ ],
+ "rubric": [
+  [
+   "Concepts of AD used correctly; claims labelled; rationale traceable",
+   "Views without concerns; unlabelled estimates"
+  ],
+  [
+   "Views, decision log and critique response agree",
+   "Decisions in views missing from the log, or the reverse"
+  ],
+  [
+   "Critique handled with evidence; rejections reasoned; open issues honest",
+   "Findings ignored or rejected on taste"
+  ],
+  [
+   "Board summary clear and standalone",
+   "Summary needs the full AD to understand"
+  ],
+  [
+   "AI review scored and logged",
+   "AI review used without assessment"
+  ]
+ ],
+ "skills": [
+  "arch",
+  "decide",
+  "lead",
+  "aieval",
+  "cm"
+ ]
+}

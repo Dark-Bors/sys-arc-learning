@@ -1,0 +1,142 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 2 of 4 · Lesson B + Lab · 2.5 h</div>
+    <h1>Score your own architecture</h1>
+    <p class="lede">In this session you compute the complexity metric yourself, find which interfaces cost the most, and test how much your answer depends on the estimates. Then you build the decomposition and the score for your own network.</p>
+    <div class="meta"><span><b>Prereq</b> Session 1 of this week</span><span><b>Deliverable</b> notebooks/06-complexity.ipynb, docs/decomposition-wk06.md</span></div>
+    <ol class="obj"><li>Compute C1, C2 and C3 from a component list and interface list.</li><li>Find the interfaces that add the most complexity.</li><li>Test the sensitivity of a comparison to α and β estimates.</li><li>Record a decomposition as data that later weeks can reuse.</li></ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="complexity"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-model" data-t="The metric in Python"><div class="wrap col">
+  <div class="time">30 min</div>
+  <h2>Compute it yourself</h2>
+  <p>Run this. It scores the two architectures from Session 1, checks the eigenvalue code against two known graphs, and ranks interfaces by how much complexity they add.</p>
+  <div class="runner" data-runner id="py-cx"><script type="text/plain">
+# Structural complexity of two network architectures (Sinha &amp; de Weck form). Stdlib only.
+# C = C1 + C2 * C3
+#   C1 = sum of component complexities (alpha)
+#   C2 = sum of interface complexities (beta) over connected pairs
+#   C3 = graph energy / n = (sum of |eigenvalues| of the adjacency matrix) / n
+# alpha and beta below are TEACHING ESTIMATES (1-5 and 0.1/0.2/0.4 scales), not calibrated values.
+import math
+
+alpha = {"drone": 5, "battery+charger": 2, "hub": 3, "dispatch sw": 4,
+         "UTM/USS": 3, "pilot station": 2, "hospital station": 3, "lab system": 2}
+SIMPLE, MED, HARD = 0.1, 0.2, 0.4
+
+centred = {  # everything talks through dispatch software
+    ("drone", "battery+charger"): MED, ("drone", "hub"): MED, ("drone", "hospital station"): HARD,
+    ("drone", "dispatch sw"): HARD, ("dispatch sw", "UTM/USS"): MED, ("dispatch sw", "pilot station"): MED,
+    ("dispatch sw", "hospital station"): SIMPLE, ("dispatch sw", "lab system"): MED,
+    ("hub", "battery+charger"): SIMPLE, ("hub", "dispatch sw"): SIMPLE}
+p2p = dict(centred)  # integrations added one project at a time, point to point
+p2p.update({("drone", "UTM/USS"): HARD, ("drone", "pilot station"): HARD, ("hospital station", "lab system"): MED,
+            ("pilot station", "UTM/USS"): MED, ("hub", "hospital station"): SIMPLE, ("drone", "lab system"): MED})
+
+def eigenvalues(M, sweeps=60):
+    """Jacobi rotation method for a symmetric matrix."""
+    A = [row[:] for row in M]; n = len(A)
+    for _ in range(sweeps):
+        off = sum(A[i][j] ** 2 for i in range(n) for j in range(n) if i != j)
+        if off &lt; 1e-18: break
+        for p in range(n):
+            for q in range(p + 1, n):
+                if abs(A[p][q]) &lt; 1e-15: continue
+                th = 0.5 * math.atan2(2 * A[p][q], A[q][q] - A[p][p])
+                c, s = math.cos(th), math.sin(th)
+                for k in range(n):
+                    akp, akq = A[k][p], A[k][q]
+                    A[k][p], A[k][q] = c * akp - s * akq, s * akp + c * akq
+                for k in range(n):
+                    apk, aqk = A[p][k], A[q][k]
+                    A[p][k], A[q][k] = c * apk - s * aqk, s * apk + c * aqk
+    return [A[i][i] for i in range(n)]
+
+def complexity(edges):
+    names = list(alpha); n = len(names); ix = {k: i for i, k in enumerate(names)}
+    adj = [[0.0] * n for _ in range(n)]
+    for (a, b) in edges: adj[ix[a]][ix[b]] = adj[ix[b]][ix[a]] = 1.0
+    C1 = sum(alpha.values())
+    C2 = 2 * sum(edges.values())            # both directions of each interface, as in a DSM
+    C3 = sum(abs(e) for e in eigenvalues(adj)) / n
+    return C1, C2, C3, C1 + C2 * C3
+
+for name, e in [("dispatch-centred", centred), ("point-to-point", p2p)]:
+    C1, C2, C3, C = complexity(e)
+    print(f"{name:17s} interfaces={len(e):2d}  C1={C1:.1f}  C2={C2:.2f}  C3={C3:.3f}  C={C:.2f}")
+
+# Reference topologies on 8 nodes: graph energy / n
+star = {("dispatch sw", k): SIMPLE for k in alpha if k != "dispatch sw"}
+full = {(a, b): SIMPLE for i, a in enumerate(alpha) for b in list(alpha)[i + 1:]}
+print(f"star C3={complexity(star)[2]:.3f} (2*sqrt(7)/8 = {2 * math.sqrt(7) / 8:.3f})   complete C3={complexity(full)[2]:.3f} (2*7/8 = {14 / 8:.3f})")
+
+# Which interfaces cost the most? Remove each one from the point-to-point design.
+base = complexity(p2p)[3]
+cost = sorted(((base - complexity({k: v for k, v in p2p.items() if k != e})[3], e) for e in p2p), reverse=True)
+print("most expensive interfaces:", ", ".join(f"{a}-{b} ({d:.2f})" for d, (a, b) in cost[:3]))
+
+# Try: move the drone-UTM link into "centred" and see how much C rises;
+# or raise the drone's alpha to 6 and compare with adding one HARD interface.
+</script></div>
+  <p><b>What to notice.</b> The most expensive interface is pilot station to UTM, a "moderate" one (β = 0.2). Removing it costs little in C2 but changes the pattern (C3) a lot, because it closes cross-links between otherwise separate branches. Interfaces that create new paths are often worse than interfaces that are merely hard.</p>
+  <div data-post><script type="application/json">{"title": "The most expensive interface was not the hardest one", "format": "LinkedIn post", "hook": "When I ranked interfaces in my drone network model by the complexity they add, the winner was a moderate one. It mattered because of where it connected, not how hard it was.", "angle": "Topology can dominate interface difficulty.", "show": "The top-3 list from the runner.", "ask": "Which interface in your system closes a loop it should not?", "why": "Counter-intuitive, data-backed result."}</script></div>
+</div></section>
+
+<section class="band" id="s-limits" data-t="Limits of the number"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>How far can you trust it?</h2>
+  <ul>
+    <li><b>Estimates.</b> α and β are judgement. Two engineers will disagree. Agree the scale before scoring, and score variants with the same estimates.</li>
+    <li><b>Sensitivity.</b> If a comparison flips when one α changes by 2, it is not a robust result. Report the range, not one number.</li>
+    <li><b>Structure only.</b> The metric ignores behaviour: timing, modes, software logic. Two designs with the same graph can differ a lot in test effort.</li>
+    <li><b>Scope.</b> Compare designs at the same level of decomposition. A level-2 model always scores higher than a level-1 model of the same system.</li>
+  </ul>
+  <div data-check><script type="application/json">{"q": "At what dispatch α does the centred design (C2 = 4.20, C3 = 1.165, other α summing to 20) stop being simpler than point-to-point (C = 35.60)?", "a": "When 20 + α + 4.20 × 1.165 > 35.60, so α > 35.60 − 20 − 4.893 = 10.7. With a 1–5 scale that cannot happen, so the comparison is robust to the dispatch estimate."}</script></div>
+  <div data-post><script type="application/json">{"title": "When is a complexity number robust?", "format": "LinkedIn post", "hook": "A complexity score is only useful if the ranking survives reasonable changes to the estimates. I tested mine: the dispatch software would need an impossible score to flip it.", "angle": "Sensitivity checks turn a judgement-based metric into evidence.", "show": "The break-even calculation.", "ask": "Do you report ranges or single numbers in trade studies?", "why": "Shows rigour; appeals to V&V-minded readers."}</script></div>
+</div></section>
+
+<section class="band" id="s-lab" data-t="Lab"><div class="wrap col">
+  <div class="time">75 min</div>
+  <h2>Lab: decompose and score your network</h2>
+  <ol>
+    <li><b>Decomposition.</b> Create <code>docs/decomposition-wk06.md</code> with your two-level tree as a Mermaid flowchart (level 1: fleet, hubs, UTM/airspace, dispatch software, hospital interface; 3 to 7 children each). State the criterion used at each level.</li>
+    <li><b>Data.</b> In the same file, add a table of level-1 components with α and a reason, and a table of interfaces with β and a reason.</li>
+    <li><b>Score.</b> Create <code>notebooks/06-complexity.ipynb</code> from the runner. Score your architecture and one variant you consider (for example, hospitals connect directly to the USS, or hubs host the pilot station).</li>
+    <li><b>Sensitivity.</b> Change the two α and two β you are least sure of by ±1 step and record whether the ranking flips.</li>
+    <li><b>Cost ranking.</b> List the three interfaces that add the most complexity and one sentence each on whether you can remove, standardise or contain them.</li>
+    <li>Commit: <code>model: wk06 decomposition and complexity</code>.</li>
+  </ol>
+  <h3>Verify</h3>
+  <ul>
+    <li>The eigenvalue code still reproduces the star and complete-graph checks.</li>
+    <li>Every α and β has a reason.</li>
+    <li>The ranking of your two variants is reported with its sensitivity.</li>
+  </ul>
+  <div class="note"><b>Extend (optional).</b> Install NetworkX locally and compute graph energy with <code>numpy.linalg.svd</code> on the adjacency matrix. Do the numbers match the runner's Jacobi code?</div>
+  <div data-cards><script type="application/json">[
+    {"title": "NetworkX documentation", "note": "Graph library for Python · used again in week 9", "url": "https://networkx.org/documentation/stable/"}]</script></div>
+  <div data-post><script type="application/json">{"title": "My drone network, decomposed and scored", "format": "LinkedIn post", "hook": "This week I decomposed my drone network two levels deep and scored two variants for structural complexity, with a sensitivity check on every estimate.", "angle": "Make architecture comparisons repeatable and transparent.", "show": "The decomposition tree and the scored comparison.", "ask": "What would you add to level 1?", "why": "Shows a public, reproducible portfolio artefact."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Check yourself</h2>
+  <div data-check><script type="application/json">{"q": "Why does the runner count each interface twice in C2?", "a": "The metric sums β over the adjacency matrix, and an undirected interface appears in both A[i][j] and A[j][i], as in a DSM. Counting both is consistent with how C3 uses the same symmetric matrix. Whatever convention you choose, use it for every variant."}</script></div>
+  <div data-check><script type="application/json">{"q": "Your score went up by 30 % when you added level 2. Is your design worse?", "a": "No. A finer model has more parts and interfaces. Compare variants only at the same level of decomposition."}</script></div>
+  <div data-post><script type="application/json">{"title": "Same system, bigger number", "format": "LinkedIn post", "hook": "My complexity score jumped 30% when I added a level of detail. The system did not change; the model did.", "angle": "Comparisons must hold the level of decomposition constant.", "show": "Level-1 and level-2 scores side by side.", "ask": "How do you keep model fidelity consistent in trade studies?", "why": "Simple, sharp lesson on measurement."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>AI lens: check the AI's maths with a known case</h2>
+  <p>If you ask an AI to write the eigenvalue or graph-energy code, test it on graphs with known answers before you trust it: a star on n nodes has energy 2√(n−1); a complete graph has 2(n−1). The runner does exactly this. Any AI-written metric code without a known-answer test does not go in your notebook.</p>
+  <div data-prompts><script type="application/json">[
+    {"title": "Write and test the metric", "text": "Write a Python function (numpy allowed) that computes the Sinha-de Weck structural complexity C = C1 + C2*C3 from a dict of component complexities and a dict of interface complexities, where C3 is graph energy / n. Include two known-answer tests: a star graph on n nodes (energy 2*sqrt(n-1)) and a complete graph (energy 2*(n-1))."}]</script></div>
+  <div data-post><script type="application/json">{"title": "Known-answer tests for AI-written maths", "format": "LinkedIn post", "hook": "Before I used AI-written code for a graph-complexity metric, I tested it on two graphs whose answers are known on paper.", "angle": "Known-answer tests are the cheapest guard on AI-generated analysis code.", "show": "The two test cases and their expected values.", "ask": "What is your minimum test for AI-written analysis code?", "why": "Practical AI-verification habit; strong theme fit."}</script></div>
+</div></section>
+

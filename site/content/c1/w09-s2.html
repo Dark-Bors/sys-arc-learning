@@ -1,0 +1,126 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 2 of 4 · Lesson B + Lab · 2.5 h</div>
+    <h1>Cluster and trace in code</h1>
+    <p class="lede">You compute a DSM, compare module groupings by coordination cost and trace a payload change in Python. Then, on your own machine, you let NetworkX find modules and check whether they match yours.</p>
+    <div class="meta"><span><b>Prereq</b> Session 1 of this week</span><span><b>Deliverable</b> notebooks/09-dsm.ipynb and docs/dsm-wk09.md</span></div>
+    <ol class="obj"><li>Build a component DSM from a dependency list.</li><li>Compare clusterings with a coordination cost.</li><li>Trace change propagation and test a standard interface.</li><li>Cluster with NetworkX and explain differences from your own grouping.</li></ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="dsm"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-model" data-t="The DSM in Python"><div class="wrap col">
+  <div class="time">30 min</div>
+  <h2>Run the analysis</h2>
+  <div class="runner" data-runner id="py-dsm"><script type="text/plain">
+# Component DSM, clustering cost and change propagation for the drone network. Stdlib only.
+# L[(a, b)] = likelihood that a change in a forces a change in b (TEACHING ESTIMATES).
+comps = ["dispatch sw", "payload box", "hub charger", "flight ctrl", "battery",   # as listed on the parts list
+         "landing stn", "airframe", "C2 radio", "propulsion", "DAA sensor"]
+L = {("payload box", "airframe"): .6, ("payload box", "propulsion"): .7, ("payload box", "landing stn"): .5,
+     ("airframe", "propulsion"): .5, ("airframe", "flight ctrl"): .3, ("airframe", "landing stn"): .4,
+     ("propulsion", "battery"): .6, ("propulsion", "flight ctrl"): .4,
+     ("battery", "hub charger"): .6, ("battery", "airframe"): .3, ("battery", "landing stn"): .3,
+     ("flight ctrl", "dispatch sw"): .2, ("flight ctrl", "C2 radio"): .2, ("C2 radio", "dispatch sw"): .3,
+     ("DAA sensor", "flight ctrl"): .5, ("DAA sensor", "airframe"): .3, ("DAA sensor", "battery"): .2,
+     ("landing stn", "dispatch sw"): .2, ("hub charger", "dispatch sw"): .1, ("dispatch sw", "landing stn"): .1}
+
+def show(order):
+    print(" " * 12 + " ".join(c[:3] for c in order))
+    for a in order:   # row a, column b: does a change in b affect a? (IR/FAD convention: read the row as inputs)
+        print(f"{a:12s}" + " ".join(("  X" if (b, a) in L else "  ·" if a != b else "  ■") for b in order))
+
+def cost(clusters):
+    """Coordination cost: links inside a cluster cost its size, links across clusters cost n (simplified)."""
+    where = {c: i for i, cl in enumerate(clusters) for c in cl}
+    n = len(comps)
+    return sum(len(clusters[where[a]]) if where[a] == where[b] else n for (a, b) in L)
+
+print("DSM in original order (X: row is affected by column)")
+show(comps)
+one_each = [[c] for c in comps]
+by_team = [["payload box", "airframe", "C2 radio"], ["propulsion", "dispatch sw", "hub charger"],
+           ["battery", "flight ctrl", "DAA sensor", "landing stn"]]
+modules = [["payload box", "airframe", "propulsion", "battery"], ["flight ctrl", "C2 radio", "DAA sensor"],
+           ["hub charger", "landing stn", "dispatch sw"]]
+for name, cl in [("no clusters", one_each), ("split by team", by_team), ("vehicle/avionics/ground", modules)]:
+    print(f"coordination cost, {name:24s}: {cost(cl)}")
+
+print("\nDSM reordered by modules")
+show([c for cl in modules for c in cl])
+
+# Change propagation: P(b changes) = 1 - prod over a of (1 - P(a) * L[a,b]); start fixed at 1; 4 steps.
+def propagate(start, steps=4):
+    P = {c: 0.0 for c in comps}; P[start] = 1.0
+    for _ in range(steps):
+        new = {}
+        for b in comps:
+            if b == start: new[b] = 1.0; continue
+            q = 1.0
+            for a in comps:
+                if (a, b) in L: q *= 1 - P[a] * L[(a, b)]
+            new[b] = 1 - q
+        P = new
+    return P
+
+P = propagate("payload box")
+print("\nIf the payload mass changes, likelihood each component must change:")
+for c, p in sorted(P.items(), key=lambda x: -x[1]):
+    if c != "payload box": print(f"  {c:12s} {p:.2f} " + "#" * round(p * 20))
+
+# Try: add ("payload box", "battery"): .4 (a heavier payload directly needs more energy) and re-run;
+# or remove the airframe -&gt; landing stn link (a standard interface) and see the station's number drop.
+</script></div>
+  <p><b>What to notice.</b> The first DSM, in parts-list order, looks like noise. The reordered one shows the blocks. The order of rows carries no information until you choose it, so always reorder before you look for structure. The DAA sensor has no inputs: nothing else forces it to change, but it affects the flight controller, airframe and battery. Parts like that are good candidates to freeze early.</p>
+  <div data-post><script type="application/json">{"title": "Same matrix, different order, different insight", "format": "LinkedIn post", "hook": "My drone network's DSM looked like noise in parts-list order. Reordered by modules, the structure was obvious.", "angle": "Ordering is analysis; do it before you look.", "show": "The two DSM printouts.", "ask": "What is your rule for ordering matrices?", "why": "Simple, visual 'aha'."}</script></div>
+</div></section>
+
+<section class="band" id="s-nx" data-t="Clustering with NetworkX"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>Let an algorithm propose modules</h2>
+  <p>On your own machine (NetworkX is not in the browser runner), build an undirected weighted graph from the likelihoods and run greedy modularity clustering:</p>
+  <pre>import networkx as nx
+from networkx.algorithms.community import greedy_modularity_communities
+G = nx.Graph()
+for (a, b), w in L.items():
+    G.add_edge(a, b, weight=G[a][b]["weight"] + w if G.has_edge(a, b) else w)
+for i, c in enumerate(greedy_modularity_communities(G, weight="weight")):
+    print(i, sorted(c))</pre>
+  <p>With this lesson's data, NetworkX 3 returns three groups: {airframe, landing stn, payload box, propulsion}, {C2 radio, DAA sensor, dispatch sw, flight ctrl} and {battery, hub charger}. Compare that with the hand-made vehicle · avionics · ground grouping, and later with your own.</p>
+  <p>Compare the result with your hand-made modules. Where they differ, decide which you believe and why. Algorithms maximise a graph measure; you also know about suppliers, certification and who maintains what. Disagreement is information, not an error.</p>
+  <div data-check><script type="application/json">{"q": "NetworkX puts the landing station with the vehicle module. Should you follow it?", "a": "Not automatically. The station is strongly coupled to the vehicle through the payload and airframe links, so the algorithm groups them. But it is owned by hospitals and installed at many sites. The better move is a standard interface that weakens those links, then re-run: the station should move to the ground module."}</script></div>
+  <div data-post><script type="application/json">{"title": "When the algorithm and the architect disagree", "format": "LinkedIn post", "hook": "Run NetworkX clustering on a drone network's DSM and it groups the hospital landing station with the vehicle. The algorithm is right about the coupling; the fix is an interface, not a module change.", "angle": "Use clustering results as questions, not answers.", "show": "Your hand-made modules vs the algorithm's.", "ask": "Have you used clustering to define modules?", "why": "Shows judgement over tools."}</script></div>
+</div></section>
+
+<section class="band" id="s-lab" data-t="Lab"><div class="wrap col">
+  <div class="time">70 min</div>
+  <h2>Lab: your DSM and a payload-mass change</h2>
+  <ol>
+    <li><b>Dependencies.</b> From your week 6 decomposition, list 10 to 15 components and their dependencies with a mechanism and a likelihood. Save as a table in <code>docs/dsm-wk09.md</code>.</li>
+    <li><b>DSM.</b> In <code>notebooks/09-dsm.ipynb</code>, print the DSM in parts-list order and in your module order.</li>
+    <li><b>Cluster.</b> Compare at least three groupings by coordination cost, including one from NetworkX. Explain the differences.</li>
+    <li><b>Propagate.</b> Trace a payload-mass change. Report the five most likely affected parts.</li>
+    <li><b>Contain.</b> Choose one standard interface or margin, re-run, and report the change.</li>
+    <li>Commit: <code>model: wk09 DSM, clustering and change propagation</code>.</li>
+  </ol>
+  <div data-post><script type="application/json">{"title": "My drone network's DSM, in public", "format": "LinkedIn post", "hook": "I built a component DSM for my drone network, compared three module groupings and traced a payload-mass change with and without a standard interface.", "angle": "Reproducible architecture analysis in a public repo.", "show": "The clustered DSM and the propagation chart.", "ask": "What would you add to this analysis?", "why": "Portfolio artefact with clear visuals."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Check yourself</h2>
+  <div data-check><script type="application/json">{"q": "What does a part with many marks in its column but none in its row mean?", "a": "It affects many parts and is affected by none: a driver. Freeze or define it early (with margin), because changes to it propagate widely while nothing upstream forces it to change."}</script></div>
+  <div data-post><script type="application/json">{"title": "Find the drivers in your DSM", "format": "LinkedIn post", "hook": "Columns full of marks, rows empty: those parts drive your design. Freeze them early, with margin.", "angle": "A quick DSM reading rule.", "show": "Your DSM with the driver column highlighted.", "ask": "Which part drives your design?", "why": "Short practical tip."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>AI lens: check AI clustering code on a known answer</h2>
+  <p>If an AI writes your clustering or propagation code, test it first on a tiny DSM whose answer you know: two blocks of three parts with no links between them must come out as two modules, and a change in one block must not reach the other.</p>
+  <div data-prompts><script type="application/json">[{"title": "Write and test", "text": "Write Python (NetworkX allowed) that clusters a weighted component dependency list into modules and computes change-propagation likelihoods from one start part, with paths up to 4 steps. Include a known-answer test: two disconnected 3-part blocks must give two modules and zero propagation between them."}]</script></div>
+  <div data-post><script type="application/json">{"title": "A known-answer test for clustering code", "format": "LinkedIn post", "hook": "Before trusting AI-written clustering code on a drone network DSM, run it on two disconnected blocks. If it merges them, you have caught a bug in one minute.", "angle": "The smallest test that catches the biggest error.", "show": "The test case in four lines.", "ask": "What known-answer tests do you use for analysis code?", "why": "Verification habit, on theme."}</script></div>
+</div></section>
+

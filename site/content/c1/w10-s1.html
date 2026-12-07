@@ -1,0 +1,104 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 1 of 4 · Lesson · 2.5 h</div>
+    <h1>Would your architecture survive a hostile review?</h1>
+    <p class="lede">Six weeks of C1 have given you loops, concepts, a decomposition, decisions, selected concepts and modules. This week you assemble them into one architecture description that a stranger can review, and you learn to take a hostile critique without either caving in or getting defensive.</p>
+    <div class="meta"><span><b>Prereq</b> Weeks 4 to 9</span><span><b>Deliverable</b> an outline of your architecture description with every stakeholder concern mapped to a view</span></div>
+    <ol class="obj"><li>Explain what an architecture description is: stakeholders, concerns, viewpoints, views, rationale.</li><li>Map stakeholder concerns to views and find gaps.</li><li>Classify critique findings and respond to each with a reason.</li><li>Link decisions to concerns so the rationale is traceable.</li></ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="adcheck"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-hook" data-t="Hook"><div class="wrap col">
+  <div class="time">5 min</div>
+  <h2>The review starts with the reader's question</h2>
+  <p>In the figure, untick V5 (concept selection). The regulator's concern about ground risk is still covered by your decisions. Now untick V4 too: the regulator has nothing to read. An architecture description is judged by one test: can each stakeholder find the answer to their question? This week you build one that passes, then let a hostile reviewer try to break it.</p>
+  <div data-post><script type="application/json">{"title": "Can every stakeholder find their answer?", "format": "LinkedIn post", "hook": "An architecture description has one real test: can each stakeholder find the answer to their question? I am mapping every concern in my drone network to the view that answers it.", "angle": "Concern-to-view coverage is the quality test for architecture documents.", "show": "The concern × view coverage table with one gap.", "ask": "How do you check your design documents serve every reader?", "why": "Simple, testable idea; broad appeal."}</script></div>
+</div></section>
+
+<section class="band" id="s-ad" data-t="The architecture description"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>Stakeholders, concerns, views, rationale</h2>
+  <p>ISO/IEC/IEEE 42010 (2022 edition) sets out what an architecture description should contain. In plain terms:</p>
+  <ul>
+    <li><b>Stakeholders</b> and their <b>concerns</b>: the questions they need answered (lab manager: will samples arrive usable?).</li>
+    <li><b>Viewpoints</b>: conventions for a kind of view (what it shows, the notation, how to analyse it).</li>
+    <li><b>Views</b>: the actual content for this system, each addressing some concerns.</li>
+    <li><b>Correspondences</b> between views (the module in V6 is the same thing as the part in V3).</li>
+    <li><b>Rationale</b>: why the architecture is as it is, which for you means the ADRs.</li>
+  </ul>
+  <p>You do not need to buy the standard to apply this. arc42 is a free, practical template with 12 sections that covers the same ground for software-heavy systems and adapts well to a drone network.</p>
+  <table class="stack"><thead><tr><th>Your C1 work</th><th>Becomes view</th></tr></thead><tbody>
+    <tr><td>Week 4 boundary and loops</td><td>V1 Context and dynamics</td></tr><tr><td>Week 5 value function and concept</td><td>V2 Function and form</td></tr>
+    <tr><td>Week 6 decomposition and interfaces</td><td>V3 Structure</td></tr><tr><td>Week 7 decisions</td><td>Rationale (ADRs)</td></tr>
+    <tr><td>Week 8 concept funnel</td><td>V5 Alternatives considered</td></tr><tr><td>Week 9 DSM</td><td>V6 Modules and change</td></tr></tbody></table>
+  <div data-cards><script type="application/json">[{"title": "ISO/IEC/IEEE 42010:2022 (standard page)", "note": "ISO · the standard for architecture descriptions (paid; the page lists scope)", "url": "https://www.iso.org/standard/74393.html"}, {"title": "arc42 overview: the 12 sections", "note": "arc42 · free architecture documentation template", "url": "https://arc42.org/overview"}]</script></div>
+  <div data-post><script type="application/json">{"title": "Six weeks of work, one architecture description", "format": "LinkedIn post", "hook": "Loops, concepts, decomposition, decisions, alternatives and modules: six weeks of systems architecture study become six views of one architecture description.", "angle": "An AD is a set of views tied to stakeholder concerns, not a big document.", "show": "The table mapping each week to a view.", "ask": "What view is always missing from your design documents?", "why": "Shows a coherent body of work; strong portfolio signal."}</script></div>
+</div></section>
+
+<section class="band" id="s-views" data-t="Covering every concern"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>Find the gaps before the reviewer does</h2>
+  <p>Use the figure as a checklist. For each concern, ask whether a stakeholder could answer their question by reading the views you tick. Two common gaps in drone network ADs:</p>
+  <ul><li><b>Cost.</b> The executive's question needs numbers: cost per delivery by concept. C1 gives you structure, not cost; say so and point to the C2 trade study.</li>
+    <li><b>Operations.</b> Staffing and pilot workload sit between decisions (pilot ratio) and procedures. An operations view (who does what, per shift) is often missing.</li></ul>
+  <p>A known gap, written down with a plan, is fine. A gap the reviewer finds is a credibility problem.</p>
+  <div data-check><script type="application/json">{"q": "The community's noise concern is covered only by V1 (loops). Is that enough?", "a": "It shows the feedback (flights → complaints → restricted hours), but not where flights go or how often per neighbourhood. Note it as a partial cover and plan a route and frequency view in C2 or E1."}</script></div>
+  <div data-post><script type="application/json">{"title": "A known gap beats a found gap", "format": "LinkedIn post", "hook": "Before my architecture review, I listed the concerns my views do not yet answer and when they will. A gap you document is a plan; a gap the reviewer finds is a credibility problem.", "angle": "Own your gaps explicitly.", "show": "The 'open issues' section of your AD.", "ask": "Do your design reviews list known gaps up front?", "why": "Practical leadership habit."}</script></div>
+</div></section>
+
+<section class="band" id="s-critique" data-t="Taking hostile critique"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>Use critique; do not defend against it</h2>
+  <p>A hostile reviewer looks for the weakest claim and pushes. That is a service: it is much cheaper to find the weak claim now than in front of a regulator or a board. The skill is to respond to each finding with one of three moves, and a reason:</p>
+  <table class="stack"><thead><tr><th>Response</th><th>When</th><th>What you write</th></tr></thead><tbody>
+    <tr><td>Accept and fix</td><td>The finding is right and cheap to fix</td><td>The change and where it is</td></tr>
+    <tr><td>Accept the risk</td><td>Right, but fixing it now costs more than it is worth</td><td>Why, and when it will be revisited (a trigger)</td></tr>
+    <tr><td>Reject</td><td>Wrong, or out of scope</td><td>The evidence or the boundary that makes it wrong</td></tr>
+  </tbody></table>
+  <p>Never leave a finding unanswered, and never reject without evidence. A reviewer who sees every finding handled this way will trust the parts they did not check.</p>
+  <div data-post><script type="application/json">{"title": "Three answers to every review finding", "format": "LinkedIn post", "hook": "Accept and fix, accept the risk with a trigger, or reject with evidence. Every finding in a design review gets one of three answers, and none is ignored.", "angle": "A simple protocol that turns critique into credibility.", "show": "The three-row table.", "ask": "How do you track review findings in your team?", "why": "Clear, useful, quotable."}</script></div>
+</div></section>
+
+<section class="band" id="s-example" data-t="Worked example"><div class="wrap col">
+  <div class="time">35 min</div>
+  <h2>Worked example: five findings on a draft AD</h2>
+  <p>A hostile review of a draft AD for the network produced these findings. Read each and the response.</p>
+  <table class="stack"><thead><tr><th>Finding</th><th>Response</th></tr></thead><tbody>
+    <tr><td>"Delivery-time claims rest on a model you have not validated."</td><td><b>Accept the risk.</b> All times are labelled SIMULATED; the F0 SimPy check agrees with the loop model within the stated CI at one operating point. Revisit when the first operator data or field test is available (C2 V&amp;V plan).</td></tr>
+    <tr><td>"ADR-002 (one pilot for many drones) ignores that approval depends on rules not yet final."</td><td><b>Accept and fix.</b> Add regulatory status to the ADR context: FAA Part 108 was a proposed rule (NPRM, August 2025) and not final as of this review; EASA routes go through the specific category. Add a revisit trigger on the final rule. Week 11 verifies the current status.</td></tr>
+    <tr><td>"Your cost concern has no view."</td><td><b>Accept the risk.</b> C1 covers structure; cost per delivery is the C2 trade study. Listed under open issues with the week it will be addressed.</td></tr>
+    <tr><td>"Hub-and-spoke is obviously wrong; Matternet uses no hubs."</td><td><b>Reject.</b> The comparison is concept, not quality: the hub-free concept needs a station at every site, which hospital facilities rejected in our must-haves. Evidence: concept funnel, rule R3.</td></tr>
+    <tr><td>"The DSM likelihoods are made up."</td><td><b>Accept and fix.</b> They are estimates; add the label and a sensitivity line (does the station still rank in the top three if every likelihood moves by ±0.2?).</td></tr>
+  </tbody></table>
+  <p>Notice the reject: it does not argue taste. It points to the rule and the evidence behind it. That is what makes a rejection acceptable to a reviewer.</p>
+  <div data-post><script type="application/json">{"title": "How to reject a review finding", "format": "Article (600 words)", "hook": "Of five findings from a hostile review of my drone network architecture, I accepted two, accepted the risk on two, and rejected one, with evidence.", "angle": "A rejection is credible only when it cites a rule or evidence, never taste.", "show": "The five-row findings table.", "ask": "What is the best review finding you ever rejected, and how?", "why": "Mature engineering behaviour, well illustrated; good article."}</script></div>
+</div></section>
+
+<section class="band" id="s-rationale" data-t="Traceable rationale"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>From concern to decision and back</h2>
+  <p>A reviewer will pick a concern and ask "which decision deals with this?" and then pick a decision and ask "which concern made you do this?". Make both answers one click away: give concerns IDs (C1…), give each ADR a line "Addresses: C2, C4", and in each view say which concerns it addresses. The runner in Session 2 checks exactly these links.</p>
+  <div data-check><script type="application/json">{"q": "ADR-003 (hub-and-spoke) addresses which concerns in the figure's list?", "a": "At least hospital facilities (no station at every site), executive cost (shared infrastructure) and operations staffing (staff concentrated at hubs). Write them as 'Addresses: …' in the ADR."}</script></div>
+  <div data-post><script type="application/json">{"title": "Make rationale two-way traceable", "format": "LinkedIn post", "hook": "Every concern in my architecture description points to the decisions that address it, and every decision points back. Reviewers can check either direction in one click.", "angle": "Traceable rationale is cheap to add and saves review time.", "show": "An ADR with its 'Addresses' line.", "ask": "Do your decisions say which needs they serve?", "why": "Practical documentation tip."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Check yourself</h2>
+  <div data-check><script type="application/json">{"q": "What is the difference between a viewpoint and a view?", "a": "A viewpoint is the convention (what kind of model, notation, which concerns it frames). A view is the content for this system that follows the viewpoint. 'Component DSM' is a viewpoint; your network's DSM is a view."}</script></div>
+  <div data-check><script type="application/json">{"q": "A reviewer says your AD is too long. What is a good response?", "a": "Check whether every section addresses a listed concern. Cut or move to an appendix anything that does not. Length is fine if each view answers a stakeholder's question; it is a problem when content exists for its own sake."}</script></div>
+  <div data-post><script type="application/json">{"title": "Viewpoint or view?", "format": "LinkedIn post", "hook": "A viewpoint is the kind of picture; a view is the picture of your system. The distinction from ISO 42010 made my architecture document much easier to structure.", "angle": "A small vocabulary fix with big structural payoff.", "show": "Your list of viewpoints with one view each.", "ask": "Do you separate the template from the content in your documents?", "why": "Clear explanation of a standard concept."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>AI lens: a hostile reviewer on demand</h2>
+  <p>An AI can play a hostile reviewer well if you tell it to look for the weakest claim and forbid praise. It will also raise findings that are wrong or generic. Your three-move protocol handles both: generic findings get rejected with a reason, and that rejection is itself good practice.</p>
+  <div data-prompts><script type="application/json">[{"title": "Hostile review", "text": "You are a hostile peer reviewer on a design review board for a hospital drone delivery network. Here is the architecture description (below). Find the 8 weakest claims, ranked by how much damage they would do if wrong. For each: quote the claim, say why it is weak, and say what evidence would fix it. No praise, no summary.\n\n[paste your AD]"}]</script></div>
+  <div data-post><script type="application/json">{"title": "I let an AI attack my architecture", "format": "LinkedIn post", "hook": "I asked an AI to act as a hostile reviewer of my drone network architecture, with praise forbidden. Every finding got one of three answers: fix, accept the risk, or reject with evidence.", "angle": "Adversarial AI review plus a disciplined response protocol.", "show": "Two findings and your responses.", "ask": "Would you let an AI red-team your design before a real review?", "why": "Strong theme fit; provocative but grounded."}</script></div>
+</div></section>
+

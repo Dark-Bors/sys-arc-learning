@@ -1,0 +1,308 @@
+{
+ "id": "c1-w04-s3",
+ "title": "Studio 4: the loops that will shape your network",
+ "hours": 3.5,
+ "mode": "AI as critic: you draw and decide, Claude reviews",
+ "summary": "Map the feedback structure of your drone network: demand, fleet size, delivery time, hospital adoption and community noise. Produce a causal loop diagram with named loops, a boundary statement, and a policy comparison from your loop model. This is the first piece of the C1 architecture description.",
+ "figure": "loops",
+ "repo_path": "docs/",
+ "scenario": [
+  "The health-system executive who funds your network asks a simple question: if we start with three drones and grow, what will go wrong first, and what should we watch?",
+  "You answer with structure, not a forecast: which loops will drive the network, which delays will hurt, and which policy keeps service fast as hospitals join.",
+  "All behaviour numbers are SIMULATED. Say so on every chart."
+ ],
+ "inputs": [
+  {
+   "title": "From S1 and S2",
+   "list": [
+    "Your docs/cld-wk04.md draft and notebooks/04-loops.ipynb.",
+    "Your F0 SimPy model and its fleet sweep.",
+    "Meadows' leverage points essay."
+   ]
+  },
+  {
+   "title": "Variables your diagram must include",
+   "table": {
+    "head": [
+     "Variable",
+     "Why it must be there"
+    ],
+    "rows": [
+     [
+      "Hospitals using the service",
+      "The stock that drives demand"
+     ],
+     [
+      "Requests per hour (demand)",
+      "Links adoption to load"
+     ],
+     [
+      "Fleet size",
+      "Your main design lever"
+     ],
+     [
+      "Delivery time",
+      "What hospitals feel"
+     ],
+     [
+      "Community noise complaints",
+      "The loop that limits growth from outside"
+     ]
+    ]
+   }
+  }
+ ],
+ "schema_title": "Loop entry, per loop (in loops-wk04.md)",
+ "schema": "## R1 Word of mouth (reinforcing)\nStory: hospitals that use the service tell others → more hospitals join → ...\nLinks: A -(+)-> word of mouth -(+)-> A          # count the minus signs: 0 → R\nDelay: about 2 months between good service and new hospitals joining (assumption)\nEvidence: assumption; would need adoption data from an operator's public reports\nLeverage point: information flow (publish delivery-time data monthly)",
+ "tasks": [
+  "Finish docs/cld-wk04.md: a Mermaid flowchart with every link signed (+ or −), at least 2 reinforcing and 2 balancing loops, named R1, R2, B1, B2.",
+  "Write docs/boundary-wk04.md: inside, environment, outside, with one line on why each item sits where it does.",
+  "Write docs/loops-wk04.md: one entry per loop in the format above (story, links, delay, evidence or assumption, leverage point).",
+  "Run your loop model for three fleet policies and add the comparison table to loops-wk04.md: hospitals served at 36 months, worst month, months over 30 minutes.",
+  "Verify one model equation against your F0 SimPy model (from the lab) and record both numbers with the CI.",
+  "Ask Claude to critique the diagram (prompt below). Log each suggestion as accepted or rejected, with your reason.",
+  "Write a five-sentence answer for the executive at the top of loops-wk04.md: what goes wrong first, what to watch, which policy."
+ ],
+ "acceptance": [
+  "Every link has a polarity; every loop's type matches its minus-sign count.",
+  "At least 2 R and 2 B loops, including one that crosses the system boundary.",
+  "Every loop names its delay and says whether it rests on evidence or an assumption.",
+  "Policy comparison over 36 months with at least three policies, labelled SIMULATED.",
+  "One model equation checked against SimPy, with both numbers.",
+  "AI critique logged with accept or reject decisions and reasons.",
+  "The five-sentence executive answer stands alone."
+ ],
+ "ai": {
+  "encouraged": [
+   "Claude critiques polarities, loop labels and missing loops",
+   "Claude suggests policies to test",
+   "Claude checks the link-to-code mapping"
+  ],
+  "required": [
+   "You draw the diagram first, before any AI help",
+   "Each accepted AI suggestion gets evidence or an 'assumption' label",
+   "Log rejected suggestions too"
+  ],
+  "forbidden": [
+   "Pasting an AI-drawn diagram as your own",
+   "Real-world numbers from the AI without a source"
+  ]
+ },
+ "prompts": [
+  {
+   "title": "Hostile loop review",
+   "text": "Here are my causal loop diagram (Mermaid) and loop notes for a hospital drone delivery network (below). Review them as a strict system dynamics expert. 1) List every polarity or loop-type error. 2) Which important delay is missing? 3) Which loop would you challenge as unsupported, and what evidence would convince you? Do not redraw the diagram.\n\n[paste cld-wk04.md and loops-wk04.md]"
+  },
+  {
+   "title": "Executive red-team",
+   "text": "Act as a health-system executive funding a hospital drone network. Here is my five-sentence answer on what will go wrong first and which fleet policy to use (below). Which claim would you push back on, and what would you need to see to approve the policy? Be brief.\n\n[paste the answer]"
+  }
+ ],
+ "deliverables": [
+  {
+   "file": "cld-wk04.md",
+   "what": "Causal loop diagram in Mermaid, loops named."
+  },
+  {
+   "file": "loops-wk04.md",
+   "what": "Executive answer, loop entries, policy table, verification."
+  },
+  {
+   "file": "boundary-wk04.md",
+   "what": "Inside, environment, outside."
+  },
+  {
+   "file": "ai-use-log.md",
+   "what": "This week's entries: AI suggestions accepted or rejected."
+  },
+  {
+   "file": "04-loops.ipynb",
+   "what": "The loop model notebook (optional, helps the AI marker).",
+   "optional": true
+  }
+ ],
+ "checker": "spec",
+ "checks": [
+  {
+   "file": "cld-wk04.md",
+   "re": "flowchart|graph (LR|TD|TB|RL)",
+   "ok": "Diagram is a Mermaid flowchart.",
+   "bad": "Put the diagram in a Mermaid flowchart block so it renders and diffs in Git."
+  },
+  {
+   "file": "cld-wk04.md",
+   "re": "\\|\\s*[+−-]\\s*\\|",
+   "min": 8,
+   "ok": "Links carry polarities.",
+   "bad": "Too few signed links. Label every link |+| or |−|."
+  },
+  {
+   "file": "cld-wk04.md",
+   "re": "\\bR1\\b",
+   "ok": "R1 is named.",
+   "bad": "Name your reinforcing loops R1, R2."
+  },
+  {
+   "file": "cld-wk04.md",
+   "re": "\\bR2\\b",
+   "ok": "R2 is named.",
+   "bad": "Only one reinforcing loop named; the brief needs two."
+  },
+  {
+   "file": "cld-wk04.md",
+   "re": "\\bB1\\b",
+   "ok": "B1 is named.",
+   "bad": "Name your balancing loops B1, B2."
+  },
+  {
+   "file": "cld-wk04.md",
+   "re": "\\bB2\\b",
+   "ok": "B2 is named.",
+   "bad": "Only one balancing loop named; the brief needs two."
+  },
+  {
+   "file": "cld-wk04.md",
+   "re": "noise",
+   "ok": "Noise complaints are in the diagram.",
+   "bad": "The community noise variable is missing."
+  },
+  {
+   "file": "cld-wk04.md",
+   "re": "fleet",
+   "ok": "Fleet size is in the diagram.",
+   "bad": "Fleet size is missing."
+  },
+  {
+   "file": "loops-wk04.md",
+   "re": "delay",
+   "min": 4,
+   "ok": "Delays are named loop by loop.",
+   "bad": "Name the delay in every loop entry."
+  },
+  {
+   "file": "loops-wk04.md",
+   "re": "leverage",
+   "ok": "Leverage points are discussed.",
+   "bad": "Say which leverage point each policy acts on."
+  },
+  {
+   "file": "loops-wk04.md",
+   "re": "SIMULATED",
+   "flags": "",
+   "ok": "Results are labelled SIMULATED.",
+   "bad": "Label model results SIMULATED (capitals, so nobody mistakes them for data)."
+  },
+  {
+   "file": "loops-wk04.md",
+   "re": "assum",
+   "ok": "Assumptions are labelled.",
+   "bad": "Mark which loops rest on assumptions rather than evidence."
+  },
+  {
+   "file": "loops-wk04.md",
+   "re": "^\\s*\\|.*\\|\\s*$",
+   "flags": "im",
+   "min": 5,
+   "ok": "Policy table present.",
+   "bad": "Add the policy comparison as a table (header plus at least three policies)."
+  },
+  {
+   "file": "loops-wk04.md",
+   "re": "SimPy|discrete.event",
+   "ok": "The verification against SimPy is there.",
+   "bad": "Add the check of one equation against your F0 SimPy model."
+  },
+  {
+   "file": "loops-wk04.md",
+   "re": "\\bCI\\b|confidence|±",
+   "ok": "The SimPy number has its uncertainty.",
+   "bad": "Give the SimPy result with its confidence interval."
+  },
+  {
+   "file": "boundary-wk04.md",
+   "re": "inside|in scope",
+   "ok": "Boundary has an inside.",
+   "bad": "List what is inside the system."
+  },
+  {
+   "file": "boundary-wk04.md",
+   "re": "environment",
+   "ok": "Boundary has an environment.",
+   "bad": "List the environment: what affects you that you do not control."
+  },
+  {
+   "file": "boundary-wk04.md",
+   "re": "outside|out of scope|excluded",
+   "ok": "Boundary says what is left out.",
+   "bad": "Say what you deliberately leave out."
+  },
+  {
+   "file": "ai-use-log.md",
+   "re": "20\\d\\d-\\d\\d-\\d\\d",
+   "ok": "AI log entries are dated.",
+   "bad": "Date each AI log entry."
+  },
+  {
+   "file": "ai-use-log.md",
+   "re": "reject",
+   "ok": "At least one rejected AI suggestion is logged.",
+   "bad": "Log the suggestions you rejected too, with the reason.",
+   "advisory": true
+  }
+ ],
+ "hints": [
+  {
+   "title": "I can only find one balancing loop",
+   "tiers": [
+    "What limits growth besides congestion? Think of people outside the operator.",
+    "Communities, regulators, pilots and battery supply all push back as volume grows.",
+    "Try: flights per day → noise complaints → restricted hours → utilisation → delivery time → (−) attractiveness. Or: drones flying → pilots needed → pilot shortage → fewer drones flying."
+   ]
+  },
+  {
+   "title": "My loop's type does not match my intuition",
+   "tiers": [
+    "Count the minus signs again, link by link.",
+    "Check each link with the test: if A rises, does B end up higher (+) or lower (−) than it would have been?",
+    "A common error: writing 'delivery time → hospitals' as − and 'hospitals → demand' as −. The second is +; more hospitals means more requests."
+   ]
+  },
+  {
+   "title": "The model and SimPy disagree a lot",
+   "tiers": [
+    "Are the inputs identical: drones, request rate, mission time, deterministic missions?",
+    "The formula is an approximation for many servers and moderate utilisation; it is weakest near ρ = 1 and for one server.",
+    "Compare at two utilisation levels. If the gap grows with ρ, the approximation is the cause; report it and say which model you trust where."
+   ]
+  }
+ ],
+ "rubric": [
+  [
+   "Polarities, loop types and units are all correct; the model check against SimPy is done and explained",
+   "Signs or loop types wrong; no verification"
+  ],
+  [
+   "Diagram, loop notes, boundary and policy table tell one consistent story",
+   "Loops in the notes are missing from the diagram, or the reverse"
+  ],
+  [
+   "Explains behaviour through loops and delays and picks the policy with reasons",
+   "Lists loops without saying what they do over time"
+  ],
+  [
+   "The executive answer is short, plain and actionable",
+   "Needs the author to explain the diagram"
+  ],
+  [
+   "AI critique logged with accept and reject reasons; nothing AI-made is unlabelled",
+   "AI use hidden or unchecked"
+  ]
+ ],
+ "skills": [
+  "thinking",
+  "sim",
+  "decide",
+  "aieval",
+  "lead"
+ ]
+}

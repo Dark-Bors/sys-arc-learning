@@ -1,0 +1,228 @@
+{
+ "id": "c1-w09-s3",
+ "title": "Studio 9: modules, and where a payload change stops",
+ "hours": 3.5,
+ "mode": "AI as drafter: it proposes dependencies, you justify each",
+ "summary": "Build and cluster a component DSM of the drone network in Python (NetworkX), compare module groupings, and trace how a payload-mass change propagates, with and without one containment measure. This becomes the modularity and change section of the C1 architecture description.",
+ "figure": "dsm",
+ "repo_path": "docs/",
+ "scenario": [
+  "The lab asks for a larger payload for blood products. The operator's engineering lead wants to know what else will have to change, including at the hospitals, and how to stop such changes spreading in the future.",
+  "You answer with a DSM, modules, a propagation trace and one containment measure: a standard interface or a margin.",
+  "Likelihoods are your estimates. Give a mechanism for every dependency."
+ ],
+ "inputs": [
+  {
+   "title": "From S1 and S2",
+   "list": [
+    "Your week 6 decomposition and interface table.",
+    "The DSM runner and the NetworkX snippet.",
+    "Your week 7 decisions (which interfaces you control)."
+   ]
+  },
+  {
+   "title": "Components to include",
+   "table": {
+    "head": [
+     "Area",
+     "At least"
+    ],
+    "rows": [
+     [
+      "Vehicle",
+      "payload box, airframe, propulsion, battery"
+     ],
+     [
+      "Avionics",
+      "flight controller, command link radio, DAA sensor"
+     ],
+     [
+      "Ground",
+      "hub charger, landing station or drop point, dispatch software"
+     ]
+    ]
+   }
+  }
+ ],
+ "schema_title": "Dependency row (in dsm-wk09.md)",
+ "schema": "| From | To | Mechanism | Likelihood | Why |\n|------|----|-----------|------------|-----|\n| payload box | propulsion | mass | 0.7 | more mass needs more thrust; little margin in current motors |",
+ "tasks": [
+  "Write docs/dsm-wk09.md with a dependency table (at least 15 rows) in the format above, every row with a mechanism.",
+  "In notebooks/09-dsm.ipynb, print the DSM in parts-list order and in module order.",
+  "Compare at least three groupings by coordination cost, including the NetworkX result, and explain the differences.",
+  "Trace a payload-mass change and list the five most likely affected components.",
+  "Choose one containment measure (standard interface or margin), re-run, and report the before and after.",
+  "Ask Claude to draft dependencies and keep only those with a mechanism. Log accepted and rejected marks in ai-use-log.md.",
+  "Write three sentences for the engineering lead at the top of dsm-wk09.md: what the payload change will touch and how to contain such changes."
+ ],
+ "acceptance": [
+  "At least 10 components and 15 dependencies, each with a mechanism and a likelihood.",
+  "DSM shown in two orders.",
+  "Three groupings compared by coordination cost, including NetworkX.",
+  "Propagation trace for a payload-mass change with the top five parts.",
+  "One containment measure with before and after numbers.",
+  "AI-drafted dependencies filtered and logged."
+ ],
+ "ai": {
+  "encouraged": [
+   "Claude drafts dependencies with mechanisms",
+   "Claude writes clustering code that you test",
+   "Claude challenges your module boundaries"
+  ],
+  "required": [
+   "Every accepted mark has a mechanism",
+   "Known-answer test for AI-written code",
+   "Log accepted and rejected marks"
+  ],
+  "forbidden": [
+   "Likelihoods copied from the AI without your reason",
+   "Presenting estimates as measured data"
+  ]
+ },
+ "prompts": [
+  {
+   "title": "Draft dependencies",
+   "text": "Here is the component list of a hospital drone delivery network (below). For each ordered pair where a change in the first likely forces a change in the second, give: from, to, mechanism (mass, power, data, geometry or procedure) and a likelihood 0.1-0.9 with a one-line reason. Only list pairs with a real mechanism.\n\n[paste component list]"
+  },
+  {
+   "title": "Challenge my modules",
+   "text": "Here are my DSM dependency table, three module groupings with coordination costs, and my payload-change trace (below). As a sceptical chief engineer: which module boundary would you move, which dependency is missing, and is my containment measure the best one? Be brief.\n\n[paste dsm-wk09.md]"
+  }
+ ],
+ "deliverables": [
+  {
+   "file": "dsm-wk09.md",
+   "what": "Answer for the lead, dependency table, groupings, propagation, containment."
+  },
+  {
+   "file": "ai-use-log.md",
+   "what": "This week's AI use, accepted or rejected."
+  },
+  {
+   "file": "09-dsm.ipynb",
+   "what": "DSM notebook (optional, helps the marker).",
+   "optional": true
+  }
+ ],
+ "checker": "spec",
+ "checks": [
+  {
+   "file": "dsm-wk09.md",
+   "re": "mass|power|data|geometry|procedure",
+   "min": 15,
+   "ok": "Dependencies carry mechanisms.",
+   "bad": "Give each dependency a mechanism (mass, power, data, geometry or procedure)."
+  },
+  {
+   "file": "dsm-wk09.md",
+   "re": "\\b0\\.\\d\\b",
+   "min": 15,
+   "ok": "Dependencies carry likelihoods.",
+   "bad": "Give each dependency a likelihood between 0.1 and 0.9."
+  },
+  {
+   "file": "dsm-wk09.md",
+   "re": "payload",
+   "min": 3,
+   "ok": "The payload change is analysed.",
+   "bad": "Trace the payload-mass change."
+  },
+  {
+   "file": "dsm-wk09.md",
+   "re": "coordination cost|cost",
+   "ok": "Groupings are compared by cost.",
+   "bad": "Compare groupings by coordination cost."
+  },
+  {
+   "file": "dsm-wk09.md",
+   "re": "networkx|greedy|modularity",
+   "ok": "The NetworkX grouping is included.",
+   "bad": "Include the NetworkX clustering result."
+  },
+  {
+   "file": "dsm-wk09.md",
+   "re": "landing|station|drop",
+   "ok": "The hospital-side element is in the DSM.",
+   "bad": "Include the landing station or drop point."
+  },
+  {
+   "file": "dsm-wk09.md",
+   "re": "standard interface|margin",
+   "ok": "A containment measure is chosen.",
+   "bad": "Choose a standard interface or a margin to contain the change."
+  },
+  {
+   "file": "dsm-wk09.md",
+   "re": "before|after",
+   "min": 2,
+   "ok": "Before and after are reported.",
+   "bad": "Report propagation before and after your containment measure."
+  },
+  {
+   "file": "dsm-wk09.md",
+   "re": "estimate|assum",
+   "ok": "Likelihoods are labelled as estimates.",
+   "bad": "Label likelihoods as estimates."
+  },
+  {
+   "file": "ai-use-log.md",
+   "re": "accept|reject",
+   "ok": "AI marks are logged with decisions.",
+   "bad": "Log the AI's dependencies as accepted or rejected."
+  }
+ ],
+ "hints": [
+  {
+   "title": "My DSM is almost full",
+   "tiers": [
+    "Too many marks usually means indirect effects are drawn as direct ones.",
+    "Keep only direct dependencies; propagation will find the indirect ones.",
+    "Ask for each mark: could this change happen without any part in between changing? If not, remove it."
+   ]
+  },
+  {
+   "title": "NetworkX gives strange modules",
+   "tiers": [
+    "Check you built an undirected graph and summed both directions' weights.",
+    "Small graphs give unstable results; compare with your own grouping by cost.",
+    "Disagreement is a finding: explain which you trust and why."
+   ]
+  },
+  {
+   "title": "My containment measure changes nothing",
+   "tiers": [
+    "Check which links the measure really removes or weakens.",
+    "A margin weakens outgoing links of the part that has it; a standard interface removes links into the part behind it.",
+    "Re-run and compare the part you meant to protect."
+   ]
+  }
+ ],
+ "rubric": [
+  [
+   "DSM conventions, clustering and propagation done correctly with mechanisms",
+   "Marks without mechanisms; wrong reading convention"
+  ],
+  [
+   "Table, DSM, groupings and trace describe the same system",
+   "Parts appear in one view but not another"
+  ],
+  [
+   "Explains differences between groupings and why the containment measure works",
+   "Numbers without interpretation"
+  ],
+  [
+   "Lead's answer short, plain and actionable",
+   "Needs the matrix to be understood"
+  ],
+  [
+   "AI drafting filtered and logged",
+   "AI marks used unchecked"
+  ]
+ ],
+ "skills": [
+  "arch",
+  "data",
+  "decide",
+  "aieval"
+ ]
+}

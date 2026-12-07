@@ -1,0 +1,168 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 1 of 4 · Lesson · 2.5 h</div>
+    <h1>Interfaces: where integration fails</h1>
+    <p class="lede">Most integration problems are not inside a component; they sit between two of them, often between two teams. This lesson draws every interface of the network on an N² chart, scores each for risk and decides which five deserve a written contract.</p>
+    <div class="meta"><span><b>Prereq</b> Week 6 (interfaces and complexity), week 9 (DSM)</span><span><b>Deliverable</b> An N² chart of the network with the five riskiest interfaces named</span></div>
+    <ol class="obj"><li>Define an interface and classify it by what crosses it.</li><li>Read and draw an N² chart using the clockwise convention.</li><li>Score interface risk and explain what drives each score.</li><li>Name an owner for every interface that crosses a team or company boundary.</li></ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="n2"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-hook" data-t="Hook"><div class="wrap col">
+  <div class="time">5 min</div>
+  <h2>Both sides passed their tests</h2>
+  <p>In 1999 NASA lost the Mars Climate Orbiter. JPL's first finding was that one team used English units and the other metric units for data passed between them, and nobody caught it. Each side worked as designed; the interface between them did not. Click the cells in the figure: the reddest ones are the places your network is most likely to fail the same way.</p>
+  <div data-post><script type="application/json">{"title": "Both sides passed their tests", "format": "LinkedIn post", "hook": "This week I am mapping every interface in my drone delivery network on an N² chart, because integration failures usually live between components, not inside them.", "angle": "Interfaces deserve the same rigour as components.", "show": "Your N² chart with risk colours.", "ask": "What is the worst interface failure you have seen in integration?", "why": "Integration leads recognise this immediately."}</script></div>
+</div></section>
+
+<section class="band" id="s-what" data-t="What an interface is"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>An interface is a promise between two owners</h2>
+  <p>An interface is the boundary where two elements exchange something. Classify it by <b>what crosses</b>, because that decides how you specify and test it:</p>
+  <table class="stack"><thead><tr><th>Type</th><th>What crosses</th><th>Network example</th><th>Typical failure</th></tr></thead><tbody>
+  <tr><td>Information</td><td>Data, commands, status</td><td>Dispatch sends operational intent to the USS</td><td>Units, reference frames, timing, versions</td></tr>
+  <tr><td>Energy</td><td>Power, heat</td><td>Hub charger to drone battery</td><td>Wrong voltage or current limit, connector wear</td></tr>
+  <tr><td>Matter</td><td>Physical items</td><td>Sample box handed over at the hospital</td><td>Tolerance stack-up, latch not engaged</td></tr>
+  <tr><td>Mechanical</td><td>Loads, fit, mounting</td><td>Drone on the landing station</td><td>Misalignment, vibration</td></tr>
+  <tr><td>Human</td><td>Actions and decisions</td><td>Nurse loads the box; pilot accepts a mission</td><td>Ambiguous display, skipped step</td></tr>
+  </tbody></table>
+  <p>Two more properties matter as much as the type. <b>Who owns each side</b>: an interface inside one team is a design detail; an interface between two companies is a contract. And <b>whether a standard exists</b>: a published standard removes most of the novelty, because someone has already argued about the fields, units and error cases.</p>
+  <div data-check><script type="application/json">{"q": "Is the radio link between drone and pilot station one interface or several?", "a": "Several, if you classify by what crosses: telemetry (drone to station), commands (station to drone), and the RF link itself (energy through the air, with its own range and interference failures). Splitting them lets you specify and test each."}</script></div>
+  <div data-post><script type="application/json">{"title": "Classify an interface by what crosses it", "format": "LinkedIn post", "hook": "Information, energy, matter, mechanical, human: the type of an interface tells you how it fails and how to test it.", "angle": "A simple taxonomy that changes test plans.", "show": "The table with drone network examples.", "ask": "Which interface type causes most late surprises in your work?", "why": "Practical and easy to share."}</script></div>
+</div></section>
+
+<section class="band" id="s-n2" data-t="The N² chart"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>Reading an N² chart</h2>
+  <p>The N² chart was introduced by Robert Lano at TRW in the 1970s. Put the elements on the diagonal. Each off-diagonal cell is one directed interface. The convention is clockwise: <b>outputs go along the row, inputs come down the column</b>, so the cell at row Dispatch, column USS is what Dispatch sends to the USS. The cell on the other side of the diagonal (row USS, column Dispatch) is the reply.</p>
+  <p>Three things to read off it at once:</p>
+  <ul><li><b>Busy rows and columns</b>: an element with many interfaces is an integration hub. Dispatch has 8 in our chart.</li>
+  <li><b>Symmetric pairs</b>: a request with a reply. If only one side is filled, ask what happens when the reply never comes.</li>
+  <li><b>Empty cells that should not be empty</b>: the USS sends nothing to the hospital, which is right; the hospital sends nothing to the hub, which is worth asking about.</li></ul>
+  <p>Compare it with the DSM from week 9. They look the same, but the week 9 DSM recorded <i>change dependency</i> (if A changes, must B change?) and used the opposite convention (row reads its inputs). The N² chart records <i>flows</i>. Always write the convention on the chart; mixing them is an interface error in its own right.</p>
+  <div data-cards><script type="application/json">[{"title": "N² chart (Wikipedia)", "note": "Origin, the clockwise convention and examples.", "url": "https://en.wikipedia.org/wiki/N2_chart"}, {"title": "NASA SE Handbook 6.3: Interface Management", "note": "Interface control documentation, interface working groups, and the process around them.", "url": "https://www.nasa.gov/reference/6-3-interface-management/"}]</script></div>
+  <div data-check><script type="application/json">{"q": "In our chart, which cell holds the pad-clear signal, and what is in the cell opposite it?", "a": "Row Hospital, column Drone (the hospital site sends it to the drone). The opposite cell, row Drone, column Hospital, holds the box hand-over: the drone delivers matter to the hospital."}</script></div>
+  <div data-post><script type="application/json">{"title": "The N² chart in five minutes", "format": "LinkedIn post", "hook": "An N² chart puts the elements on the diagonal and every interface in a cell: outputs along the row, inputs down the column. Here is mine for a drone delivery network.", "angle": "An old tool that still finds gaps fast.", "show": "Your chart with the busiest element highlighted.", "ask": "Do you use N² charts or DSMs, and why?", "why": "Classic SE tool shown on a modern system."}</script></div>
+</div></section>
+
+<section class="band" id="s-example" data-t="Worked example: the network"><div class="wrap col">
+  <div class="time">30 min</div>
+  <h2>Worked example: six elements, fifteen interfaces</h2>
+  <p>Elements: drone, hub (charging and loading), dispatch software, remote pilot station, the USS (the UTM service supplier that coordinates airspace with other operators) and the hospital site (landing station and staff). The flowchart shows the same interfaces as the chart; the runner builds the chart and ranks the interfaces.</p>
+  <pre class="mermaid" aria-label="Interfaces between the six elements">flowchart LR
+  H[Hospital site] -- request, priority --> D[Dispatch]
+  D -- ETA --> H
+  D -- operational intent --> U[USS]
+  U -- accept or reject, constraints --> D
+  D -- mission order --> B[Hub]
+  B -- availability --> D
+  D -- mission plan --> P[Pilot station]
+  P -- status --> D
+  P -- position reports --> U
+  P -- commands --> A[Drone]
+  A -- telemetry --> P
+  B -- battery, box --> A
+  A -- drone, log --> B
+  A -- box hand-over --> H
+  H -- pad clear, guidance --> A</pre>
+  <div class="runner" data-runner id="py-n2"><script type="text/plain">
+# N-squared chart and interface risk ranking for the drone network. Stdlib only.
+# Scores are TEACHING JUDGEMENTS (1 low .. 3 high), not measurements.
+# risk = complexity x novelty x criticality x organisations (1 same team, 2 other team, 3 other company)
+elems = ["Drone", "Hub", "Dispatch", "Pilot stn", "USS", "Hospital"]
+# (from, to, what flows, type, complexity, novelty, criticality, organisations, standard exists?)
+flows = [
+    ("Drone", "Pilot stn", "telemetry, health, video", "info", 2, 2, 3, 1, True),
+    ("Pilot stn", "Drone", "commands, route upload, abort", "info", 2, 2, 3, 1, True),
+    ("Drone", "Hub", "returned drone, used battery, flight log", "matter", 1, 1, 2, 1, False),
+    ("Hub", "Drone", "charged battery, loaded box", "energy", 2, 2, 2, 1, False),
+    ("Dispatch", "Hub", "mission order: drone, box, departure time", "info", 1, 2, 2, 1, False),
+    ("Hub", "Dispatch", "drone and battery availability", "info", 1, 2, 2, 1, False),
+    ("Dispatch", "Pilot stn", "mission plan and route", "info", 2, 2, 3, 1, False),
+    ("Pilot stn", "Dispatch", "mission status", "info", 1, 1, 2, 1, False),
+    ("Dispatch", "USS", "operational intent (planned volume, times)", "info", 2, 3, 2, 3, True),
+    ("USS", "Dispatch", "intent accepted or rejected, constraints", "info", 2, 3, 3, 3, True),
+    ("Pilot stn", "USS", "position reports for conformance", "info", 2, 3, 2, 3, True),
+    ("Hospital", "Dispatch", "delivery request with priority", "info", 2, 2, 2, 3, False),
+    ("Dispatch", "Hospital", "ETA and arrival notice", "info", 1, 2, 2, 3, False),
+    ("Drone", "Hospital", "box hand-over at the landing station", "mechanical", 3, 3, 3, 2, False),
+    ("Hospital", "Drone", "pad clear signal, landing guidance", "info", 2, 3, 3, 2, False),
+]
+
+def ranked(flows, use_standards=False):
+    rows = []
+    for f, t, what, typ, c, n, k, o, std in flows:
+        if use_standards and std: n = 1          # a published standard removes most of the novelty
+        rows.append((c * n * k * o, f, t, what))
+    return sorted(rows, key=lambda r: -r[0])     # stable: ties keep the list order
+
+cell = {(f, t): typ[0].upper() for f, t, _, typ, *_ in flows}
+print("N2 chart: row = producer, column = consumer (I info, E energy, M matter/mechanical)")
+print(" " * 10 + "".join(e[:8].ljust(9) for e in elems))
+for a in elems:
+    print(a[:9].ljust(10) + "".join(("■" if a == b else cell.get((a, b), ".")).ljust(9) for b in elems))
+
+print(f"\n{len(flows)} interfaces. Top 5 by risk score:")
+for r, f, t, what in ranked(flows)[:5]:
+    print(f"  {r:3d}  {f} -&gt; {t}: {what}")
+
+print("\nIf we adopt published standards where they exist (USS, pilot link):")
+for r, f, t, what in ranked(flows, use_standards=True)[:5]:
+    print(f"  {r:3d}  {f} -&gt; {t}: {what}")
+
+per = {e: sum(1 for f, t, *_ in flows if e in (f, t)) for e in elems}
+print("\ninterfaces per element:", per)
+
+# Try: the hospital agrees to run your landing station as your team (organisations 2 -&gt; 1). Which interface is now on top?
+# Or add ("Drone", "Public", "Remote ID broadcast", "info", 1, 2, 2, 3, True) and an element "Public".
+</script></div>
+  <p>The two scores of 54 are very different interfaces. <b>USS to Dispatch</b> is information, crosses a company boundary and is new to most teams, but a published standard exists. <b>Drone to Hospital</b>, the physical hand-over of the box, is custom, mechanical, safety-relevant and depends on another organisation's site. Tick "adopt published standards" in the figure: the USS interfaces drop to 18 or less, and the hospital hand-over is left alone at the top. That is your first architectural message this week: the riskiest interface is the one nobody has standardised for you.</p>
+  <div data-check><script type="application/json">{"q": "Dispatch has 8 interfaces, the most of any element. Is that a problem?", "a": "Not by itself: a coordinator is expected to talk to everyone. It means Dispatch is where integration effort, interface tests and version control concentrate, and where a change ripples furthest. Plan its integration first."}</script></div>
+  <div data-post><script type="application/json">{"title": "Fifteen interfaces, one that matters most", "format": "LinkedIn post", "hook": "I ranked the 15 interfaces in my drone network by risk. Adopting existing UTM standards cuts the airspace interfaces from 54 to 18; the custom box hand-over at the hospital stays on top.", "angle": "Standards are risk reduction you can buy.", "show": "The two top-5 lists side by side.", "ask": "Which interface in your system has no standard and should?", "why": "Shows quantified reasoning on a real case."}</script></div>
+</div></section>
+
+<section class="band" id="s-risk" data-t="Scoring interface risk"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>A score you can argue with</h2>
+  <p>The figure scores each interface as <b>complexity × novelty × criticality × organisations</b>, each 1 to 3. It is a teaching heuristic, like a simple FMEA risk number: the value is not the number, it is the conversation each factor forces.</p>
+  <table class="stack"><thead><tr><th>Factor</th><th>1</th><th>3</th><th>Question to ask</th></tr></thead><tbody>
+  <tr><td>Complexity</td><td>One message, one direction</td><td>Many messages, states, tolerances</td><td>How many ways can it be wrong?</td></tr>
+  <tr><td>Novelty</td><td>Used before, standard exists</td><td>New to us and to the industry</td><td>Who has done this before?</td></tr>
+  <tr><td>Criticality</td><td>Loss is an inconvenience</td><td>Loss can hurt someone or lose a sample</td><td>What happens if it fails silently?</td></tr>
+  <tr><td>Organisations</td><td>Same team</td><td>Another company</td><td>Who do I call at 2 a.m.?</td></tr>
+  </tbody></table>
+  <p>Multiplying is deliberate: an interface that is complex but familiar, inside one team, stays low; one that is high on every factor stands out. Its known weakness is the same as FMEA's risk number: different combinations give the same score (the two 54s), and the scale is ordinal, so 54 is not "three times as risky" as 18. Use it to choose where to write contracts, not to compare to a decimal place.</p>
+  <div data-check><script type="application/json">{"q": "Why is \"organisations\" a risk factor at all? The physics does not care who owns each side.", "a": "Because the failure modes of cross-organisation interfaces are mostly about information and change: assumptions not written down, changes made on one side without telling the other, slow fixes. The ICD and its change control exist mainly for these interfaces."}</script></div>
+  <div data-post><script type="application/json">{"title": "Why interface risk multiplies", "format": "LinkedIn post", "hook": "Complexity × novelty × criticality × organisations: a crude score, but it forced me to ask who I would call at 2 a.m. for each interface in my drone network.", "angle": "Heuristics are for conversations, not decimals.", "show": "The scoring table.", "ask": "What factors would you add?", "why": "Invites debate from practitioners."}</script></div>
+</div></section>
+
+<section class="band" id="s-own" data-t="Owners and boundaries"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>Every cross-boundary interface needs a named owner on each side</h2>
+  <p>NASA's handbook describes interface control documentation that captures interface information and approved changes, and an interface working group that connects the people responsible for the two sides. On a small programme you do not need a formal board, but you do need the same three things: a written definition, two named owners, and a rule that nothing changes without both signing.</p>
+  <p>Conway's law says organisations tend to build systems whose structure copies their communication structure. Read it both ways: the hospital hand-over is risky partly because the hospital's facilities team is outside your organisation. Options are to bring the station into your team (lower the organisations factor), standardise it (lower novelty), or simplify it (lower complexity). Each is an architecture decision; record the one you choose as an ADR.</p>
+  <div data-cards><script type="application/json">[{"title": "Conway's law (Wikipedia)", "note": "Origin and evidence for the mirroring of organisation and system structure.", "url": "https://en.wikipedia.org/wiki/Conway%27s_law"}]</script></div>
+  <div data-check><script type="application/json">{"q": "The hospital offers to let your team install and maintain the landing stations. Which factor changes, and what new risk appears?", "a": "Organisations drops from 2 to 1 for both hospital interfaces. New risks: your team now needs site access, maintenance staff and an agreement for power and space at each hospital, which become new interfaces with the facilities team."}</script></div>
+  <div data-post><script type="application/json">{"title": "Conway and the hospital landing pad", "format": "LinkedIn post", "hook": "The riskiest interface in my drone network is physical and crosses an organisational boundary: the box hand-over at the hospital. Conway's law explains why.", "angle": "Organisation design is architecture.", "show": "The three options to lower the risk.", "ask": "Have you moved an interface inside a team to reduce risk?", "why": "Links architecture and leadership."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>Check yourself</h2>
+  <div data-check><script type="application/json">{"q": "Name the five riskiest interfaces from the runner and the factor that dominates each.", "a": "USS to Dispatch (organisations and novelty), Drone to Hospital (everything high: custom, mechanical, safety-relevant), Dispatch to USS (organisations, novelty), Pilot station to USS (organisations, novelty), Hospital to Drone (novelty and criticality)."}</script></div>
+  <div data-check><script type="application/json">{"q": "A colleague says the N² chart and the week 9 DSM are the same thing. What do you answer?", "a": "Same matrix shape, different content and often a different convention. The N² records flows (what crosses), clockwise: row sends to column. The DSM recorded change dependency, and ours read the row as inputs. Write the convention on every chart."}</script></div>
+  <div data-post><script type="application/json">{"title": "Three questions to ask of every interface", "format": "LinkedIn post", "hook": "For each interface in my drone network I now ask: what crosses, who owns each side, and does a standard exist?", "angle": "A habit for integration leads.", "show": "The three questions.", "ask": "What is your first question about a new interface?", "why": "Short and reusable."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>AI lens: let the AI find interfaces, then count its mistakes</h2>
+  <p>Give an AI your week 12 ConOps and ask for every interface it implies. Before you look, write your own list (you have it: the N² chart). Then count interfaces it <b>missed</b> and interfaces it <b>invented</b> (not in the ConOps). Missed ones may be your gaps too; check each against the ConOps text before you add it.</p>
+  <div data-prompts><script type="application/json">[{"title": "Extract interfaces from a ConOps", "text": "Here is a concept of operations for a hospital drone delivery network. List every interface it implies between these elements: Drone, Hub, Dispatch, Pilot station, USS, Hospital site. For each give: from, to, what crosses, type (information, energy, matter, mechanical, human), and the sentence of the ConOps that implies it. Do not add interfaces the text does not support; list those separately as \"suggested\".\n\n[paste ConOps]"}]</script></div>
+  <div data-post><script type="application/json">{"title": "An AI read my ConOps and found interfaces I missed (or not)", "format": "LinkedIn post", "hook": "I compared an AI's list of interfaces from my ConOps with my own N² chart and counted what each of us missed.", "angle": "Measured AI assistance in architecture.", "show": "Counts: missed, invented, agreed.", "ask": "Would you trust an AI to build your interface list?", "why": "Fits the AI-native engineering theme."}</script></div>
+</div></section>
+

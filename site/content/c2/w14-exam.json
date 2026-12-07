@@ -1,0 +1,203 @@
+{
+ "id": "c2-w14-exam",
+ "title": "Week 14 exam: interfaces, N² charts and ICDs",
+ "minutes": 60,
+ "pass": 70,
+ "intro": "Ten items on interfaces: the N² convention, risk scoring, ICD contents, change control and testing an AI reviewer, plus a critique of an AI-drafted ICD and a design review with a late change.",
+ "items": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "arch"
+   ],
+   "stem": "In an N² chart using the clockwise convention, the cell at row Dispatch, column USS holds:",
+   "options": [
+    "What the USS sends to Dispatch",
+    "What Dispatch sends to the USS",
+    "How often both change together",
+    "Nothing; the cell is always empty"
+   ],
+   "answer": 1,
+   "why": "Outputs go along the row, inputs come down the column: row sends to column."
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "arch",
+    "cm"
+   ],
+   "stem": "Why did the hospital box hand-over stay at the top of the ranking after adopting standards?",
+   "options": [
+    "It has the most messages",
+    "No published standard covers it, so its novelty stays high, and it is mechanical, safety-relevant and crosses an organisation",
+    "It is the only energy interface",
+    "The USS standard does not apply in Europe"
+   ],
+   "answer": 1,
+   "why": "Standards lower novelty only where they exist; the custom physical hand-over keeps every factor high."
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "arch"
+   ],
+   "stem": "Which field definition is complete enough for an ICD?",
+   "options": [
+    "altitude: number",
+    "altitude: metres",
+    "altitude: float, metres, 0 to 500, above the WGS-84 ellipsoid, required",
+    "altitude: as reported by the autopilot"
+   ],
+   "answer": 2,
+   "why": "Type, unit, range, reference frame and whether it is required."
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "cm",
+    "arch"
+   ],
+   "stem": "The USS team changes the time field from seconds since boot to UTC, keeping the name 'time'. This is:",
+   "options": [
+    "Backward compatible, because the name is the same",
+    "A breaking change that needs both owners' approval, a version bump and a switch-over plan",
+    "Not an interface change",
+    "Only a documentation update"
+   ],
+   "answer": 1,
+   "why": "Same name, different meaning: old producers would send values that parse but are wrong."
+  },
+  {
+   "id": "q5",
+   "type": "multi",
+   "points": 2,
+   "skills": [
+    "arch",
+    "cm"
+   ],
+   "stem": "Which belong in an ICD? Select all that apply.",
+   "options": [
+    "Message fields with units and reference frames",
+    "Maximum latency and the consumer's action when it is exceeded",
+    "Error codes with producer and consumer actions",
+    "The internal class design of the consumer's software",
+    "A change log approved by both owners",
+    "Verification method and test ID for each item"
+   ],
+   "answers": [
+    0,
+    1,
+    2,
+    4,
+    5
+   ],
+   "why": "The ICD defines the boundary, not either side's internal design."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "points": 2,
+   "skills": [
+    "arch",
+    "risk"
+   ],
+   "stem": "An interface scores complexity 2, novelty 3, criticality 3, organisations 3. A published standard then sets novelty to 1. What is the new risk score?",
+   "answer": 18,
+   "tol": 0,
+   "unit": "",
+   "why": "2 × 1 × 3 × 3 = 18 (it was 54)."
+  },
+  {
+   "id": "q7",
+   "type": "order",
+   "points": 2,
+   "skills": [
+    "arch",
+    "aieval"
+   ],
+   "stem": "Put the steps for testing an AI ICD reviewer in order.",
+   "items": [
+    "Write the correct producer and consumer definitions",
+    "Plant known mismatches of different kinds in a copy",
+    "Run the AI reviewer with structured output",
+    "Count found, missed and false alarms",
+    "Decide how the reviewer will be used"
+   ],
+   "why": "Seeded defects first, so you know the right answer before you see the AI's."
+  },
+  {
+   "id": "q8",
+   "type": "open",
+   "points": 3,
+   "skills": [
+    "arch",
+    "lead"
+   ],
+   "stem": "In 100 to 160 words, tell the programme manager which interface will hurt most in integration, why, and what you propose.",
+   "rubric": [
+    "Names the interface and its score",
+    "Explains the dominant factors in plain words",
+    "Proposes a concrete action that lowers a named factor",
+    "States the cost or new risk of the action",
+    "Says what will be written down and who signs"
+   ],
+   "model": "The box hand-over at the hospital landing station. It scores 54, the highest with the USS reply, and unlike the USS interfaces no standard exists for it: it is custom, mechanical, safety-relevant (a wrong release loses a sample) and depends on the hospital's facilities team. I propose we design and maintain the station ourselves under a site agreement, which moves the hand-over inside our team, and that we fix the box and latch design early as an ADR. The cost is maintenance staff and a site agreement per hospital. ICD-01 will define dimensions, tolerances, latch states and the pad-clear and box-received signals; our vehicle lead and the hospital facilities lead sign it, and the contract test runs on the station bench before the first flight."
+  },
+  {
+   "id": "q9",
+   "type": "critique",
+   "points": 3,
+   "skills": [
+    "arch",
+    "aieval"
+   ],
+   "stem": "An AI drafted this ICD section. Find what is wrong, why it matters and how to fix it.",
+   "artifact": "ICD-03 Pilot station to USS, position report\nFields: time, lat, lon, altitude, speed\nRate: frequently\nErrors: handled appropriately\nChanges: either team may update this document\nVerification: both teams run their unit tests",
+   "flaws": [
+    "No units, types or reference frames (time base, altitude datum)",
+    "'Frequently' is not a rate; no maximum latency or late-message behaviour",
+    "'Handled appropriately' defines no error codes or actions",
+    "No change control: either side can change it alone",
+    "Unit tests on each side do not verify the interface; needs a contract or integration test",
+    "No owners, version or requirement trace"
+   ],
+   "model": "Give each field type, unit, range and reference (UTC time of measurement; altitude metres above WGS-84 ellipsoid). Rate 1 Hz, maximum latency stated, and what the USS does after N missed reports. Define error codes (malformed, out of range, timeout, version mismatch) with both sides' actions. Add a version, two named owners and a change log requiring both approvals. Verify with a contract test against the shared definition, and trace to the interface requirements."
+  },
+  {
+   "id": "q10",
+   "type": "board",
+   "points": 4,
+   "skills": [
+    "arch",
+    "lead",
+    "risk"
+   ],
+   "topic": "Design review: interfaces (Studio 14)",
+   "bring": "Your n2-wk14.csv, interface-risk-wk14.md and ICD-01.md.",
+   "stem": "Integration lead: Walk me through your riskiest interface and its ICD. Then tell me what happens on the first day it fails.",
+   "turns": 4,
+   "inject_at": 1,
+   "changes": [
+    "The hospital will not let your team maintain the landing stations; its own contractor will.",
+    "The USS provider announces a new major version of its interface in three months.",
+    "A battery supplier change raises the hub charger voltage.",
+    "Your AI reviewer found only 2 of 5 seeded mismatches."
+   ],
+   "rubric": [
+    "States the interface, owners and ICD content precisely",
+    "Traces the late change through the N² chart and ICDs",
+    "Rescores the affected interfaces with reasons",
+    "Proposes a response with its trade-off",
+    "Says what will be re-verified and who signs"
+   ]
+  }
+ ]
+}

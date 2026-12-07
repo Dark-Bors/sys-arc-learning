@@ -5,7 +5,8 @@
 (() => {
 const C = window.Course, { $, $$, esc, store, ai: AI } = C;
 const CBM = { 1: [1, 0], 2: [2, -2], 3: [3, -6] }; // [right, wrong] per certainty level (Gardner-Medwin)
-const typeName = { mcq: 'Multiple choice + certainty', multi: 'Select all that apply', numeric: 'Calculation', order: 'Put in order', estimate: 'Estimate', open: 'Open answer · AI-marked', critique: 'Critique the AI · AI-marked', viva: 'Oral exam · AI examiner' };
+const typeName = { mcq: 'Multiple choice + certainty', multi: 'Select all that apply', numeric: 'Calculation', order: 'Put in order', estimate: 'Estimate', open: 'Open answer · AI-marked', critique: 'Critique the AI · AI-marked', viva: 'Oral exam · AI examiner', board: 'Design review · AI chief engineer' };
+const oral = it => it.type === 'viva' || it.type === 'board';
 
 C.exam = (root, X, f, crumb) => {
   const key = 'exam:' + X.id;
@@ -41,14 +42,14 @@ C.exam = (root, X, f, crumb) => {
       body = `<div class="ord" data-ord="${it.id}">${ord.map((j, k) => `<div><b>${k + 1}</b><span>${esc(it.items[j])}</span>${done ? '' : `<button data-up="${k}" aria-label="Move up">↑</button><button data-dn="${k}" aria-label="Move down">↓</button>`}</div>`).join('')}</div>`;
     } else if (it.type === 'open' || it.type === 'critique') {
       body = (it.artifact ? `<div class="artifact">${esc(it.artifact)}</div>` : '') + `<textarea data-txt="${it.id}" ${done ? 'disabled' : ''} placeholder="${it.type === 'critique' ? 'List each flaw: what is wrong, why it matters, how you would check or fix it.' : 'Your answer…'}">${esc(a.text || '')}</textarea>`;
-    } else if (it.type === 'viva') {
+    } else if (oral(it)) {
       const v = st.viva[it.id] || { turns: [] };
       body = `<div class="viva" id="viva-${it.id}">${[{ r: 'a', t: it.stem }].concat(v.turns).map(t => `<div class="msg ${t.r}">${esc(t.t)}</div>`).join('')}</div>
         ${done || v.final ? '' : `<form class="row" data-viva="${it.id}" style="margin-top:8px"><textarea style="flex:1;min-height:70px" aria-label="Your spoken-style answer" placeholder="Answer as you would out loud…"></textarea><button class="pri need-ai">Answer</button></form><div class="ai-off" style="font-size:14px;color:var(--mute)">The oral exam needs the Claude view of this course; without it this item is left out of your total.</div>`}`;
     }
     let res = '';
     if (done && m) res = `<div class="result ${m.f >= .6 ? 'good' : 'bad'}"><b>${fmt(m.f * (it.points || 1))} / ${it.points || 1}</b> ${esc(m.note || '')}${it.why ? '\n\n' + esc(it.why) : ''}${it.model ? '\n\nModel answer: ' + esc(it.model) : ''}</div>`;
-    return `<div class="item" id="it-${it.id}"><div class="ih"><b>${i + 1} · ${typeName[it.type]}</b><span class="tag">${it.points || 1} pt</span></div><div class="stem">${it.type === 'viva' ? esc(it.topic) : esc(it.stem)}</div>${body}${res}</div>`;
+    return `<div class="item${it.type === 'board' ? ' board' : ''}" id="it-${it.id}"><div class="ih"><b>${i + 1} · ${typeName[it.type]}</b><span class="tag">${it.points || 1} pt</span></div><div class="stem">${oral(it) ? esc(it.topic) : esc(it.stem)}</div>${it.bring ? `<p style="font-size:15px"><b>Bring:</b> ${esc(it.bring)}</p>` : ''}${body}${res}</div>`;
   }
 
   function render() {
@@ -88,13 +89,20 @@ C.exam = (root, X, f, crumb) => {
     const last = box.lastElementChild, n = v.turns.filter(t => t.r === 'u').length;
     const transcript = [{ r: 'a', t: it.stem }, ...v.turns].map(t => (t.r === 'a' ? 'Examiner: ' : 'Candidate: ') + t.t).join('\n');
     try {
-      if (n < (it.turns || 3)) {
+      if (it.type === 'board' && n === (it.inject_at || 1) && it.changes?.length) {
+        v.change = v.change || it.changes[Math.floor(Math.random() * it.changes.length)];
+        const q = `Late change, effective now: ${v.change} What breaks first in your design, what do you change, and what do you re-verify?`;
+        last.textContent = q; v.turns.push({ r: 'a', t: q });
+      } else if (it.type === 'board' && n < (it.turns || 4)) {
+        const q = await AI.ask(`${AI.LEARNER}\nYou chair a design review board (PDR/CDR) as a demanding chief engineer. Fair, never rude, never satisfied by hand-waving. Topic: ${it.topic}. ${v.change ? 'You injected this late requirement change: ' + v.change + '. ' : ''}What a strong answer shows: ${it.rubric.join('; ')}.\nTranscript so far:\n${transcript}\n\nAsk ONE short, pointed question (one or two sentences) that attacks the weakest claim in the last answer: ask for the number, the margin, the evidence, the interface that breaks, or the test that proves it. Do not teach, do not praise, do not give answers.`);
+        last.textContent = q; v.turns.push({ r: 'a', t: q });
+      } else if (it.type !== 'board' && n < (it.turns || 3)) {
         const q = await AI.ask(`${AI.LEARNER}\nYou are a strict oral examiner for a master's-level systems architecture course. Topic: ${it.topic}. What a strong answer covers: ${it.rubric.join('; ')}.\nTranscript so far:\n${transcript}\n\nAsk ONE short follow-up question that probes the weakest or vaguest part of the last answer, or pushes one level deeper ("what would break this?"). Do not teach, do not give the answer, do not praise. One or two sentences.`);
         last.textContent = q; v.turns.push({ r: 'a', t: q });
       } else {
-        const r = await AI.json(`${AI.LEARNER}\nYou are a strict oral examiner. Topic: ${it.topic}. Rubric points: ${JSON.stringify(it.rubric)}.\nTranscript:\n${transcript}\n\nMark the candidate. Return {"score": number from 0 to 1, "met": [rubric points clearly demonstrated], "missed": [rubric points missing or wrong], "feedback": "under 80 words, specific"}. Be strict: vague or hand-waving answers earn little.`);
+        const r = await AI.json(`${AI.LEARNER}\nYou are a strict ${it.type === 'board' ? 'design review board chair' : 'oral examiner'}. Topic: ${it.topic}.${v.change ? ' Late change injected: ' + v.change + '.' : ''} Rubric points: ${JSON.stringify(it.rubric)}.\nTranscript:\n${transcript}\n\nMark the candidate. Return {"score": number from 0 to 1, "met": [rubric points clearly demonstrated], "missed": [rubric points missing or wrong], "feedback": "under 80 words, specific"}. Be strict: vague or hand-waving answers earn little.`);
         v.final = { f: Math.max(0, Math.min(1, +r.score || 0)), note: `Met: ${(r.met || []).join('; ') || 'none'}. Missed: ${(r.missed || []).join('; ') || 'none'}. ${r.feedback || ''}` };
-        last.textContent = 'Thank you, that is the end of the oral. Your mark appears when you submit the exam.'; v.turns.push({ r: 'a', t: last.textContent });
+        last.textContent = it.type === 'board' ? 'That closes the review. The board\'s verdict appears when you submit the exam.' : 'Thank you, that is the end of the oral. Your mark appears when you submit the exam.'; v.turns.push({ r: 'a', t: last.textContent });
         $(`[data-viva="${id}"]`)?.remove();
       }
       st.viva[id] = v; save();
@@ -117,7 +125,7 @@ C.exam = (root, X, f, crumb) => {
     if (it.type === 'numeric') { const v = parseFloat(String(a.v || '').replace(',', '.')); if (isNaN(v)) return { f: 0, note: 'No number given.' }; const tol = it.tol_pct != null ? Math.abs(it.answer) * it.tol_pct / 100 : (it.tol ?? 0); const ok = Math.abs(v - it.answer) <= tol, near = Math.abs(v - it.answer) <= 3 * tol; return { f: ok ? 1 : near ? .5 : 0, note: `Expected ${it.answer} ${it.unit || ''} (±${fmt(tol)}). You gave ${v}.` } }
     if (it.type === 'estimate') { const v = parseFloat(String(a.v || '').replace(',', '.')); if (!(v > 0)) return { f: 0, note: 'No estimate given.' }; const r = Math.max(v / it.answer, it.answer / v), k = it.factor || 2; return { f: r <= k ? 1 : r <= k * k ? .5 : 0, note: `Reference ${it.answer} ${it.unit || ''}; you were off by ×${fmt(r)} (full marks within ×${k}).` } }
     if (it.type === 'order') { const o = a.ord || []; let ok = 0; for (let k = 0; k < o.length - 1; k++) if (o[k + 1] === o[k] + 1) ok++; const f = o.every((v, k) => v === k) ? 1 : ok / (o.length - 1) * .8; return { f, note: `Correct order: ${it.items.join(' → ')}.` } }
-    if (it.type === 'viva') { const v = st.viva[it.id]?.final; return v ? v : { f: null, note: 'Oral not completed: left out of the total.', skip: true } }
+    if (oral(it)) { const v = st.viva[it.id]?.final; return v ? v : { f: null, note: 'Oral not completed: left out of the total.', skip: true } }
     // open / critique: AI marking with a strict rubric
     const text = (a.text || '').trim();
     if (text.length < 20) return { f: 0, note: 'No real answer given.' };

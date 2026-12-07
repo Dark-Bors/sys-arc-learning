@@ -236,3 +236,5 @@ section.off{display:none}
 .checkin .cklab{display:block;margin:10px 0;font-weight:500}.checkin textarea{width:100%;margin-top:4px}
 .ckfb .ok{color:var(--ok)}.mute{color:var(--mute)}
 .nowsub{font-weight:600;margin:0 0 8px}
+pre.mermaid{position:relative;background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:14px;padding-top:40px;text-align:center;overflow-x:auto;font-size:14px}pre.mermaid svg{max-width:none}pre.mermaid .mmzoom{position:absolute;top:6px;right:6px;font-size:13px;padding:4px 10px}.mmover{position:fixed;inset:0;z-index:1000;background:rgba(10,12,14,.88);overflow:auto;padding:56px 24px 24px;text-align:center}.mmover svg{background:var(--paper);border-radius:10px;padding:10px}.mmover .mmclose{position:fixed;top:12px;right:16px}pre.mermaid.mmfail{text-align:left;white-space:pre-wrap;font-family:"JetBrains Mono",monospace}
+.item.board .stem::before{content:"Design review board · ";color:var(--warn);font-weight:600}

@@ -1,0 +1,155 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 1 of 4 · Lesson · 2.5 h</div>
+    <h1>More drones can make deliveries slower</h1>
+    <p class="lede">A drone network is not the sum of its drones. Delivery time, safety and public acceptance are emergent: they come from how the parts interact over time. This lesson gives you the tools to see those interactions before they surprise you: boundaries, feedback loops, delays and leverage points.</p>
+    <div class="meta"><span><b>Prereq</b> F0 (your SimPy fleet model)</span><span><b>Deliverable</b> a first causal loop diagram of the network, with named loops</span></div>
+    <ol class="obj">
+      <li>Explain emergence and say which drone-network properties are emergent.</li>
+      <li>Draw a causal loop diagram with correct link polarities and loop types.</li>
+      <li>Predict how a delay turns a balancing loop into oscillation.</li>
+      <li>Place an intervention on Meadows' list of leverage points.</li>
+    </ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="loops"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-hook" data-t="Hook"><div class="wrap col">
+  <div class="time">5 min</div>
+  <h2>The fleet grew, and the service got worse</h2>
+  <p>Play with the figure above before reading on. With the default settings, the operator adds a drone every four months. Hospitals join because deliveries are fast. More hospitals bring more requests, so queues build and deliveries slow down. Hospitals notice a couple of months later and stop joining. Meanwhile the community notices more flights and pushes for restricted hours, which squeezes the same demand into fewer hours.</p>
+  <p>No single part failed. Every drone met its specification. The bad behaviour is a property of the <b>structure</b>: who influences whom, and how late.</p>
+  <div data-post><script type="application/json">{"title": "More drones, slower deliveries: a feedback story", "format": "LinkedIn post", "hook": "In a simple model of a hospital drone network, adding drones on a fixed schedule still produced months of slow deliveries. No part failed; the structure did.", "angle": "Emergent behaviour comes from feedback and delay, not from component quality, so component specs alone cannot guarantee service.", "show": "A screenshot of the 36-month curves from your own run of the model, labelled SIMULATED.", "ask": "Where have you seen a system get worse because it succeeded?", "why": "A counter-intuitive result with a picture; engineers and operators both recognise it."}</script></div>
+</div></section>
+
+<section class="band" id="s-emerge" data-t="Emergence"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>Emergence: properties that belong to the whole</h2>
+  <p>An emergent property exists only when the parts are put together and interact. No drone has a "delivery time to Hospital 3"; the network does. No component has "public acceptance"; the operation does. Systems engineering cares about emergence for a practical reason: <b>you cannot verify an emergent property by testing parts</b>. You need an integrated test, a model of the interactions, or field data.</p>
+  <table class="stack"><thead><tr><th>Property of the network</th><th>Emergent?</th><th>Why</th></tr></thead><tbody>
+    <tr><td>Battery capacity of one drone</td><td>No</td><td>A property of a part, testable on the bench</td></tr>
+    <tr><td>95th-percentile delivery time</td><td>Yes</td><td>Comes from demand, fleet, queueing and routing together (your F0 model)</td></tr>
+    <tr><td>Safety: risk to people on the ground</td><td>Yes</td><td>Depends on vehicle, route, population, operations and procedures together</td></tr>
+    <tr><td>Community acceptance</td><td>Yes</td><td>Comes from flight frequency, noise, routes and how the operator responds to complaints</td></tr>
+  </tbody></table>
+  <div class="why"><b>Your V&amp;V instinct is right.</b> In medtech you already know that "every subsystem passed" does not mean "the system is safe". Emergence is the formal name for that gap, and the reason integration testing exists.</div>
+  <div data-post><script type="application/json">{"title": "You can't bench-test an emergent property", "format": "LinkedIn post", "hook": "Delivery time, safety and public acceptance of a drone network belong to no single component. None of them can be verified on a bench.", "angle": "Emergence is why integration and system-level evidence exist; a V&V engineer's intuition, named.", "show": "A four-row table: property, emergent or not, and why.", "ask": "Which emergent property in your field is hardest to verify before launch?", "why": "Bridges hardware V&V and systems thinking, a rare angle with broad reach."}</script></div>
+</div></section>
+
+<section class="band" id="s-boundary" data-t="Boundaries"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>Where you draw the boundary decides what you can fix</h2>
+  <p>A boundary separates what you design (the system), what affects it but you cannot change (the environment), and what you ignore. Draw it too tight and the cause of your problem sits outside, invisible. Draw it too wide and you cannot finish.</p>
+  <ul>
+    <li><b>Inside:</b> drones, hubs, dispatch software, operating procedures, the fleet-sizing policy.</li>
+    <li><b>Environment (influences you, you influence it a little):</b> hospital demand, community tolerance of noise, regulators, weather, airspace.</li>
+    <li><b>Outside (ignored on purpose):</b> national healthcare budgets, drone manufacturing supply chains, for now.</li>
+  </ul>
+  <p>The hook's problem crosses the boundary twice: demand (hospital adoption) and restrictions (community complaints) are in the environment, but your design choices drive them. That is why a good boundary for the drone network includes <b>how hospitals and the community respond</b>, even though you do not control them.</p>
+  <div data-post><script type="application/json">{"title": "The bug was outside the system boundary", "format": "LinkedIn post", "hook": "When I drew the boundary of a drone delivery network around the drones and hubs, the cause of slow deliveries was outside it: hospital adoption and community noise complaints.", "angle": "Boundaries are a design decision; the environment must include whoever responds to your system.", "show": "An inside / environment / outside table for the network.", "ask": "How do you decide where your system boundary ends?", "why": "Concrete, transferable to any product team."}</script></div>
+</div></section>
+
+<section class="band" id="s-loops" data-t="Feedback loops"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>Causal loop diagrams: links, polarity, loops</h2>
+  <p>A causal loop diagram (CLD) shows variables and the causal links between them. Each link has a polarity:</p>
+  <ul>
+    <li><b>+ (same direction):</b> if A rises, B rises above what it would have been. Hospitals using the service <b>+</b> requests per hour.</li>
+    <li><b>− (opposite direction):</b> if A rises, B falls below what it would have been. Delivery time <b>−</b> attractiveness to hospitals.</li>
+  </ul>
+  <p>Follow a closed loop and count the minus signs. <b>Even (including zero): reinforcing loop (R)</b>, which amplifies change in either direction. <b>Odd: balancing loop (B)</b>, which pulls the system toward a limit or goal.</p>
+<pre class="mermaid" aria-label="Causal loop diagram of the drone network with one reinforcing and two balancing loops">flowchart TD
+  A[Hospitals using the service] -->|+| D[Requests per hour]
+  D -->|+| U[Fleet utilisation]
+  U -->|+| T[Delivery time]
+  T -->|−| X[Attractiveness to hospitals]
+  X -->|+| A
+  A -->|+| WOM[Word of mouth]
+  WOM -->|+| A
+  D -->|+| FL[Flights per day]
+  FL -->|+| N[Noise complaints]
+  N -->|+| R[Operating-hour restrictions]
+  R -->|+| U</pre>
+  <ul>
+    <li><b>R1 Word of mouth:</b> hospitals → word of mouth → hospitals. No minus signs: reinforcing.</li>
+    <li><b>B1 Congestion:</b> hospitals → requests → utilisation → delivery time → (−) attractiveness → hospitals. One minus: balancing.</li>
+    <li><b>B2 Noise:</b> requests → flights → complaints → restrictions → utilisation → delivery time → (−) attractiveness → hospitals → requests. One minus: balancing.</li>
+  </ul>
+  <p>Rules that keep a CLD honest: name variables as nouns that can go up or down ("delivery time", not "slow delivery"); give every link a polarity; name every loop; and mark important delays with a double bar on the link (here: hospitals perceive delivery time late, restrictions arrive late).</p>
+  <div class="why"><b>Why an architect cares.</b> Requirements are usually written per component. Loops show you which requirements interact: a fleet-size requirement is meaningless without the demand loop that will consume it.</div>
+  <div data-cards><script type="application/json">[
+    {"title": "LOOPY by Nicky Case", "note": "Free browser tool: draw a loop, press play, watch it run. Good for 10-minute experiments.", "url": "https://ncase.me/loopy/"},
+    {"title": "SEBoK: Concepts of Systems Thinking", "note": "Systems Engineering Body of Knowledge · emergence, boundaries, feedback", "url": "https://sebokwiki.org/wiki/Concepts_of_Systems_Thinking"}]</script></div>
+  <div data-post><script type="application/json">{"title": "Count the minus signs", "format": "LinkedIn post", "hook": "One rule decides whether a feedback loop amplifies or stabilises: count the negative links. I applied it to a hospital drone network and found one reinforcing and two balancing loops.", "angle": "A tiny rule that makes causal loop diagrams checkable rather than decorative.", "show": "Your causal loop diagram with the three loops named.", "ask": "Do your design reviews look at feedback loops, or only at block diagrams?", "why": "Teachable in one picture; invites systems people to add their own rules."}</script></div>
+</div></section>
+
+<section class="band" id="s-delay" data-t="Delays"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>Delays turn correction into oscillation</h2>
+  <p>A balancing loop with a long delay overshoots. Hospitals keep joining while deliveries are already slow, because they are reacting to last quarter's performance. When they finally react, the operator has added drones, so the next quarter is fast again, and the cycle repeats.</p>
+  <p>Try it: in the figure, set "hospitals notice delivery times after" to 1 month, then 6 months, with the other sliders unchanged. With a 1-month delay the worst month is about 89 minutes and month 36 ends at 16 minutes. With a 6-month delay the model hits its 120-minute cap within six months and ends at 63 minutes. The structure is the same; only the delay changed.</p>
+  <div class="why"><b>The same shape as a control loop.</b> A balancing loop is negative feedback. Add transport delay and you lose phase margin; push the gain (how strongly hospitals react) and it rings. You already know this from firmware control loops; it applies to organisations and markets too.</div>
+  <div data-post><script type="application/json">{"title": "Phase margin, for markets", "format": "Article", "hook": "A hardware engineer's view of a drone delivery network: the same delay that destabilises a control loop makes hospital adoption overshoot and oscillate.", "angle": "Control theory intuition transfers to socio-technical systems: delay plus gain equals oscillation.", "show": "Two runs of the model with 1-month and 6-month perception delays, side by side.", "ask": "Which delays in your organisation make decisions oscillate?", "why": "A fresh cross-domain analogy; strong for an article with two figures."}</script></div>
+</div></section>
+
+<section class="band" id="s-example" data-t="Worked example"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>Worked example: why "just add drones" does not settle it</h2>
+  <p>Use the figure with three settings and record the numbers. These are the values the model gives (SIMULATED):</p>
+  <table class="stack"><thead><tr><th>Policy</th><th>Hospitals at month 36</th><th>Delivery time at 36</th><th>Worst month</th></tr></thead><tbody>
+    <tr><td>No new drones (fleet stays 3)</td><td>4.9</td><td>35 min</td><td>48 min (month 4), then stuck at 35</td></tr>
+    <tr><td>One drone every 4 months, low noise sensitivity</td><td>13.2</td><td>19 min</td><td>115 min (month 14)</td></tr>
+    <tr><td>One drone per month, no noise sensitivity</td><td>20 (all)</td><td>13 min</td><td>14 min</td></tr>
+  </tbody></table>
+  <p>Read it as a systems architect:</p>
+  <ol>
+    <li><b>No growth:</b> B1 dominates at once. The network stalls at about 5 hospitals. The fleet requirement was met; the service was not.</li>
+    <li><b>Slow growth:</b> R1 and B1 take turns. The fleet always lags adoption, so the service oscillates. Noise restrictions (B2) cut operating hours to about two thirds by month 36, which makes each congestion episode worse.</li>
+    <li><b>Fast growth:</b> capacity leads demand, B1 never bites, and R1 runs until every hospital has joined. The limit becomes the market size, which is a much better problem to have.</li>
+  </ol>
+  <p>The architectural lesson: <b>fleet size is a policy, not a number</b>. A requirement like "the operator shall add capacity before utilisation exceeds 0.7" addresses the loop; "the fleet shall have 10 drones" does not.</p>
+  <div data-post><script type="application/json">{"title": "Fleet size is a policy, not a number", "format": "LinkedIn post", "hook": "Three fleet policies in my drone network model gave 5, 13 and 20 hospitals served after three years. The difference was not the number of drones but when they arrived.", "angle": "Requirements that address feedback loops (add capacity before utilisation hits 0.7) beat static ones (10 drones).", "show": "The three-row results table, labelled SIMULATED.", "ask": "Do you write requirements as numbers or as policies?", "why": "A crisp takeaway with numbers; the policy-vs-number framing is shareable."}</script></div>
+</div></section>
+
+<section class="band" id="s-leverage" data-t="Leverage points"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>Where to intervene: Meadows' leverage points</h2>
+  <p>Donella Meadows ranked places to intervene in a system from weak to strong. Most engineering effort goes into the weakest kind: parameters. Mapped onto the drone network (a selection, from weaker to stronger):</p>
+  <table class="stack"><thead><tr><th>Leverage point</th><th>Drone-network example</th></tr></thead><tbody>
+    <tr><td>Constants and parameters</td><td>Cruise speed, battery swap time, number of drones</td></tr>
+    <tr><td>Length of delays</td><td>Publish delivery-time data to hospitals weekly instead of quarterly</td></tr>
+    <tr><td>Strength of balancing loops</td><td>A rule that triggers fleet growth at 70 % utilisation</td></tr>
+    <tr><td>Information flows</td><td>Show the community a live flight-noise dashboard and route changes</td></tr>
+    <tr><td>Rules of the system</td><td>Routes that avoid schools at set hours, agreed with the community</td></tr>
+    <tr><td>Goals of the system</td><td>"Urgent blood in 20 minutes" instead of "maximum deliveries per drone"</td></tr>
+  </tbody></table>
+  <p>Read the essay itself; it is short and free. Note that she warns people often push leverage points in the wrong direction.</p>
+  <div data-cards><script type="application/json">[
+    {"title": "Donella Meadows: Leverage Points, Places to Intervene in a System", "note": "The Donella Meadows Project · free essay, about 40 minutes", "url": "https://donellameadows.org/archives/leverage-points-places-to-intervene-in-a-system/"},
+    {"title": "Fixes that Fail: Why Faster is Slower", "note": "The Systems Thinker · the archetype behind 'just add drones'", "url": "https://thesystemsthinker.com/fixes-that-fail-why-faster-is-slower/"},
+    {"title": "MIT OCW 15.871 Introduction to System Dynamics", "note": "Free course materials · for going deeper later", "url": "https://ocw.mit.edu/courses/15-871-introduction-to-system-dynamics-fall-2013/"}]</script></div>
+  <div data-post><script type="application/json">{"title": "We keep tuning parameters", "format": "LinkedIn post", "hook": "I mapped Meadows' leverage points onto a drone delivery network. Almost every fix I had in mind was a parameter, the weakest kind of intervention.", "angle": "Engineers default to parameters; information flows, rules and goals move the system more.", "show": "Your leverage-point table for the network.", "ask": "What is the highest leverage point you have ever changed in a product?", "why": "Meadows has a large following; the engineering application is uncommon."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Check yourself</h2>
+  <div data-check id="w4s1c1"><script type="application/json">{"q": "A loop has links +, −, −, +. Reinforcing or balancing, and why?", "a": "Reinforcing. Two minus signs is an even number, so a change goes round the loop and comes back in the same direction."}</script></div>
+  <div data-check id="w4s1c2"><script type="application/json">{"q": "Why can you not verify 'urgent deliveries under 20 minutes at the 95th percentile' by testing drones one by one?", "a": "It is emergent: it depends on demand, fleet size, queueing and routing together. You need a system model (like the F0 simulation), an integrated test, or field data."}</script></div>
+  <div data-check id="w4s1c3"><script type="application/json">{"q": "Hospitals react to delivery times 6 months late. Name one change at a higher leverage point than 'buy more drones'.", "a": "Shorten the delay: publish delivery-time data weekly. Or strengthen the balancing loop with a rule: add capacity when utilisation passes 70 %. Both act on structure rather than a parameter."}</script></div>
+  <div data-post><script type="application/json">{"title": "Three questions to test a causal loop diagram", "format": "LinkedIn post", "hook": "Three questions I now ask of any causal loop diagram, after drawing my first one for a drone network.", "angle": "CLD quality is checkable: polarity, emergence, leverage.", "show": "The three questions with your own short answers.", "ask": "What would you add as a fourth question?", "why": "A checklist format that people save and share."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>AI lens: Claude as a critic of your loops</h2>
+  <p>This module uses AI as a concept generator and critic. Here it plays critic: give it your diagram and ask what is missing. LLMs are good at proposing plausible variables and loops; they are bad at knowing which ones matter. So <b>you</b> decide, and you check each suggestion against two tests: is the causal link real (could you name evidence?), and does it close a loop that changes behaviour?</p>
+  <div data-prompts><script type="application/json">[
+    {"title": "Find the missing loops", "text": "Here is my causal loop diagram of a hospital drone delivery network, in Mermaid (below). Act as a system dynamics reviewer. 1) Check every link polarity and every loop label; list any errors. 2) Propose at most 3 missing loops that would change the network's behaviour over 3 years, each with its variables, polarities, type (R or B) and the evidence I would need to believe it. Do not redraw the whole diagram.\n\n[paste your Mermaid CLD]"},
+    {"title": "Challenge my boundary", "text": "My system boundary for a hospital drone delivery network is: inside = drones, hubs, dispatch software, procedures, fleet policy; environment = hospital demand, community, regulators, weather, airspace. Which important feedback crosses this boundary that I have not modelled? Give two, with one sentence each on why it matters."}]</script></div>
+  <p><b>Verify:</b> for every loop you accept from the AI, write one line of evidence or label it as an assumption in your diagram notes.</p>
+  <div data-post><script type="application/json">{"title": "AI as a reviewer of causal loop diagrams", "format": "LinkedIn post", "hook": "I asked an AI to review my causal loop diagram of a drone network. Some suggestions were useful, some were plausible but irrelevant. The filter was one question: does it change behaviour?", "angle": "AI widens the search; the architect owns relevance and evidence.", "show": "One accepted and one rejected AI suggestion, with your reason.", "ask": "How do you filter AI suggestions in design reviews?", "why": "Grounded AI-use story without hype; matches your O-1 theme of verified AI use."}</script></div>
+</div></section>

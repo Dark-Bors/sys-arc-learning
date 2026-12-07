@@ -1,0 +1,199 @@
+{
+ "id": "c1-w08-exam",
+ "title": "Week 8 exam: concept generation and selection",
+ "minutes": 60,
+ "pass": 70,
+ "intro": "Ten items on generating and selecting concepts: multiple choice, a weighted-score calculation, an ordering task, an open answer, a critique of an AI concept list, and a design review with a late change.",
+ "items": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "arch"
+   ],
+   "stem": "In a morphological matrix, a concept is:",
+   "options": [
+    "One row of the matrix",
+    "One option chosen for every row",
+    "The option used most often",
+    "The matrix with feasibility rules"
+   ],
+   "answer": 1,
+   "why": "Rows are dimensions (decisions); a concept picks one option per row."
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "decide"
+   ],
+   "stem": "In a Pugh matrix, the datum is:",
+   "options": [
+    "The concept with the highest score",
+    "The reference concept every other concept is compared against",
+    "The most important criterion",
+    "The average of all concepts"
+   ],
+   "answer": 1,
+   "why": "Ratings are +, 0, − relative to the datum; choose a strong one."
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "aieval"
+   ],
+   "stem": "You ask an AI for 20 concepts and 16 use 'hub-and-spoke'. The best first response is:",
+   "options": [
+    "Accept it: hubs must be best",
+    "Treat it as a coverage problem and regenerate with a coverage constraint",
+    "Delete the AI's list and start again by hand",
+    "Ask the AI which concept is best"
+   ],
+   "answer": 1,
+   "why": "Over-representation of common options is a generator bias, not evidence. Force coverage, then judge."
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "decide"
+   ],
+   "stem": "Weighted scores rank B first, but moving 0.15 of weight from delivery time to ground risk puts B last. What should you report?",
+   "options": [
+    "B wins",
+    "The result is useless",
+    "Which concept wins under which value judgement, and ask stakeholders to make that judgement",
+    "Average the two rankings"
+   ],
+   "answer": 2,
+   "why": "Weight sensitivity is the finding; it tells stakeholders what they must decide."
+  },
+  {
+   "id": "q5",
+   "type": "multi",
+   "points": 2,
+   "skills": [
+    "arch",
+    "aieval"
+   ],
+   "stem": "Which are typical blind spots of a morphological matrix generator? Select all that apply.",
+   "options": [
+    "Options nobody wrote in the matrix",
+    "A different operand (move the test, not the sample)",
+    "Combinations of options already in the matrix",
+    "Non-drone alternatives for some routes",
+    "Who owns the aircraft (a missing row)"
+   ],
+   "answers": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "why": "The generator only combines what is in the matrix; it covers combinations well and misses new rows, options and operands."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "points": 2,
+   "skills": [
+    "decide",
+    "data"
+   ],
+   "stem": "Weights: delivery time 0.4, cost 0.3, ground risk 0.3. Concept scores (1–5): 4, 2, 5. What is the weighted score? (2 decimals)",
+   "answer": 3.7,
+   "tol": 0.01,
+   "unit": "",
+   "why": "0.4 × 4 + 0.3 × 2 + 0.3 × 5 = 1.6 + 0.6 + 1.5 = 3.7."
+  },
+  {
+   "id": "q7",
+   "type": "order",
+   "points": 2,
+   "skills": [
+    "arch",
+    "decide"
+   ],
+   "stem": "Put the concept funnel in order.",
+   "items": [
+    "Build the morphological matrix from your decisions",
+    "Generate many concepts (divergent)",
+    "Write pruning rules",
+    "Prune for feasibility and must-haves",
+    "Screen survivors against a datum and improve them",
+    "Score finalists with weights and test sensitivity"
+   ],
+   "why": "Diverge first, then converge with rules written before use."
+  },
+  {
+   "id": "q8",
+   "type": "open",
+   "points": 3,
+   "skills": [
+    "decide",
+    "lead"
+   ],
+   "stem": "In 100–160 words, tell the CTO which three concepts go to the C2 trade study and what value judgement decides between them.",
+   "rubric": [
+    "Names three concepts precisely (one option per key decision)",
+    "Explains how they were pruned with rules, not preference",
+    "States the value judgement that decides the winner (for example speed vs ground risk)",
+    "Labels scores as judgement and names the trade study that will replace them",
+    "Plain language"
+   ],
+   "model": "Three concepts go forward: hybrid VTOL with tether from hubs, fixed-wing with parachute from hubs, and multirotor with tether from hubs. We started from twenty generated concepts and removed seventeen using rules written in advance: physics (a fixed-wing cannot hover), regulation-based assumptions (one pilot for many drones needs detect-and-avoid) and hospital must-haves (no roof equipment). Between the three, the winner depends on one judgement: if speed matters most, the fixed-wing concept leads; if ground risk matters most, the multirotor with tether leads. Our scores are engineering judgement. The C2 trade study will replace them with simulated delivery times, cost per delivery and a ground-risk assessment. We also noted options outside the matrix, such as point-of-care testing at clinics, which we will discuss with the lab."
+  },
+  {
+   "id": "q9",
+   "type": "critique",
+   "points": 3,
+   "skills": [
+    "aieval",
+    "arch"
+   ],
+   "stem": "An AI produced this concept list and recommendation. Find what is wrong, why it matters and how to fix it.",
+   "artifact": "20 concepts generated. Top pick: #3 fixed-wing + tether + hubs (best speed and precision).\nCoverage: multirotor 14, hybrid 4, fixed-wing 2.\nAll 20 concepts are feasible.\nWeighted score of #3: 4.8 (weights chosen by AI).\nNo other dimensions are needed.",
+   "flaws": [
+    "Fixed-wing with tether is infeasible (no hover), yet it is the top pick",
+    "'All 20 feasible' was not checked against the rules",
+    "Coverage is heavily skewed to multirotor",
+    "Weights were set by the AI, not by stakeholders, and there is no sensitivity check",
+    "Claims no other dimensions are needed without evidence"
+   ],
+   "model": "1) #3 is infeasible: a fixed-wing aircraft cannot hold a tether hover. 2) The feasibility claim is unchecked; apply your rules yourself. 3) Coverage is skewed (14 multirotor), so regenerate with a coverage constraint. 4) Weights belong to stakeholders; the AI's weights and its 4.8 score are meaningless without a sensitivity test. 5) 'No other dimensions' is an assertion; ask specifically for missing rows and check operand and ownership alternatives."
+  },
+  {
+   "id": "q10",
+   "type": "board",
+   "points": 4,
+   "skills": [
+    "decide",
+    "arch",
+    "lead"
+   ],
+   "topic": "Design review: your three concepts (Studio 8)",
+   "bring": "Your concepts-wk08.md.",
+   "stem": "Chief engineer: Show me your funnel from twenty to three. Which rule removed the most concepts, and which removed concept are you least sure about?",
+   "turns": 4,
+   "inject_at": 1,
+   "changes": [
+    "The health system says ground risk weighs twice as much as delivery time.",
+    "A hospital offers its helipad as a drop zone for any concept.",
+    "The regulator signals that tethered delivery over crowds will need extra mitigation.",
+    "Point-of-care testing at the two farthest clinics is now funded, removing 40 % of sample flights."
+   ],
+   "rubric": [
+    "Explains the funnel with rules and counts",
+    "Traces the late change to weights, rules or the operand",
+    "Says which concept now leads and whether a removed concept returns",
+    "Proposes the next analysis with its trade-off",
+    "Separates judgement from evidence"
+   ]
+  }
+ ]
+}

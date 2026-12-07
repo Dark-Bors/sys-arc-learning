@@ -1,0 +1,159 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 2 of 4 · Lesson B + Lab · 2.5 h</div>
+    <h1>A causal loop diagram you can run</h1>
+    <p class="lede">A diagram shows structure; only a simulation shows behaviour. You turn the network's loops into a small stock-and-flow model in plain Python, test fleet policies against it, and check one of its equations against your F0 simulator.</p>
+    <div class="meta"><span><b>Prereq</b> S1; F0 repo and SimPy model</span><span><b>Deliverable</b> docs/cld-wk04.md, notebooks/04-loops.ipynb, a policy comparison table</span></div>
+    <ol class="obj">
+      <li>Tell stocks from flows and say why stocks create delay and inertia.</li>
+      <li>Translate a causal loop diagram into difference equations.</li>
+      <li>Compare a fixed schedule with a feedback rule, and explain the result with loops.</li>
+      <li>Verify one model equation against an independent model.</li>
+    </ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="loops"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-stocks" data-t="Stocks and flows"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>Stocks hold the past; flows change them</h2>
+  <p>A <b>stock</b> is an accumulation you could measure at an instant: hospitals using the service, drones in the fleet, complaints on file. A <b>flow</b> is a rate that changes a stock: hospitals joining per month, drones delivered per month. Stocks only change through flows, so they change gradually. That is where inertia and delay come from: you cannot double a fleet overnight, and a hospital that has joined does not leave the moment one delivery is late.</p>
+  <table class="stack"><thead><tr><th>Stock</th><th>Inflow</th><th>Outflow</th><th>Unit</th></tr></thead><tbody>
+    <tr><td>Hospitals using the service A</td><td>joining (word of mouth × attractiveness)</td><td>leaving (when service is very slow)</td><td>hospitals</td></tr>
+    <tr><td>Fleet F</td><td>deliveries of new drones</td><td>retirements (ignored here)</td><td>drones</td></tr>
+    <tr><td>Perceived delivery time P</td><td>adjusts toward actual time with a delay</td><td>(same flow)</td><td>minutes</td></tr>
+    <tr><td>Operating-hours share h</td><td>restrictions eased or added, with a delay</td><td>(same flow)</td><td>fraction of the day</td></tr>
+  </tbody></table>
+  <p>A useful check: every equation must balance its units. If a flow is "hospitals per month", the stock changes by flow × one month.</p>
+  <div data-post><script type="application/json">{"title": "Stocks explain why systems resist change", "format": "LinkedIn post", "hook": "Writing my drone-network loops as stocks and flows made one thing obvious: every delay in the system lives in a stock.", "angle": "Stocks are memory; they create inertia, and inertia creates overshoot.", "show": "Your stock, inflow, outflow and unit table.", "ask": "What is the slowest stock in your organisation?", "why": "Short, quotable insight from a concrete exercise."}</script></div>
+</div></section>
+
+<section class="band" id="s-model" data-t="The model in Python"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>From loops to equations</h2>
+  <p>Each link in the S1 diagram becomes a term in an equation. Run this; it is the same model as the figure, in about 25 lines of standard Python. All parameters are SIMULATED.</p>
+  <div class="runner" data-runner id="py-loops"><script type="text/plain">
+# Drone-network feedback model, 36 months (SIMULATED parameters). Same equations as the figure.
+H, S = 20, 26                      # hospitals in region, mission minutes
+
+def run(growth=0.25, noise=1, delay=2, months=36):
+    A, F, h, P, acc, rows = 2.0, 3, 1.0, 14.0, 0.0, []
+    for m in range(months + 1):
+        lam = 1.2 * A                              # requests per hour            (A -> D, +)
+        rho = min(lam / h * S / (60 * F), 0.98)    # utilisation in open hours    (D -> U, +; restrictions -> U, +)
+        wait = S * rho ** ((2 * (F + 1)) ** 0.5 - 1) / (2 * F * (1 - rho))
+        T = min(13 + wait, 120)                    # delivery time, min           (U -> T, +)
+        complaints = lam * 24 * noise / 10         # flights -> complaints, +
+        h_target = max(0.5, 1 - (complaints - 20) / 40) if complaints > 20 else 1.0
+        rows.append((m, A, F, T, h))
+        P += (T - P) / max(1, delay)               # hospitals perceive T late    (delay)
+        attract = min(max((30 - P) / 15, 0), 1)    # T -> attractiveness, -
+        A = min(max(A + 0.35 * A * (1 - A / H) * attract - (0.05 * A if P > 40 else 0), 0), H)   # R1 word of mouth
+        acc += growth
+        while acc >= 1: F += 1; acc -= 1           # fleet policy: fixed schedule
+        h += (h_target - h) / 3                    # restrictions arrive with a delay
+    return rows
+
+for m, A, F, T, h in run()[::6]:
+    print(f"month {m:2d}: hospitals {A:4.1f}  fleet {F:2d}  delivery {T:5.1f} min  hours share {h:.2f}")
+# Try: run(growth=1, noise=0) and run(growth=0.25, delay=6). Which loop explains each result?
+</script></div>
+  <p>Three modelling choices to notice, each an assumption you should be able to defend:</p>
+  <ul>
+    <li><b>Delivery time uses a queueing approximation</b> (Sakasegawa's formula for a multi-server queue, halved for near-constant mission times) instead of running SimPy every month. Fast, but it must be checked against your F0 simulator. That is lab step 5.</li>
+    <li><b>Perception is first-order smoothing:</b> each month hospitals close 1/delay of the gap between what they believe and what is true.</li>
+    <li><b>Restricted hours squeeze demand:</b> the same daily requests arrive in fewer hours, so utilisation rises by 1/h.</li>
+  </ul>
+  <div class="why"><b>A model is a set of hypotheses.</b> The equations are guesses about how hospitals and communities behave. Their value is that they make the guesses explicit and testable, not that they are right.</div>
+  <div data-post><script type="application/json">{"title": "A causal loop diagram in 25 lines of Python", "format": "LinkedIn post", "hook": "I turned a causal loop diagram of a hospital drone network into 25 lines of plain Python. Running it changed what I thought the diagram meant.", "angle": "Diagrams show structure; only simulation shows behaviour, and it exposes hidden assumptions.", "show": "The equations with each line mapped to a link in the diagram.", "ask": "Do you simulate your causal diagrams, or only draw them?", "why": "Practical bridge between systems thinking and engineering tools."}</script></div>
+</div></section>
+
+<section class="band" id="s-policy" data-t="Policies"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>A rule beats a schedule, until the lead time grows</h2>
+  <p>Replace "add a drone every 4 months" with a feedback rule: "order a drone when utilisation passes a threshold", with a procurement lead time. This adds a new balancing loop that you control.</p>
+  <div class="runner" data-runner id="py-policy"><script type="text/plain">
+# Policy test: fixed schedule vs a utilisation rule with a procurement lead time (SIMULATED).
+H, S = 20, 26
+
+def run(rule=None, growth=0.25, lead=2, noise=1, delay=2, months=36):
+    A, F, h, P, acc, pipeline, rows = 2.0, 3, 1.0, 14.0, 0.0, [], []
+    for m in range(months + 1):
+        lam = 1.2 * A
+        rho = min(lam / h * S / (60 * F), 0.98)
+        wait = S * rho ** ((2 * (F + 1)) ** 0.5 - 1) / (2 * F * (1 - rho))
+        T = min(13 + wait, 120)
+        complaints = lam * 24 * noise / 10
+        h_target = max(0.5, 1 - (complaints - 20) / 40) if complaints > 20 else 1.0
+        rows.append((m, A, F, T))
+        P += (T - P) / max(1, delay)
+        A = min(max(A + 0.35 * A * (1 - A / H) * min(max((30 - P) / 15, 0), 1) - (0.05 * A if P > 40 else 0), 0), H)
+        if rule is None:
+            acc += growth
+            while acc >= 1: F += 1; acc -= 1
+        else:                                     # order one drone when utilisation passes the threshold
+            F += sum(1 for t in pipeline if t == m + 1); pipeline = [t for t in pipeline if t > m + 1]
+            if rho > rule and len(pipeline) < 2: pipeline.append(m + 1 + lead)
+        h += (h_target - h) / 3
+    return rows
+
+def summary(name, rows):
+    worst = max(rows, key=lambda r: r[3])
+    print(f"{name:34s} hospitals {rows[-1][1]:4.1f}  fleet {rows[-1][2]:2d}  "
+          f"worst {worst[3]:5.1f} min (month {worst[0]:2d})  months over 30 min: {sum(r[3] > 30 for r in rows)}")
+
+summary("schedule: +1 drone / 4 months", run())
+summary("rule: order at rho > 0.7, 2-mo lead", run(rule=0.7, lead=2))
+summary("rule: order at rho > 0.7, 6-mo lead", run(rule=0.7, lead=6))
+summary("rule: order at rho > 0.5, 6-mo lead", run(rule=0.5, lead=6))
+# Try: change lead to 0 or the threshold to 0.9. Which matters more, the threshold or the lead time?
+</script></div>
+  <p>What the runs show (SIMULATED): with a 2-month lead, the rule serves almost every hospital (19.9) and has 5 slow months instead of 11. With a 6-month lead, the rule is no better than the schedule (14 slow months), and an earlier trigger (ρ &gt; 0.5) does not rescue it. The rule also cannot order more than two drones at a time, so it builds slowly when demand jumps. <b>A balancing loop is only as good as its delay.</b> That turns a procurement question (lead time) into an architecture question: a design that lets you lease or redeploy drones quickly is worth more than a cheaper one with a 6-month lead.</p>
+  <div data-post><script type="application/json">{"title": "A feedback rule is only as good as its delay", "format": "LinkedIn post", "hook": "In my drone-network model, ordering drones when utilisation passed 70 % cut slow months from 11 to 5. With a 6-month procurement lead time, the same rule did no better than a fixed schedule.", "angle": "Lead time is an architectural property: designs that add capacity fast beat cheaper ones that cannot.", "show": "The four-policy comparison output, labelled SIMULATED.", "ask": "What is the lead time on your system's most important capacity?", "why": "A surprising numeric result with an operations-to-architecture link."}</script></div>
+</div></section>
+
+<section class="band" id="s-lab" data-t="Lab"><div class="wrap col">
+  <div class="time">70 min</div>
+  <h2>Lab: your loops, your policies, one verification</h2>
+  <ol>
+    <li><b>Diagram.</b> In your drone-network repo, create <code>docs/cld-wk04.md</code> with your causal loop diagram as a Mermaid <code>flowchart</code>. Use edge labels <code>|+|</code> and <code>|−|</code>. Include at least two reinforcing and two balancing loops, named R1, R2, B1, B2, each with a one-line story. Mark delays in the loop story.</li>
+    <li><b>Model.</b> Create <code>notebooks/04-loops.ipynb</code> and paste the policy model. Restart and run all. Commit: <code>model: wk04 loop model — SIMULATED parameters</code>.</li>
+    <li><b>Add one loop.</b> Add a loop from your own diagram that the model does not have. For example: pilots per shift limit the number of drones flying at once (B), or delivery reliability raises the share of urgent blood sent by drone (R). Write its equation and say which number you guessed.</li>
+    <li><b>Policy table.</b> Compare three fleet policies of your choice over 36 months: hospitals served, worst month, months over 30 minutes. Save the table in <code>docs/loops-wk04.md</code>.</li>
+    <li><b>Verify one equation.</b> Pick one point: 3 drones, 2.4 requests per hour, 26-minute missions. Compute the waiting time with the model's formula, then run your F0 SimPy model with the same inputs (20 replications). Record both, with the CI. If they differ by more than 20 %, say which one you trust and why.</li>
+  </ol>
+  <h3>Verify</h3>
+  <ul>
+    <li>Every link in your diagram has a polarity and every loop a name and a type that matches its minus-sign count.</li>
+    <li>The notebook runs top to bottom from a fresh kernel.</li>
+    <li>Every parameter is labelled as an assumption or has a source.</li>
+    <li>You have one number comparing the approximation with SimPy.</li>
+  </ul>
+  <div class="note"><b>Extend (optional).</b> Rebuild the same loops in LOOPY and compare its behaviour with your Python model. Where do they disagree, and why?</div>
+  <div data-cards><script type="application/json">[
+    {"title": "Mermaid: flowchart syntax", "note": "Official docs · edge labels, subgraphs, direction", "url": "https://mermaid.js.org/syntax/flowchart.html"},
+    {"title": "LOOPY by Nicky Case", "note": "Draw and run loops in the browser", "url": "https://ncase.me/loopy/"}]</script></div>
+  <div data-post><script type="application/json">{"title": "I checked my systems-thinking model against a discrete-event simulation", "format": "Article", "hook": "My feedback model of a drone network uses a one-line queueing formula. I checked it against my discrete-event simulation at one operating point.", "angle": "Even 'soft' system dynamics models need verification against an independent model.", "show": "The formula value, the SimPy mean with its CI, and the percent gap.", "ask": "How do you verify the approximations inside your strategy models?", "why": "Combines systems thinking with V&V discipline, your distinctive angle."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Check yourself</h2>
+  <div data-check id="w4s2c1"><script type="application/json">{"q": "Is 'delivery time' a stock or a flow in this model? And 'perceived delivery time'?", "a": "Delivery time is computed fresh each month from utilisation, so it is an auxiliary variable, neither stock nor flow. Perceived delivery time is a stock: it accumulates adjustments over time, which is exactly what creates the delay."}</script></div>
+  <div data-check id="w4s2c2"><script type="application/json">{"q": "The utilisation rule with a 6-month lead time did no better than the fixed schedule. Explain with loops.", "a": "The rule creates a balancing loop (high utilisation → orders → more drones → lower utilisation). With a 6-month delay, adoption (R1) outruns the correction, so drones arrive after the congestion has already hit hospitals. A long delay in a balancing loop causes overshoot and oscillation."}</script></div>
+  <div data-post><script type="application/json">{"title": "Two quick tests for a system dynamics model", "format": "LinkedIn post", "hook": "Two checks I now run on any small system dynamics model: do the units balance, and is every stock really a stock?", "angle": "Simple hygiene checks prevent the commonest modelling errors.", "show": "The two check questions with your answers.", "ask": "What checks do you run before trusting a model?", "why": "Useful checklist content that practitioners save."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>AI lens: equations from a diagram</h2>
+  <p>Asking an AI to turn your causal loop diagram into equations is a good shortcut and a good trap. It will produce working code with plausible parameters. Your job is to check that every equation matches a link you drew, with the right sign, and that every number is labelled as a guess.</p>
+  <div data-prompts><script type="application/json">[
+    {"title": "Diagram to equations, traceably", "text": "Here is my causal loop diagram (Mermaid, below) and my Python stock-and-flow model. For each link in the diagram, show the line of code that implements it and check that the sign matches. List links with no code and code with no link. Do not change the model.\n\n[paste diagram]\n\n[paste model]"},
+    {"title": "Which parameter matters most?", "text": "In this model (below), which three parameters would most change the number of hospitals served after 36 months? Propose a one-at-a-time sensitivity test (±25 %) and the code to run it. Do not invent real-world values for any parameter.\n\n[paste model]"}]</script></div>
+  <p><b>Verify:</b> run the AI's sensitivity code yourself and check one result by hand from the model output.</p>
+  <div data-post><script type="application/json">{"title": "Traceability from diagram to code, checked by AI and by me", "format": "LinkedIn post", "hook": "I asked an AI to map each link of my causal loop diagram to the line of code that implements it. It found one link I had drawn but never modelled.", "angle": "AI is useful for traceability checks between views; you confirm each finding.", "show": "The link-to-code table with the missing link highlighted (if you find one).", "ask": "Do your models trace back to your diagrams?", "why": "Shows disciplined AI use applied to modelling."}</script></div>
+</div></section>

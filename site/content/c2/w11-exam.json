@@ -1,0 +1,196 @@
+{
+ "id": "c2-w11-exam",
+ "title": "Week 11 exam: lifecycles and approval paths",
+ "minutes": 60,
+ "pass": 70,
+ "intro": "Ten items on lifecycle models and the US and EU approval routes: multiple choice, a planning calculation, an ordering task, an open answer, a critique of an AI regulatory summary, and a design review with a late change.",
+ "items": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "arch"
+   ],
+   "stem": "In the V-model, the architecture stage is checked by:",
+   "options": [
+    "Unit verification",
+    "Integration verification",
+    "Validation",
+    "Requirements review only"
+   ],
+   "answer": 1,
+   "why": "Integration verification checks parts working across the architecture's interfaces."
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "reg"
+   ],
+   "stem": "Under Regulation (EU) 2019/947, a BVLOS medical delivery network normally falls in which category?",
+   "options": [
+    "Open",
+    "Specific",
+    "Certified, always",
+    "None; drones are national only"
+   ],
+   "answer": 1,
+   "why": "Specific category, with an operational authorisation based on a risk assessment such as SORA (higher-risk cases can move to certified)."
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "reg"
+   ],
+   "stem": "As verified on 6 December 2026, FAA Part 108 was:",
+   "options": [
+    "A final rule in force since 2025",
+    "A proposed rule whose final version was under OIRA review",
+    "Withdrawn",
+    "Replaced by Part 107"
+   ],
+   "answer": 1,
+   "why": "NPRM published 7 Aug 2025; final rule under OIRA review since 10 July 2026; statutory deadline 7 Dec 2026. Always re-check."
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "reg",
+    "aieval"
+   ],
+   "stem": "The best use of an AI model for regulatory status is to:",
+   "options": [
+    "Ask it for the current status",
+    "Ask it to list primary sources and summarise pages you provide, with quotes",
+    "Ask it which rule is easiest",
+    "Avoid it entirely"
+   ],
+   "answer": 1,
+   "why": "Models have cut-off dates and state old status confidently; use them on sources you supply."
+  },
+  {
+   "id": "q5",
+   "type": "multi",
+   "points": 2,
+   "skills": [
+    "arch"
+   ],
+   "stem": "Which statements about lifecycle models are true? Select all that apply.",
+   "options": [
+    "Real drone programmes often mix models",
+    "Spiral fits when key risks or rules are uncertain",
+    "The V-model forbids iteration",
+    "Incremental rollout lets early routes produce evidence for later ones",
+    "Agile has no place in safety-critical programmes"
+   ],
+   "answers": [
+    0,
+    1,
+    3
+   ],
+   "why": "The V allows iteration within levels; agile is used for software inside a safety framework."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "points": 2,
+   "skills": [
+    "arch",
+    "reg"
+   ],
+   "stem": "Stages take 4, 6, 6, 10, 12, 4, 6 and 8 weeks up to the end of system verification. If demonstration flights run inside system verification and save 4 weeks, in which week is system verification complete?",
+   "answer": 52,
+   "tol": 0,
+   "unit": "week",
+   "why": "4+6+6+10+12+4+6+8 = 56; minus 4 = 52."
+  },
+  {
+   "id": "q7",
+   "type": "order",
+   "points": 2,
+   "skills": [
+    "reg"
+   ],
+   "stem": "Put the steps for verifying a regulatory status in order.",
+   "items": [
+    "Note the rule and what your design depends on in it",
+    "Find the primary source (agency, Federal Register, EASA)",
+    "Read the document type and effective date",
+    "Record status, URL and date checked",
+    "Update ADRs whose revisit trigger fires"
+   ],
+   "why": "Know what you need, go to the source, read carefully, record, act."
+  },
+  {
+   "id": "q8",
+   "type": "open",
+   "points": 3,
+   "skills": [
+    "reg",
+    "lead"
+   ],
+   "stem": "In 100–160 words, tell the head of regulatory affairs what the authority will need from your lifecycle and when you could apply.",
+   "rubric": [
+    "Names the route (US or EU) and its current status with a date",
+    "Maps key evidence to lifecycle stages",
+    "Names the item that sets the application date",
+    "Proposes a way to pull it forward",
+    "Plain language"
+   ],
+   "model": "We plan for the EU route: an operational authorisation in the specific category from our national authority, based on a SORA 2.5 assessment, which EASA's acceptable means of compliance include since ED Decision 2026/010/R (checked 6 December 2026). Most evidence comes early: the ConOps from the concept stage, the ground and air risk assessment from the architecture, and the operations manual and emergency response plan from detailed design. The item that sets our date is the evidence for the operational safety objectives, which comes from system verification, so on our plan we could apply around week 56. We can pull that forward by planning verification flights so they also count as demonstration flights, and by agreeing the evidence format with the authority early. Durations are planning assumptions."
+  },
+  {
+   "id": "q9",
+   "type": "critique",
+   "points": 3,
+   "skills": [
+    "aieval",
+    "reg"
+   ],
+   "stem": "An AI wrote this regulatory summary for your file. Find what is wrong, why it matters and how to fix it.",
+   "artifact": "Regulatory status (AI summary)\n- Part 108 is in force and allows all BVLOS delivery.\n- In the EU, drone delivery is in the open category.\n- SORA is optional and rarely used.\n- No source needed; this is well known.\nChecked: (no date)",
+   "flaws": [
+    "Part 108 was a proposed rule awaiting final publication as of 6 Dec 2026, not in force",
+    "BVLOS delivery is in the specific category, not open",
+    "SORA is the usual risk assessment for specific-category authorisations and is in EASA's AMC (2.5)",
+    "No sources",
+    "No date"
+   ],
+   "model": "1) Part 108: the final rule was under review, not in force, as of 6 Dec 2026; verify on the Federal Register. 2) EU: specific category, operational authorisation. 3) SORA is the standard method in EASA's AMC, now version 2.5. 4) Every line needs a primary source and 5) a date checked. Rewrite as a status table."
+  },
+  {
+   "id": "q10",
+   "type": "board",
+   "points": 4,
+   "skills": [
+    "reg",
+    "arch",
+    "lead"
+   ],
+   "topic": "Design review: approval path (Studio 11)",
+   "bring": "Your approval-path-wk11.md.",
+   "stem": "Chief engineer: What route are you on, what is the current status of the rules you rely on, and what sets the date you can apply?",
+   "turns": 4,
+   "inject_at": 1,
+   "changes": [
+    "The final Part 108 rule is published with conditions different from the proposal.",
+    "Your national authority says it will only accept SORA 2.5, not earlier versions.",
+    "The health system asks to start one route in the US and one in the EU in the same year.",
+    "Your test flight site becomes unavailable for three months."
+   ],
+   "rubric": [
+    "States route, status and dates precisely",
+    "Traces the late change to evidence items and ADR triggers",
+    "Says how the application date moves",
+    "Proposes a response with its trade-off",
+    "Says what to verify next and where"
+   ]
+  }
+ ]
+}

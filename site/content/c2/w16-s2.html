@@ -1,0 +1,138 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 2 of 4 · Lesson B + Lab · 2.5 h</div>
+    <h1>FMEA, the risk register and closing C2</h1>
+    <p class="lede">SORA answers "is the operation acceptable?". Two more tools answer "what can fail inside it?" and "what could stop the programme?". This session builds an FMEA and a 15-entry risk register, shows where both miss interaction failures, and closes the module.</p>
+    <div class="meta"><span><b>Prereq</b> Session 1 (SORA), week 15 (fault matrix)</span><span><b>Deliverable</b> FMEA for the box hand-over, 15-entry risk register, SORA for one route</span></div>
+    <ol class="obj"><li>Build an FMEA and rank it severity-first, not by RPN alone.</li><li>Write a risk register with owners, responses and residual risk.</li><li>Explain why component FMEAs miss interaction failures and what complements them.</li><li>Connect SORA, FMEA, the register and the fault matrix in one trace.</li></ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="sora"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-fmea" data-t="FMEA"><div class="wrap col">
+  <div class="time">30 min</div>
+  <h2>How can each part fail, and would we notice?</h2>
+  <p>FMEA works bottom-up: for each item, list its failure modes, their effects up to the system, their causes and current controls, then score severity (S), occurrence (O) and detection (D), each 1 to 10. The course template is <code>templates/fmea.md</code>.</p>
+  <div class="runner" data-runner id="py-fmea"><script type="text/plain">
+# FMEA worksheet for the drone network, ranked two ways. Stdlib only.
+# S, O, D scores (1-10) are TEACHING JUDGEMENTS for the example, not field data.
+rows = [  # id, item, failure mode, system effect, S, O, D
+    ("F01", "box latch", "releases in flight", "box falls on people below", 10, 2, 6),
+    ("F02", "box latch", "does not release at pad", "delivery fails, drone returns with sample", 6, 4, 2),
+    ("F03", "battery", "cell voltage sag under load", "forced landing at a safe site", 8, 3, 4),
+    ("F04", "C2 radio", "link lost beyond 5 s", "lost-link procedure; delivery delayed", 5, 5, 2),
+    ("F05", "dispatch sw", "assigns a drone with too little charge", "brownout risk on route", 8, 2, 5),
+    ("F06", "landing stn", "pad occupied by a person", "hold, then divert; sample late", 7, 3, 3),
+    ("F07", "GNSS receiver", "position error over 10 m near the pad", "lands off pad", 9, 2, 5),
+    ("F08", "sample box", "temperature out of range", "sample unusable, redraw needed", 6, 4, 6),
+    ("F09", "clock sync", "drift over 1 s", "USS conformance reports rejected", 4, 4, 3),
+    ("F10", "propulsion", "single motor failure", "loss of control if no redundancy", 10, 1, 9),
+]
+rpn = lambda r: r[4] * r[5] * r[6]
+
+print("ranked by RPN (S x O x D):")
+for r in sorted(rows, key=lambda r: -rpn(r)):
+    print(f"  {r[0]} RPN {rpn(r):3d}  S{r[4]:&lt;2d} O{r[5]:&lt;2d} D{r[6]:&lt;2d} {r[1]}: {r[2]}")
+
+print("\nseverity first (S &gt;= 9 always gets an action), then RPN:")
+for r in sorted(rows, key=lambda r: (-(r[4] &gt;= 9), -rpn(r))):
+    print(f"  {r[0]} {'S&gt;=9 ' if r[4] &gt;= 9 else '     '}RPN {rpn(r):3d}  {r[1]}: {r[2]}")
+
+same = [(a[0], b[0]) for i, a in enumerate(rows) for b in rows[i + 1:] if rpn(a) == rpn(b)]
+print("\nrows with equal RPN:", same)
+# By RPN the top row is a temperature problem (S6); a box falling on people (S10) is second, and a motor
+# failure ties with a GNSS error. RPN mixes how bad, how often and how hidden; that is why severity comes first.
+# Try: add an action for F01 (a second, independent latch lock): which of S, O, D changes, and by how much?
+</script></div>
+  <p>Sorted by the risk priority number (RPN = S × O × D), the top row is a sample temperature problem (severity 6), and a single motor failure (severity 10) ties with a GNSS error. RPN multiplies ordinal scores, so it mixes how bad, how frequent and how hidden into one number that cannot be compared as a ratio. The template's rule: any row with severity 9 or 10 gets an action, whatever its RPN; sort the rest by RPN. Each action must say whether it lowers S, O or D, and close with evidence.</p>
+  <div data-check><script type="application/json">{"q": "F01, latch releases in flight (S10 O2 D6). You add a second, independent lock. Which score changes?", "a": "Occurrence: both locks must fail for the box to drop, so O falls (for example to 1). Severity stays 10: if it does fall, the effect is the same. Detection is unchanged unless you add a lock-state sensor checked before take-off."}</script></div>
+  <div data-post><script type="application/json">{"title": "Why I rank FMEA by severity first", "format": "LinkedIn post", "hook": "In my drone network FMEA, sorting by RPN put a temperature problem above a motor failure. So I rank by severity first.", "angle": "RPN is ordinal; severity is not negotiable.", "show": "The two rankings.", "ask": "How does your team handle high-severity, low-RPN rows?", "why": "Common pitfall, practical fix."}</script></div>
+</div></section>
+
+<section class="band" id="s-register" data-t="The risk register"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>Risks to the programme, not only to the flight</h2>
+  <p>A risk register holds uncertain events that would affect the programme's objectives: technical, safety, regulatory, supply, social and programme risks. Write each as "if [event], then [consequence]", give it likelihood and impact (1 to 5), a response (avoid, reduce, transfer, accept), an owner, and the residual risk after the response.</p>
+  <div class="runner" data-runner id="py-riskreg"><script type="text/plain">
+# A risk register in code: exposure, response and residual risk. Stdlib only.
+# Likelihood and impact (1-5) are TEACHING JUDGEMENTS for example entries; your register replaces them.
+risks = [  # id, risk (if ... then ...), kind, likelihood, impact, response, residual likelihood, residual impact, owner
+    ("K01", "If the USS rejects intents at peak hours, then urgent deliveries are delayed", "technical", 3, 4, "reduce: pre-file standing intents for fixed corridors", 2, 3, "Dispatch lead"),
+    ("K02", "If a hospital will not host a landing station, then a route is lost", "programme", 3, 3, "reduce: offer to install and maintain stations", 2, 3, "Partnerships"),
+    ("K03", "If the BVLOS rule changes before approval, then evidence must be redone", "regulatory", 3, 5, "accept and watch: map evidence to both FAA and EASA paths", 3, 4, "Regulatory lead"),
+    ("K04", "If the box latch releases in flight, then a person may be hit", "safety", 1, 5, "reduce: second independent lock; FMEA F01", 1, 3, "Vehicle lead"),
+    ("K05", "If the simulator disagrees with flight data, then simulated cells lose value", "technical", 3, 3, "reduce: four flown cells for correlation", 2, 3, "V&amp;V lead"),
+    ("K06", "If the sole battery supplier changes cells, then thresholds and tests change", "supply", 2, 4, "transfer and reduce: contract change notice; second source", 2, 2, "Procurement"),
+    ("K07", "If neighbours object to noise, then night operations are restricted", "social", 3, 3, "reduce: night corridors over roads; community briefings", 2, 2, "Community lead"),
+    ("K08", "If AI-written tests miss boundary cases, then faults reach flight test", "technical", 3, 4, "reduce: mutation score gate; hidden fault suite", 2, 3, "V&amp;V lead"),
+]
+def band(x): return "HIGH" if x &gt;= 15 else "MED " if x &gt;= 8 else "low "
+
+print("register sorted by exposure (likelihood x impact), with residual after the response:")
+for r in sorted(risks, key=lambda r: -(r[3] * r[4])):
+    e, res = r[3] * r[4], r[6] * r[7]
+    print(f"  {r[0]} {band(e)} {e:2d} -&gt; {band(res)} {res:2d}  [{r[2]}] {r[1][:62]}")
+
+grid = [[sum(1 for r in risks if r[3] == L and r[4] == I) for I in range(1, 6)] for L in range(5, 0, -1)]
+print("\nheat map (rows likelihood 5..1, columns impact 1..5), count of risks before response:")
+for L, row in zip(range(5, 0, -1), grid): print(f"  L{L} " + " ".join(f"{n or '.':&gt;2}" for n in row))
+
+print("\nkinds:", sorted({r[2] for r in risks}), " owners named:", all(r[8] for r in risks))
+# A register is not a safety analysis: K04 links to FMEA F01 and to the SORA ground risk, where the detail lives.
+# Try: add the 7 entries your register still needs to reach 15, including 2 'accept' responses with a reason.
+</script></div>
+  <p>Two things to notice. The highest exposure is regulatory (the BVLOS rule changing before approval), and the response cannot remove it, only prepare for it: accepting a risk is legitimate when the reason is written down. And the safety risk K04 has low exposure in the register but links to FMEA F01 and the SORA ground risk: the register points to where the detail lives, it does not replace a safety analysis.</p>
+  <div data-check><script type="application/json">{"q": "Write one more register entry for the network in \"if ... then ...\" form with a response and owner.", "a": "For example: \"If the USS provider changes its interface to a new major version, then dispatch cannot file intents until updated.\" Reduce: contract test in CI against the provider's published definitions and a switch-over plan (ICD change control). Owner: Dispatch lead. Residual L2 I3."}</script></div>
+  <div data-post><script type="application/json">{"title": "If ... then ...: a risk register for a drone network", "format": "LinkedIn post", "hook": "My drone network risk register mixes technical, regulatory, supply and social risks, each with an owner and a residual score. The top one is regulatory.", "angle": "Programme risk is broader than safety.", "show": "The register summary.", "ask": "What risk do engineers forget to put in registers?", "why": "Leadership angle."}</script></div>
+</div></section>
+
+<section class="band" id="s-complex" data-t="Complexity and interaction failures"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>What FMEA cannot see</h2>
+  <p>FMEA looks at one failure at a time. Many accidents in complex systems involve no component failure at all: each part works as specified, and the interaction is unsafe. In our network, the dispatch software, the USS and the pilot station can each behave correctly while the drone is sent on a route the USS has just restricted, because the reply arrived after the plan was uploaded. That is an interface timing problem (week 14) and a control problem, not a part failure.</p>
+  <p>The week 6 complexity measure is a warning sign here: the more interfaces and the more coupled they are, the more of the risk lives in interactions. Three complements: the fault matrix with fault combinations (week 15), contract tests on the riskiest interfaces (week 14), and STPA, a hazard analysis based on control structures developed at MIT, which E1 covers.</p>
+  <div data-cards><script type="application/json">[{"title": "STPA introduction (MIT PSAS)", "note": "Slides introducing System-Theoretic Process Analysis: unsafe control actions instead of component failures.", "url": "https://psas.scripts.mit.edu/home/wp-content/uploads/2020/07/JThomas-STPA-Introduction.pdf"}]</script></div>
+  <div data-check><script type="application/json">{"q": "Give one hazard in the network that involves no failed component.", "a": "Example: the USS restricts a volume after the route was uploaded; the update reaches dispatch but not the pilot station before take-off. Every part works as designed; the timing of the interactions makes the flight unsafe."}</script></div>
+  <div data-post><script type="application/json">{"title": "Accidents without failures", "format": "LinkedIn post", "hook": "In my drone network I found a hazard where every component works as specified and the flight is still unsafe. FMEA cannot see it.", "angle": "Complex systems fail through interactions.", "show": "The example.", "ask": "Have you seen an incident with no failed component?", "why": "Thought-provoking; links to STPA."}</script></div>
+</div></section>
+
+<section class="band" id="s-lab" data-t="Lab"><div class="wrap col">
+  <div class="time">45 min</div>
+  <h2>Lab: one route, fully assessed</h2>
+  <ol>
+    <li><b>SORA.</b> Pick one real route of your network. Write <code>docs/sora-route-wk16.md</code>: steps 1 to 7 with every assumption marked (drone column, density band and its source, each mitigation with its robustness claim, ARC with the airspace reasoning), and the OSOs at the resulting SAIL that your V&V plan does not yet cover.</li>
+    <li><b>FMEA.</b> From <code>templates/fmea.md</code>, write <code>docs/fmea-handover-wk16.md</code> for the box hand-over at the hospital (your riskiest interface): at least 10 rows, severity-first ranking, actions with new scores.</li>
+    <li><b>Register.</b> Write <code>docs/risk-register-wk16.csv</code> with 15 entries across at least four kinds, each with response, owner and residual.</li>
+    <li><b>Trace.</b> Link at least five items across SORA, FMEA, register, fault matrix and requirements (for example K04 to F01 to R12 to the brownout cell).</li>
+    <li>Commit: <code>risk: wk16 SORA route, FMEA, risk register</code>.</li>
+  </ol>
+  <div data-post><script type="application/json">{"title": "A drone route through SORA, FMEA and a risk register", "format": "LinkedIn post", "hook": "This week I assessed one route of my drone delivery network three ways: SORA for the operation, an FMEA for the box hand-over, and a 15-entry programme risk register, all linked.", "angle": "Layered risk analysis.", "show": "The trace between them.", "ask": "Which of the three would you start with?", "why": "Strong artefact for the module close."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Check yourself</h2>
+  <pre class="mermaid" aria-label="How the risk artefacts trace to each other">flowchart LR
+  N[Need N03: sample within 30 min] --> R[Requirement R12: latch holds box in flight]
+  R --> I[ICD-01: box hand-over]
+  R --> T[Test T-HO-03: latch load test]
+  F[FMEA F01: latch releases in flight] --> R
+  F --> K[Register K04]
+  F --> S[SORA ground risk: M2 and OSO evidence]
+  M[Fault matrix: brownout at landing] --> T</pre>
+  <div data-check><script type="application/json">{"q": "Match each tool to its question: SORA, FMEA, risk register, fault matrix.", "a": "SORA: is this operation acceptable, and how much evidence is owed? FMEA: how can each part fail and would we notice? Register: what could stop the programme meeting its objectives? Fault matrix: what must the system do when each fault occurs, and how is it verified?"}</script></div>
+  <div data-post><script type="application/json">{"title": "Four risk tools, four questions", "format": "LinkedIn post", "hook": "SORA, FMEA, risk register and fault matrix answer four different questions about my drone network.", "angle": "Use the right tool for the question.", "show": "The four questions.", "ask": "Which do you see confused most often?", "why": "Clear, reusable framing."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens and module close"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>AI lens: an AI as FMEA brainstormer, then C2 in one page</h2>
+  <p>An AI is good at listing failure modes and poor at scoring them for your system. Let it propose modes for the box hand-over; you keep, merge and score. Count how many of your final rows came from it and how many of its suggestions you rejected, and why.</p>
+  <div data-prompts><script type="application/json">[{"title": "Brainstorm failure modes", "text": "List failure modes for the box hand-over between a delivery drone and a hospital landing station (latch, box, pad, signals, people nearby). For each: the failure mode, a likely cause, and the effect at system level. Do not score severity, occurrence or detection. Mark any mode you are unsure is physically plausible."}]</script></div>
+  <p><b>C2 in one page.</b> Before the module review, write one page that links the six weeks: lifecycle and approval path (11), stakeholders and ConOps (12), requirements (13), interfaces and ICDs (14), V&V and fault injection (15), risk (16). The module review board will ask you to walk it end to end.</p>
+  <div data-post><script type="application/json">{"title": "Requirements to risk in six weeks", "format": "Article (800 words)", "hook": "Six weeks took my drone network from an approval path and a ConOps to requirements, ICDs, a V&V plan and a SORA assessment. Here is the one-page thread that links them.", "angle": "End-to-end systems engineering on one case.", "show": "The one-page map.", "ask": "What link between these artefacts breaks first on real programmes?", "why": "Module-close summary; strong portfolio piece."}</script></div>
+</div></section>
+

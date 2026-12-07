@@ -1,0 +1,274 @@
+{
+ "id": "c1-w06-s3",
+ "title": "Studio 6: decompose the network and measure its complexity",
+ "hours": 3.5,
+ "mode": "AI as second opinion: you decompose and score, Claude offers an independent view",
+ "summary": "Decompose the drone network two levels deep (fleet, hubs, UTM/airspace, dispatch software, hospital interface), list the level-1 interfaces, and score two architecture variants with the structural complexity metric, including a sensitivity check. This becomes the structure section of the C1 architecture description.",
+ "figure": "complexity",
+ "repo_path": "docs/",
+ "scenario": [
+  "The operator's engineering lead must choose how the network's parts talk to each other before contracts with the airspace service provider and the hospital IT department are signed.",
+  "You give them a decomposition everyone can agree on, the list of interfaces, and a comparison of two integration architectures with a number they can question.",
+  "α and β are your estimates. Say so, and show how much the answer depends on them."
+ ],
+ "inputs": [
+  {
+   "title": "From S1 and S2",
+   "list": [
+    "The two-level tree example and the three decomposition rules.",
+    "Your notebook 06-complexity.ipynb.",
+    "Your week 5 concept and function-form model."
+   ]
+  },
+  {
+   "title": "Level 1 (fixed by the brief)",
+   "table": {
+    "head": [
+     "Part",
+     "Includes"
+    ],
+    "rows": [
+     [
+      "Fleet",
+      "Aircraft, batteries, payload box"
+     ],
+     [
+      "Hubs",
+      "Launch and recovery, charging, staff"
+     ],
+     [
+      "UTM / airspace",
+      "USS connection, authorisation, Remote ID"
+     ],
+     [
+      "Dispatch software",
+      "Intake, scheduling, monitoring"
+     ],
+     [
+      "Hospital interface",
+      "Station or drop point, lab system link, ward procedures"
+     ]
+    ]
+   }
+  }
+ ],
+ "schema_title": "Interface entry (in interfaces-wk06.md)",
+ "schema": "| ID | From | To | What crosses | Type | β | Why this β |\n|----|------|----|--------------|------|---|-----------|\n| I-03 | Dispatch software | UTM / airspace | flight intent, authorisation status | data | 0.2 | external company, published API |",
+ "tasks": [
+  "Write docs/decomposition-wk06.md: the two-level tree as a Mermaid flowchart, the criterion used at each level, and α for each level-1 part with a reason.",
+  "Write docs/interfaces-wk06.md: every level-1 interface in the table format above.",
+  "Score two integration variants with your notebook and add a results table (C1, C2, C3, C) to complexity-wk06.md.",
+  "Add a sensitivity check: vary your two least certain α and two least certain β by one step; say whether the ranking flips.",
+  "Name the three interfaces that add the most complexity and say how you would remove, standardise or contain each.",
+  "Ask Claude for an independent decomposition and compare (prompt below). Log differences and decisions in ai-use-log.md.",
+  "Write three sentences for the engineering lead at the top of complexity-wk06.md: which variant, why, and what it costs."
+ ],
+ "acceptance": [
+  "Two levels, one criterion per level, five level-1 parts as briefed, 3–7 children each.",
+  "Every level-1 interface listed with what crosses it, a type and a β with a reason.",
+  "Two variants scored with C1, C2, C3 and C, and the estimates labelled as such.",
+  "Sensitivity reported: does the ranking survive one-step changes?",
+  "Three costliest interfaces named with a containment idea for each.",
+  "AI comparison logged with decisions."
+ ],
+ "ai": {
+  "encouraged": [
+   "Claude proposes an independent decomposition",
+   "Claude challenges your α and β",
+   "Claude writes metric code that you test on known graphs"
+  ],
+  "required": [
+   "Your tree comes first",
+   "Known-answer test for any AI-written metric code",
+   "Log each AI suggestion as accepted or rejected"
+  ],
+  "forbidden": [
+   "Pasting an AI decomposition as your own",
+   "Presenting α and β as measured values"
+  ]
+ },
+ "prompts": [
+  {
+   "title": "Independent decomposition",
+   "text": "Decompose a hospital medical drone delivery network two levels deep. Level 1 is fixed: fleet, hubs, UTM/airspace, dispatch software, hospital interface. Give 3-7 children per part and list every interface between level-1 parts with what crosses it. Do not explain the method."
+  },
+  {
+   "title": "Challenge my comparison",
+   "text": "Here are my decomposition, interface table and complexity comparison of two integration architectures for a drone delivery network (below). As a sceptical chief engineer: 1) Which α or β estimate would you challenge first? 2) Is my sensitivity check enough to trust the ranking? 3) Which interface did I miss? Be brief.\n\n[paste decomposition-wk06.md, interfaces-wk06.md and complexity-wk06.md]"
+  }
+ ],
+ "deliverables": [
+  {
+   "file": "decomposition-wk06.md",
+   "what": "Two-level tree, criteria, α per level-1 part."
+  },
+  {
+   "file": "interfaces-wk06.md",
+   "what": "Level-1 interface table with β."
+  },
+  {
+   "file": "complexity-wk06.md",
+   "what": "Answer for the lead, scores, sensitivity, costliest interfaces."
+  },
+  {
+   "file": "ai-use-log.md",
+   "what": "This week's AI suggestions, accepted or rejected."
+  },
+  {
+   "file": "06-complexity.ipynb",
+   "what": "The scoring notebook (optional, helps the marker).",
+   "optional": true
+  }
+ ],
+ "checker": "spec",
+ "checks": [
+  {
+   "file": "decomposition-wk06.md",
+   "re": "flowchart|graph (TD|TB|LR)",
+   "ok": "The tree is a Mermaid flowchart.",
+   "bad": "Draw the tree as a Mermaid flowchart."
+  },
+  {
+   "file": "decomposition-wk06.md",
+   "re": "fleet",
+   "ok": "Fleet is in level 1.",
+   "bad": "Level 1 must include the fleet."
+  },
+  {
+   "file": "decomposition-wk06.md",
+   "re": "hub",
+   "ok": "Hubs are in level 1.",
+   "bad": "Level 1 must include hubs."
+  },
+  {
+   "file": "decomposition-wk06.md",
+   "re": "UTM|airspace|USS",
+   "ok": "UTM / airspace is in level 1.",
+   "bad": "Level 1 must include UTM / airspace."
+  },
+  {
+   "file": "decomposition-wk06.md",
+   "re": "dispatch",
+   "ok": "Dispatch software is in level 1.",
+   "bad": "Level 1 must include dispatch software."
+  },
+  {
+   "file": "decomposition-wk06.md",
+   "re": "hospital",
+   "ok": "The hospital interface is in level 1.",
+   "bad": "Level 1 must include the hospital interface."
+  },
+  {
+   "file": "decomposition-wk06.md",
+   "re": "criterion|criteria|split by",
+   "ok": "The decomposition criterion is stated.",
+   "bad": "State the criterion used at each level."
+  },
+  {
+   "file": "decomposition-wk06.md",
+   "re": "-->",
+   "min": 15,
+   "ok": "The tree reaches level 2.",
+   "bad": "The tree looks too shallow. Add 3–7 children for each level-1 part."
+  },
+  {
+   "file": "interfaces-wk06.md",
+   "re": "^\\|\\s*I-?\\d+",
+   "flags": "im",
+   "min": 6,
+   "ok": "Interfaces are listed with IDs.",
+   "bad": "List each level-1 interface as a table row with an ID (I-01, I-02 ...)."
+  },
+  {
+   "file": "interfaces-wk06.md",
+   "re": "0\\.[124]",
+   "min": 6,
+   "ok": "Interfaces carry β values.",
+   "bad": "Give each interface a β (0.1, 0.2 or 0.4)."
+  },
+  {
+   "file": "complexity-wk06.md",
+   "re": "C1",
+   "ok": "C1 is reported.",
+   "bad": "Report C1 for each variant."
+  },
+  {
+   "file": "complexity-wk06.md",
+   "re": "C3|energy",
+   "ok": "The topology term is reported.",
+   "bad": "Report C3 (graph energy / n) for each variant."
+  },
+  {
+   "file": "complexity-wk06.md",
+   "re": "sensitiv|flip",
+   "ok": "Sensitivity is discussed.",
+   "bad": "Add a sensitivity check: does the ranking flip?"
+  },
+  {
+   "file": "complexity-wk06.md",
+   "re": "estimate|assum",
+   "ok": "Estimates are labelled.",
+   "bad": "Label α and β as estimates or assumptions."
+  },
+  {
+   "file": "ai-use-log.md",
+   "re": "accept|reject",
+   "ok": "AI suggestions are logged with decisions.",
+   "bad": "Log each AI suggestion as accepted or rejected."
+  }
+ ],
+ "hints": [
+  {
+   "title": "My level-2 children overlap",
+   "tiers": [
+    "Check which criterion you used for each parent.",
+    "If 'charging' appears under both fleet and hubs, decide who owns the charger as a part.",
+    "Rule: the battery belongs to the fleet, the charger to the hub, and the charging interface between them goes in interfaces-wk06.md."
+   ]
+  },
+  {
+   "title": "I cannot pick β",
+   "tiers": [
+    "Use a coarse scale; the ranking matters more than the value.",
+    "0.1 if both sides are yours and it is simple data or mechanics; 0.2 if it crosses a company line or a published standard; 0.4 if it is safety-critical, real-time or custom across companies.",
+    "Write the reason next to each value. That reason is what the reviewer will check."
+   ]
+  },
+  {
+   "title": "My ranking flips in the sensitivity check",
+   "tiers": [
+    "That is a finding, not a failure.",
+    "Say which estimate drives it and what evidence would settle it.",
+    "Recommend the variant that is robust, or recommend getting the evidence before choosing."
+   ]
+  }
+ ],
+ "rubric": [
+  [
+   "Decomposition follows the rules; metric computed correctly and checked on known graphs",
+   "Mixed criteria; metric wrong or untested"
+  ],
+  [
+   "Tree, interface table and scores describe the same system",
+   "Interfaces in the table are missing from the tree, or the reverse"
+  ],
+  [
+   "Comparison reasoned through: where complexity moves, sensitivity, costliest interfaces",
+   "Numbers without interpretation"
+  ],
+  [
+   "The lead's answer is short, plain and actionable",
+   "Reader needs the tables to understand the answer"
+  ],
+  [
+   "AI comparison logged; nothing AI-made unlabelled",
+   "AI use hidden or unchecked"
+  ]
+ ],
+ "skills": [
+  "arch",
+  "decide",
+  "data",
+  "aieval"
+ ]
+}

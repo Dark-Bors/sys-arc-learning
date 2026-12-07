@@ -1,0 +1,115 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 2 of 4 · Lesson B + Lab · 2.5 h</div>
+    <h1>Assemble and defend the C1 architecture</h1>
+    <p class="lede">This session turns your C1 files into one architecture description, checks it mechanically, runs a hostile critique, and records your response to every finding. It produces the C1 module artifact that the mentor reviews in full.</p>
+    <div class="meta"><span><b>Prereq</b> Session 1 of this week</span><span><b>Deliverable</b> docs/architecture-description.md, docs/decision-log.md, docs/critique-response.md</span></div>
+    <ol class="obj"><li>Assemble views into an architecture description with concern IDs.</li><li>Check coverage and decision triggers with a script.</li><li>Run and respond to a hostile critique.</li><li>Prepare the C1 artifact for the mentor's full review.</li></ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="adcheck"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-lint" data-t="Lint your AD"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>Check what a script can check</h2>
+  <p>The runner reads an AD in Markdown and reports concerns with no view, views pointing to unknown concerns, ADRs without a revisit trigger, and missing labels. It cannot judge quality; it frees the reviewer to spend time on what it cannot check.</p>
+  <div class="runner" data-runner id="py-adlint"><script type="text/plain">
+# Lint an architecture description (AD) written in Markdown. Stdlib only.
+# Paste your own AD into AD below. The checks mirror the Studio 10 acceptance criteria.
+import re
+
+AD = """
+# Architecture description: hospital drone delivery network (v0.3)
+## Stakeholders and concerns
+| ID | Stakeholder | Concern |
+|----|-------------|---------|
+| C1 | Lab manager | Samples arrive usable within 30 min |
+| C2 | Regulator | Risk to people on the ground |
+| C3 | Executive | Cost per delivery |
+| C4 | Hospital facilities | Equipment and space on site |
+| C5 | Community | Noise |
+## Views
+### V1 Context and boundary (addresses C2, C5)
+### V2 Function and form (addresses C1)
+### V3 Decomposition and interfaces (addresses C4)
+### V4 Modules and change (addresses C4)
+## Decisions
+- ADR-001 Vehicle type: hybrid VTOL. Revisit if sites are under 5 km apart.
+- ADR-002 Pilot ratio: one pilot for many drones.
+- ADR-003 Network form: hub-and-spoke. Revisit if hospitals accept stations.
+## Open issues
+- Delivery time model not yet verified (SIMULATED).
+"""
+
+concerns = dict(re.findall(r"^\|\s*(C\d+)\s*\|\s*([^|]+?)\s*\|", AD, re.M))
+views = re.findall(r"^###\s+(V\d+)[^\n]*?\(addresses ([^)]*)\)", AD, re.M)
+covered = {c.strip() for _, cs in views for c in cs.split(",")}
+adrs = re.findall(r"^-\s*(ADR-\d+)([^\n]*)", AD, re.M)
+
+problems = []
+for cid, who in concerns.items():
+    if cid not in covered: problems.append(f"concern {cid} ({who}) is not addressed by any view")
+for v, cs in views:
+    for c in cs.split(","):
+        if c.strip() not in concerns: problems.append(f"view {v} addresses unknown concern {c.strip()}")
+for a, text in adrs:
+    if "revisit" not in text.lower(): problems.append(f"{a} has no revisit trigger")
+if not re.search(r"SIMULATED|estimate|assum", AD, re.I): problems.append("no labels for simulated or estimated content")
+for need in ["Stakeholders", "Views", "Decisions", "Open issues"]:
+    if not re.search(rf"^##\s+{need}", AD, re.M): problems.append(f"missing section: {need}")
+
+print(f"{len(concerns)} concerns, {len(views)} views, {len(adrs)} decisions")
+print("coverage:", {c: ("ok" if c in covered else "GAP") for c in concerns})
+print("\n".join("PROBLEM: " + p for p in problems) or "no problems found")
+
+# Try: add "(addresses C3)" to a view, or write a V5 cost view; give ADR-002 a revisit trigger.
+# Then paste your own AD and fix what it reports.
+</script></div>
+  <div data-post><script type="application/json">{"title": "A linter for architecture documents", "format": "LinkedIn post", "hook": "A 30-line script checks my architecture description: every concern has a view, every decision has a revisit trigger, every estimate is labelled. Reviewers can then spend their time on judgement.", "angle": "Automate the mechanical checks; save humans for the hard ones.", "show": "The lint output before and after fixes.", "ask": "What would you add to an architecture linter?", "why": "Practical tool with code."}</script></div>
+</div></section>
+
+<section class="band" id="s-hostile" data-t="Running the critique"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>Two rounds, blind first</h2>
+  <ol>
+    <li><b>Blind round.</b> Give the reviewer (AI or a peer) only the views, not your ADR rationale. Weak claims that the rationale was hiding will show up.</li>
+    <li><b>Full round.</b> Give everything, including ADRs and open issues. Now the reviewer checks whether your rationale holds.</li>
+    <li><b>Respond.</b> In <code>critique-response.md</code>, give every finding an ID, a response (fix, accept risk, reject) and a reason or evidence.</li>
+    <li><b>Close the loop.</b> Apply the fixes, re-run the linter, and note the version of the AD that answers the critique.</li>
+  </ol>
+  <div data-check><script type="application/json">{"q": "Why run a blind round before the full round?", "a": "Rationale can make weak claims look reasonable. Without it, the reviewer judges the views on their own, which is how a regulator or a new team member will first read them."}</script></div>
+  <div data-post><script type="application/json">{"title": "Review the design blind first", "format": "LinkedIn post", "hook": "I ran my architecture critique twice: first without my rationale, then with it. The blind round shows what a new reader actually sees.", "angle": "A blind first round exposes claims your reasoning was propping up.", "show": "The number of findings in each round.", "ask": "Have you tried blind design reviews?", "why": "Novel, simple technique."}</script></div>
+</div></section>
+
+<section class="band" id="s-lab" data-t="Lab"><div class="wrap col">
+  <div class="time">70 min</div>
+  <h2>Lab: the C1 architecture description</h2>
+  <ol>
+    <li><b>Assemble.</b> Create <code>docs/architecture-description.md</code>: stakeholders and concerns with IDs, views V1 to V6 (link or embed your week 4 to 9 work, trimmed), each saying which concerns it addresses, and an Open issues section.</li>
+    <li><b>Decision log.</b> Create <code>docs/decision-log.md</code>: one line per ADR (ID, decision, status, addresses, revisit trigger), linking to <code>docs/adr/</code>.</li>
+    <li><b>Lint.</b> Run the linter on your AD until it reports no problems, or each remaining one is an accepted open issue.</li>
+    <li><b>Critique.</b> Run the blind and full hostile reviews. Record every finding and response in <code>docs/critique-response.md</code>.</li>
+    <li><b>Fix.</b> Apply accepted fixes and tag the version: <code>git tag c1-ad-v1</code>.</li>
+    <li>Commit: <code>docs: C1 architecture description, decision log, critique response</code>. Then run <code>/review docs/architecture-description.md</code> for the mentor's full written review.</li>
+  </ol>
+  <div data-post><script type="application/json">{"title": "My first architecture description is public", "format": "LinkedIn post", "hook": "Six weeks of systems architecture study, one architecture description: views tied to stakeholder concerns, a decision log, and my answers to a hostile review.", "angle": "Show the work, including the critique.", "show": "The AD's table of contents and the critique summary.", "ask": "What would you look for first in someone's architecture description?", "why": "Milestone post; strong for your expert profile."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Check yourself</h2>
+  <div data-check><script type="application/json">{"q": "The linter reports no problems. Is your AD good?", "a": "Not necessarily. It only checks structure: coverage links, triggers and labels. Whether the views are correct, the decisions sound and the concerns the right ones is for the reviewer and the mentor."}</script></div>
+  <div data-post><script type="application/json">{"title": "A clean lint is not a good design", "format": "LinkedIn post", "hook": "My architecture linter passed. That only means the structure is complete; whether the design is right is still a human judgement.", "angle": "Know what your automation does not check.", "show": "The linter's checks listed next to what it cannot check.", "ask": "What does your team mistake for quality?", "why": "Honest and broadly relevant."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>AI lens: score the critique itself</h2>
+  <p>After the AI review, score its findings: how many were valid and specific, how many generic, how many wrong? Record the counts in your AI-use log. Over the year, these counts tell you where AI review helps you and where it wastes time.</p>
+  <div data-prompts><script type="application/json">[{"title": "Second-opinion on my responses", "text": "Here are the findings from a hostile review of my drone network architecture and my response to each (fix, accept risk, reject with reason) (below). For each response, say whether a strict review board would accept it, and if not, what is missing. Be brief.\n\n[paste critique-response.md]"}]</script></div>
+  <div data-post><script type="application/json">{"title": "How useful was the AI reviewer?", "format": "LinkedIn post", "hook": "I scored an AI's review of my architecture: valid and specific, generic, or wrong. The counts tell me where AI review earns its place.", "angle": "Measure AI usefulness instead of debating it.", "show": "Your three counts.", "ask": "Do you measure the quality of AI feedback you use?", "why": "Data-driven AI use; on theme."}</script></div>
+</div></section>
+

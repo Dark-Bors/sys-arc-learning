@@ -1,0 +1,199 @@
+{
+ "id": "c1-w06-exam",
+ "title": "Week 6 exam: decomposition and complexity",
+ "minutes": 60,
+ "pass": 70,
+ "intro": "Ten items on decomposition and structural complexity: certainty-marked multiple choice, a calculation, an ordering task, an open answer, a critique of an AI decomposition, and a design review with a late change.",
+ "items": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "arch"
+   ],
+   "stem": "A level-1 decomposition reads: fleet, hubs, software, reliability. What is wrong?",
+   "options": [
+    "Nothing; four children is fine",
+    "Reliability is a property that cuts across parts, not a part",
+    "Software should be split into two",
+    "Hubs belong under fleet"
+   ],
+   "answer": 1,
+   "why": "Mixing parts with a cross-cutting property breaks the one-criterion rule. Reliability belongs in requirements and analysis."
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "arch"
+   ],
+   "stem": "In C = C1 + C2·C3, what does C3 measure?",
+   "options": [
+    "The number of components",
+    "The sum of interface difficulties",
+    "The pattern of connections: graph energy divided by the number of components",
+    "The cost of the system"
+   ],
+   "answer": 2,
+   "why": "C3 is the topological term, E(A)/n, the sum of absolute eigenvalues of the adjacency matrix over n."
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "arch",
+    "decide"
+   ],
+   "stem": "Routing every hospital request through dispatch software instead of direct links mainly:",
+   "options": [
+    "Removes complexity from the system",
+    "Moves complexity into the dispatch software",
+    "Has no effect on complexity",
+    "Moves complexity to the hospitals"
+   ],
+   "answer": 1,
+   "why": "Fewer interfaces and a simpler pattern, but the dispatch component becomes harder (its α rises). Complexity moved, often to a better place."
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "arch",
+    "lead"
+   ],
+   "stem": "Which decomposition criterion best supports planning integration tests?",
+   "options": [
+    "By function",
+    "By physical and organisational part",
+    "By requirement ID",
+    "By risk level"
+   ],
+   "answer": 1,
+   "why": "Integration joins real parts across real interfaces, so split by part."
+  },
+  {
+   "id": "q5",
+   "type": "multi",
+   "points": 2,
+   "skills": [
+    "arch",
+    "data"
+   ],
+   "stem": "Which statements about the complexity metric are true? Select all that apply.",
+   "options": [
+    "It is best used to compare variants of the same system with the same estimates",
+    "A finer decomposition of the same system scores higher",
+    "It captures timing and software behaviour",
+    "An interface can add a lot of complexity through C3 even with a low β",
+    "It gives an absolute threshold for 'too complex'"
+   ],
+   "answers": [
+    0,
+    1,
+    3
+   ],
+   "why": "It is structural only, relative, and depends on decomposition level. Topology can dominate."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "points": 2,
+   "skills": [
+    "arch",
+    "data"
+   ],
+   "stem": "A system has 5 components with α = 3, 2, 4, 1, 2. Its interfaces give C2 = 3.0 and its graph energy is 6.0. What is C?",
+   "answer": 15.6,
+   "tol": 0.05,
+   "unit": "",
+   "why": "C1 = 12. C3 = 6.0 / 5 = 1.2. C = 12 + 3.0 × 1.2 = 15.6."
+  },
+  {
+   "id": "q7",
+   "type": "order",
+   "points": 2,
+   "skills": [
+    "arch"
+   ],
+   "stem": "Put the steps for scoring an architecture in order.",
+   "items": [
+    "Fix the decomposition level and criterion",
+    "List components and estimate α",
+    "List interfaces and estimate β",
+    "Build the adjacency matrix and compute graph energy",
+    "Compute C1, C2, C3 and C",
+    "Vary the least certain estimates and check the ranking"
+   ],
+   "why": "Scope first, then data, then computation, then sensitivity."
+  },
+  {
+   "id": "q8",
+   "type": "open",
+   "points": 3,
+   "skills": [
+    "arch",
+    "lead"
+   ],
+   "stem": "In 100–160 words, explain to the operator's engineering lead which integration architecture you recommend and what it costs, using your complexity comparison.",
+   "rubric": [
+    "Names the recommended variant and the scores, labelled as estimates",
+    "Explains where complexity moves (for example into dispatch software)",
+    "Reports the sensitivity check result",
+    "Names the costliest interface and what to do about it",
+    "Plain language"
+   ],
+   "model": "I recommend routing all hospital and airspace traffic through our dispatch software instead of linking parts directly. On our estimates it scores about 29 against 36 for direct links, and the ranking holds when I change the least certain estimates by a step. The cost is that dispatch becomes our most critical software: it needs stronger requirements, redundancy and testing, and a clear owner. The most expensive link in the direct design is between the pilot station and the airspace service, because it creates a second path that bypasses dispatch. In our design it does not exist. These numbers are judgement-based estimates, so I would review the three hardest interfaces with the airspace provider and hospital IT before contracts are signed."
+  },
+  {
+   "id": "q9",
+   "type": "critique",
+   "points": 3,
+   "skills": [
+    "aieval",
+    "arch"
+   ],
+   "stem": "An AI produced this decomposition of the network. Find what is wrong, why it matters and how to fix it.",
+   "artifact": "Level 1: Fleet | Hubs | Software | Safety | Hospital\n  Fleet: aircraft, batteries, chargers, payload box\n  Hubs: launch, chargers, staff\n  Software: dispatch, UTM, Remote ID, lab system\n  Safety: geofence, parachute, risk assessment\n  Hospital: station, nurses",
+   "flaws": [
+    "'Safety' is a property, not a part; it mixes criteria",
+    "Chargers appear under both fleet and hubs: overlap",
+    "UTM and the hospital lab system are external parties' systems placed inside 'Software'; the boundary is wrong",
+    "A parachute is part of the aircraft, a geofence part of the software, and a risk assessment is an analysis, not form",
+    "No interfaces are listed, so the decomposition cannot be used for integration"
+   ],
+   "model": "1) Safety is a cross-cutting property; remove it from level 1 and allocate geofence to software, parachute to the aircraft, and keep the risk assessment as analysis. 2) Chargers are duplicated; the hub owns the charger, the fleet owns the battery. 3) UTM/USS and the lab system belong to other organisations; model them as external interfaces (UTM / airspace and hospital interface), not as our software. 4) Without an interface list, the tree does not support integration planning. Fix: one criterion (part), no overlaps, boundary drawn, interfaces listed."
+  },
+  {
+   "id": "q10",
+   "type": "board",
+   "points": 4,
+   "skills": [
+    "arch",
+    "decide",
+    "lead"
+   ],
+   "topic": "Design review: decomposition and integration architecture (Studio 6)",
+   "bring": "Your decomposition-wk06.md, interfaces-wk06.md and complexity-wk06.md.",
+   "stem": "Chief engineer: Walk me through your level 1 and the integration variant you chose. Which interface are you most worried about, and why?",
+   "turns": 4,
+   "inject_at": 1,
+   "changes": [
+    "The hospital IT department will only accept a connection to its lab system through its own integration engine, not from your dispatch software.",
+    "The USS provider you planned to use is exiting the market; the replacement has a different interface.",
+    "Hubs will now be run by a logistics partner, not by your company.",
+    "The regulator requires the remote pilot to have a direct link to the airspace service, independent of dispatch."
+   ],
+   "rubric": [
+    "States level 1, the criterion and the chosen variant precisely",
+    "Traces the late change to the interfaces and parts it affects",
+    "Estimates how the complexity comparison changes (direction and rough size) and why",
+    "Proposes a containment response (adapter, standard, ownership change) with its trade-off",
+    "Says what to re-score or test to confirm"
+   ]
+  }
+ ]
+}

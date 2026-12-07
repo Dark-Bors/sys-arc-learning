@@ -1,0 +1,126 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 1 of 4 · Lesson · 2.5 h</div>
+    <h1>Decide the expensive things first</h1>
+    <p class="lede">An architecture is a small set of decisions that are hard to change and shape everything else. This lesson shows how to list them, see which ones are coupled, and decide them in the right order, so the big uncertainty is gone before detailed design starts.</p>
+    <div class="meta"><span><b>Prereq</b> Weeks 5 and 6 (concept, decomposition)</span><span><b>Deliverable</b> a first list of the network's architectural decisions with options</span></div>
+    <ol class="obj"><li>Tell an architectural decision from a design detail.</li><li>Write a decision with its options and the decisions it is coupled to.</li><li>Order decisions by sensitivity and connectivity.</li><li>Record a decision as an architecture decision record (ADR).</li></ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="decisions"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-hook" data-t="Hook"><div class="wrap col">
+  <div class="time">5 min</div>
+  <h2>Ten decisions, 7,776 architectures</h2>
+  <p>The figure shows ten decisions every drone delivery operator has to make. With two or three options each, that is 7,776 possible architectures before you choose a single part. You cannot study them all, and you should not decide them in the order they happen to come up.</p>
+  <p>Some decisions, like the vehicle type, change almost everything else. Others, like build-or-buy for dispatch software, can wait. Hover over the points and move the sensitivity sliders: the order changes with your judgement, and that judgement is the architect's job.</p>
+  <div data-post><script type="application/json">{"title": "7,776 architectures before choosing a part", "format": "LinkedIn post", "hook": "Ten decisions with two or three options each gives a hospital drone network 7,776 possible architectures before anyone picks a component.", "angle": "Architecture is choosing the few decisions that matter, in the right order.", "show": "The sensitivity-connectivity plot of the ten decisions.", "ask": "Which decision in your product should have been made first but was not?", "why": "A big number and a clear plot; strong hook for engineers."}</script></div>
+</div></section>
+
+<section class="band" id="s-decisions" data-t="Architectural decisions"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>What makes a decision architectural?</h2>
+  <p>A decision is architectural when it is <b>hard to reverse</b>, <b>shapes many other decisions</b>, and <b>drives the emergent properties</b> the stakeholders care about (delivery time, safety, cost). Everything else is design detail and can be decided later, closer to the information.</p>
+  <table class="stack"><thead><tr><th>Decision</th><th>Architectural?</th><th>Why</th></tr></thead><tbody>
+    <tr><td>Vehicle type (fixed-wing, multirotor, hybrid)</td><td>Yes</td><td>Sets range, hand-over options, certification path, hub spacing</td></tr>
+    <tr><td>One pilot per drone, or one pilot for many</td><td>Yes</td><td>Sets staffing cost, detect-and-avoid needs, regulatory approval route</td></tr>
+    <tr><td>Colour of the payload box</td><td>No</td><td>Reversible and couples to nothing important</td></tr>
+    <tr><td>Battery cell supplier</td><td>Usually no</td><td>Matters for cost and supply, but swappable within one battery design</td></tr>
+  </tbody></table>
+  <p>Writing decisions down as decisions, with options, is the core idea of this module. It turns "the design" from a picture into a set of choices someone can question.</p>
+  <div data-post><script type="application/json">{"title": "Three tests for an architectural decision", "format": "LinkedIn post", "hook": "Hard to reverse, shapes many other decisions, drives what stakeholders care about. If a choice passes all three, it is architecture.", "angle": "A simple filter that keeps architecture reviews on the right topics.", "show": "The four-row table for a drone network.", "ask": "What is the most expensive decision your team treated as a detail?", "why": "Quotable rule of thumb with a concrete example."}</script></div>
+</div></section>
+
+<section class="band" id="s-options" data-t="Options and the space"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>Every decision has options</h2>
+  <p>A decision written without options is a conclusion in disguise. For each decision, list at least two real options, including the one you dislike. In the figure each decision shows its options on hover. Multiply the option counts and you get the size of the architecture space: 3 × 3 × 3 × 2 × 2 × 3 × 3 × 2 × 2 × 2 = 7,776.</p>
+  <p>Many combinations are impossible or silly: a fixed-wing aircraft cannot use a tether; one pilot watching many drones cannot rely on visual lookout alone. These are <b>constraints between decisions</b>, and they are where coupling shows up.</p>
+  <div data-check><script type="application/json">{"q": "Write the decision 'command link' with three options and one constraint it has with another decision.", "a": "Command link: cellular network / dedicated radio / satellite. Constraint: if one pilot supervises many drones (D5 = 1:N), the link must be reliable enough for the pilot to intervene on any drone; a link with known coverage gaps may rule out 1:N on some routes."}</script></div>
+  <div data-post><script type="application/json">{"title": "A decision without options is a conclusion", "format": "LinkedIn post", "hook": "If your design document lists a decision with only one option, it is a conclusion in disguise. I now force two real options for every architectural decision.", "angle": "Options make reasoning visible and reviewable.", "show": "One decision from the drone network with its three options.", "ask": "How many options do your design reviews usually see?", "why": "Short and challenging; good comment bait."}</script></div>
+</div></section>
+
+<section class="band" id="s-coupling" data-t="Coupled decisions"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>Decisions that cannot be made alone</h2>
+  <p>Two decisions are <b>coupled</b> when the best option for one depends on the other. The vehicle type and the hand-over are tightly coupled; the payload box and the dispatch software barely are. This diagram shows the couplings used in the figure:</p>
+  <pre class="mermaid" aria-label="Coupling between the ten architectural decisions">flowchart LR
+  D1["D1 Vehicle"] --- D2["D2 Hand-over"]
+  D1 --- D3["D3 Network"]
+  D1 --- D4["D4 Energy"]
+  D1 --- D6["D6 Detect and avoid"]
+  D1 --- D7["D7 Command link"]
+  D1 --- D8["D8 Payload box"]
+  D2 --- D3
+  D2 --- D8
+  D3 --- D4
+  D3 --- D9["D9 Dispatch software"]
+  D5["D5 Pilot ratio"] --- D6
+  D5 --- D7
+  D5 --- D9
+  D6 --- D10["D10 Airspace connection"]
+  D9 --- D10</pre>
+  <p>D1 is coupled to six others; D4, D7, D8 and D10 to two each. Decide D1 late and you reopen half the architecture. Decide D10 late and little changes.</p>
+  <div data-post><script type="application/json">{"title": "The decision that touches six others", "format": "LinkedIn post", "hook": "In my drone network's decision graph, the vehicle type is coupled to six of the nine other architectural decisions. Deciding it late would reopen half the design.", "angle": "Map decision coupling to see what must be decided early.", "show": "The decision coupling graph.", "ask": "Which decision in your system has the most couplings?", "why": "A clear graph and an actionable idea."}</script></div>
+</div></section>
+
+<section class="band" id="s-upstream" data-t="Driving ambiguity upstream"><div class="wrap col">
+  <div class="time">35 min</div>
+  <h2>Worked example: deciding in the right order</h2>
+  <p>Crawley and colleagues suggest ordering decisions by two measures: <b>sensitivity</b> (how much the decision moves the metrics you care about) and <b>connectivity</b> (how many other decisions it is coupled to). Decisions high on both go first; low on both can wait.</p>
+  <p>With the figure's default estimates, the order starts D1 vehicle (5 × 6 = 30), then D3 network (4 × 4 = 16), D5 pilot ratio (5 × 3 = 15), D2 hand-over and D6 detect-and-avoid (4 × 3 = 12 each). The S2 runner shows what that buys. Of the 7,776 combinations, 4,200 survive the simple constraints. Fixing the four upstream decisions (hybrid, one pilot for many, hubs, tether) leaves 96 architectures. Fixing four low-impact decisions instead (buy dispatch, connect via a USS, standard box, battery swap) still leaves 270, and the big questions are all still open.</p>
+  <table class="stack"><thead><tr><th>Order</th><th>Architectures left after 4 decisions</th><th>Ambiguity left</th></tr></thead><tbody>
+    <tr><td>Upstream first (D1, D5, D3, D2)</td><td>96</td><td>6.6 bits</td></tr>
+    <tr><td>Low-impact first (D9, D10, D8, D4)</td><td>270</td><td>8.1 bits</td></tr>
+  </tbody></table>
+  <p>"Driving ambiguity upstream" means exactly this: spend the early, cheap phase of the project removing the uncertainty that would be most expensive to remove later.</p>
+  <div class="why"><b>Estimates, again.</b> Sensitivity scores are judgement until week 8 and later trade studies give you numbers. The value is that the judgement is written down where a reviewer can disagree with it.</div>
+  <div data-post><script type="application/json">{"title": "Drive ambiguity upstream", "format": "Article (600 words)", "hook": "Fixing four upstream decisions left 96 architectures for a drone network; fixing four low-impact ones left 270 and every big question still open.", "angle": "Order decisions by sensitivity and connectivity; the order is an architectural decision itself.", "show": "The ordering table and the plot, labelled as teaching estimates.", "ask": "How does your team decide what to decide first?", "why": "Original, quantified take on a classic architecture principle."}</script></div>
+</div></section>
+
+<section class="band" id="s-adr" data-t="Recording decisions"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>Architecture decision records</h2>
+  <p>Michael Nygard proposed a light format for recording decisions: a short file per decision with <b>Title, Status, Context, Decision, Consequences</b>. It lives in the repository next to the work, so the reason survives the people who made it.</p>
+  <pre>ADR-001: Vehicle type
+Status: proposed (2026-12)
+Context: Sites are 3-15 km apart (assumption until the region is mapped).
+  Hand-over options depend on hover. Range sets hub spacing.
+Options: fixed-wing | multirotor | hybrid VTOL
+Decision: hybrid VTOL (lift and cruise motors).
+Consequences: + hover allows tether or station hand-over; + cruise range for
+  one hub per region. - two propulsion systems to certify and maintain;
+  - hover energy at every delivery. Revisit if: sites are under 5 km apart
+  (multirotor may win) or hand-over can be a drop (fixed-wing may win).</pre>
+  <p>Note the <b>Revisit if</b> line. A good ADR says what new information would reopen it. That is how you keep a decision firm without making it blind.</p>
+  <div data-cards><script type="application/json">[{"title": "Michael Nygard: Documenting Architecture Decisions", "note": "Cognitect blog, 2011 · the original ADR proposal", "url": "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions"}, {"title": "Martin Fowler: Architecture Decision Record", "note": "Short explainer with practical advice", "url": "https://www.martinfowler.com/bliki/ArchitectureDecisionRecord.html"}]</script></div>
+  <div data-post><script type="application/json">{"title": "Every ADR needs a 'revisit if' line", "format": "LinkedIn post", "hook": "My architecture decision records end with one line: what new information would reopen this decision. It keeps decisions firm without making them blind.", "angle": "A small addition to Nygard's ADR format with big effect.", "show": "ADR-001 for the drone network's vehicle type.", "ask": "Do your decision records say when to revisit them?", "why": "Practical tip, easy to adopt."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Check yourself</h2>
+  <div data-check><script type="application/json">{"q": "Why is 'buy or build dispatch software' lower priority than 'one pilot per drone or many'?", "a": "It has low connectivity (coupled to network form, pilot ratio and airspace connection only through software interfaces) and, at this stage, moderate sensitivity. The pilot ratio sets staffing cost and drives detect-and-avoid and link decisions and the approval route, so it should be fixed first."}</script></div>
+  <div data-check><script type="application/json">{"q": "A colleague wants to start by choosing the battery supplier because the lead time is long. How do you answer?", "a": "Lead time is a schedule reason, not an architectural one. The battery design depends on the vehicle type and energy concept (D1, D4). Choosing a supplier first would constrain those upstream decisions. Fix D1 and D4, then select the supplier; if lead time is critical, reserve capacity without committing to a design."}</script></div>
+  <div data-post><script type="application/json">{"title": "Schedule pressure versus decision order", "format": "LinkedIn post", "hook": "Long lead time is a reason to start procurement early, not a reason to decide architecture in the wrong order.", "angle": "Separate schedule urgency from decision dependency.", "show": "The battery supplier example in three sentences.", "ask": "How do you handle long-lead items before architecture is fixed?", "why": "Real tension every engineering lead faces."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>AI lens: widen the options, not the decisions</h2>
+  <p>AI is good at listing options you did not think of. It is poor at judging which decisions matter for your context. Use it to widen each decision's option list, then make the sensitivity and coupling calls yourself.</p>
+  <div data-prompts><script type="application/json">[{"title": "Widen the options", "text": "For a hospital medical drone delivery network, here are 10 architectural decisions with my options (below). For each decision, suggest at most two options I missed that are used or seriously proposed somewhere, and name where. Do not rank them.\n\n[paste your list]"}, {"title": "Find hidden coupling", "text": "Here are my 10 architectural decisions and the couplings I see between them (below). Which important coupling have I missed? Give at most three, each with one sentence on why the best option of one depends on the other."}]</script></div>
+  <p><b>Verify:</b> every new option needs a real example or a reason; every new coupling needs a one-line mechanism. Otherwise, reject and log it.</p>
+  <div data-post><script type="application/json">{"title": "AI for options, humans for priorities", "format": "LinkedIn post", "hook": "I used AI to widen the option list for each architectural decision in my drone network. I did not let it decide which decisions matter.", "angle": "Split the work: AI generates breadth, the architect judges importance.", "show": "One option the AI added that you kept, and one you rejected.", "ask": "Where do you draw the line on AI in design decisions?", "why": "Fits your verified-AI theme."}</script></div>
+</div></section>
+
+<section class="band" id="s-read" data-t="Go deeper"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Go deeper (pick one)</h2>
+  <div data-cards><script type="application/json">[{"title": "ADR GitHub organisation", "note": "Templates and tools for architecture decision records, including MADR", "url": "https://adr.github.io/"}, {"title": "MIT OCW ESD.34 System Architecture", "note": "Free lecture notes · decisions and architecture", "url": "https://ocw.mit.edu/courses/esd-34-system-architecture-january-iap-2007/"}]</script></div>
+  <div data-post><script type="application/json">{"title": "Resources on architecture decisions", "format": "LinkedIn post", "hook": "This week I am learning to treat architecture as a set of decisions, using Nygard's ADRs and MIT's free system architecture notes.", "angle": "Share sources that changed how you think.", "show": "One ADR from your drone network.", "ask": "What is your favourite decision-record template?", "why": "Helpful and low effort."}</script></div>
+</div></section>
+

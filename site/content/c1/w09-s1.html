@@ -1,0 +1,98 @@
+<header class="band" style="background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px"><div class="wrap hero">
+  <div>
+    <!--crumb-->
+    <div class="kicker">Session 1 of 4 · Lesson · 2.5 h</div>
+    <h1>A heavier payload changes the hospital roof</h1>
+    <p class="lede">Change one part of a drone and other parts follow: propulsion, battery, then equipment at the hospital. This lesson introduces the design structure matrix (DSM), a compact way to see those dependencies, group parts into modules, and predict how far a change will travel.</p>
+    <div class="meta"><span><b>Prereq</b> Week 6 (decomposition and interfaces)</span><span><b>Deliverable</b> a component DSM of the network and a first change-propagation trace</span></div>
+    <ol class="obj"><li>Read and build a component DSM.</li><li>Cluster a DSM into modules and compare clusterings by coordination cost.</li><li>Explain the benefits and costs of modularity.</li><li>Trace how a change propagates and find where to put a standard interface.</li></ol>
+  </div>
+  <div class="fig" style="margin:0" data-w="dsm"></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll" id="toc"></div></nav>
+
+<section class="band" id="s-hook" data-t="Hook"><div class="wrap col">
+  <div class="time">5 min</div>
+  <h2>One kilogram more</h2>
+  <p>The lab wants a bigger payload box for blood products. In the figure, the change starts in the payload box. Propulsion must change with a likelihood of 0.80, the airframe 0.66, and the landing station at every hospital 0.69. A change on the drone has reached hospital roofs. Now tick <b>Standard landing interface</b>: the station drops to 0.15. One interface decision contained the change.</p>
+  <div data-post><script type="application/json">{"title": "One kilogram more", "format": "LinkedIn post", "hook": "In my drone network model, a bigger payload box changes the landing station at every hospital with a likelihood of 0.69. A standard landing interface cuts that to 0.15.", "angle": "Interfaces decide how far changes travel.", "show": "The two propagation bar charts, labelled as teaching estimates.", "ask": "Which change in your product travelled furthest?", "why": "Concrete ripple story every hardware engineer knows."}</script></div>
+</div></section>
+
+<section class="band" id="s-dsm" data-t="The design structure matrix"><div class="wrap col">
+  <div class="time">25 min</div>
+  <h2>A square matrix of dependencies</h2>
+  <p>A DSM lists the same elements on rows and columns. A mark in a cell says one element depends on another. Read the figure with the convention used throughout this course: <b>a row is affected by changes in the column</b> (inputs in rows). The diagonal is the element itself.</p>
+  <p>DSMs come in several kinds: <b>component</b> (parts and their interfaces, this week), <b>people or team</b> (who must talk to whom), <b>activity</b> (task sequencing) and <b>parameter</b> (design variables). The component DSM is the architect's view: it shows which parts are coupled and how strongly.</p>
+  <div class="why"><b>DSM or N² diagram?</b> They are close relatives. The N² diagram (week 14) puts elements on the diagonal and what flows between them in the cells. The DSM is better for analysis (clustering, sequencing); the N² is better for interface definition.</div>
+  <div data-cards><script type="application/json">[{"title": "DSMweb: Introduction to DSM", "note": "dsmweb.org · what a DSM is, kinds of DSM, how to read one", "url": "https://dsmweb.org/introduction-to-dsm/"}]</script></div>
+  <div data-post><script type="application/json">{"title": "Read a DSM in one minute", "format": "LinkedIn post", "hook": "A design structure matrix shows every dependency between parts on one page. I built one for a drone delivery network and the coupled parts jumped out.", "angle": "A compact, underused tool for hardware architecture.", "show": "Your DSM screenshot with one row explained.", "ask": "Do you use DSMs in your projects?", "why": "Introduces a powerful tool with a visual."}</script></div>
+</div></section>
+
+<section class="band" id="s-cluster" data-t="Clustering into modules"><div class="wrap col">
+  <div class="time">30 min</div>
+  <h2>Worked example: three ways to group ten parts</h2>
+  <p>Clustering reorders the DSM so that dependent parts sit together, then draws module boundaries around dense blocks. A simple way to compare groupings is a <b>coordination cost</b>: a dependency inside a module costs the module's size (a small team talks), and one across modules costs the whole system size (everyone must be involved).</p>
+  <table class="stack"><thead><tr><th>Grouping</th><th>Coordination cost</th></tr></thead><tbody>
+    <tr><td>No modules (every part alone)</td><td>200</td></tr>
+    <tr><td>Split by current team (as the org chart happens to be)</td><td>168</td></tr>
+    <tr><td>Vehicle · avionics · ground</td><td>135</td></tr>
+  </tbody></table>
+  <p>Tick <b>Cluster into modules</b> in the figure. Most marks fall inside the teal blocks. The orange ones outside are the interfaces between modules, and one row has most of them: the <b>landing station</b>. It depends on the payload box, the airframe, the battery and dispatch. Parts like this are called integrative or bus elements. You do not fix them by moving them to another module; you fix them by standardising what they connect to.</p>
+  <div data-check><script type="application/json">{"q": "Why does the 'split by team' grouping cost more than 'vehicle · avionics · ground'?", "a": "Because the team split puts strongly dependent parts (for example propulsion and battery, airframe and payload box) in different groups, so their dependencies cross module lines and need system-wide coordination. The architecture-driven grouping keeps them inside one module."}</script></div>
+  <div data-post><script type="application/json">{"title": "When the org chart costs coordination", "format": "LinkedIn post", "hook": "Grouping my drone network's parts by current team gave a coordination cost of 168. Grouping by the dependency structure gave 135.", "angle": "Let the DSM, not the org chart, define modules; then align teams.", "show": "The three-row table and the clustered DSM.", "ask": "Did your team structure follow your architecture, or the reverse?", "why": "Organisational design meets architecture; broad appeal."}</script></div>
+</div></section>
+
+<section class="band" id="s-modularity" data-t="Modularity: benefits and costs"><div class="wrap col">
+  <div class="time">20 min</div>
+  <h2>Why modular, and when not</h2>
+  <table class="stack"><thead><tr><th>Modularity gives</th><th>Modularity costs</th></tr></thead><tbody>
+    <tr><td>Parallel development by separate teams</td><td>Interface overhead: connectors, protocols, documents</td></tr>
+    <tr><td>Upgrades without redesign (a new battery fits the same bay)</td><td>Mass and volume: an integral design can be lighter</td></tr>
+    <tr><td>Simpler test: modules verified alone first</td><td>Performance left on the table at module boundaries</td></tr>
+    <tr><td>Variants: one airframe, several payload boxes</td><td>Early commitment: the interface must be right early</td></tr>
+  </tbody></table>
+  <p>Aircraft push towards integral designs because mass is precious. Ground systems (hubs, stations, software) can usually afford modularity. That is why a sensible drone network is often integral in the air and modular on the ground, with a standard interface at the landing station between them.</p>
+  <div data-post><script type="application/json">{"title": "Integral in the air, modular on the ground", "format": "LinkedIn post", "hook": "Mass pushes the aircraft towards an integral design; flexibility pushes the ground system towards modules. The interface between them is the landing station.", "angle": "Modularity is a trade, not a virtue.", "show": "The four-row benefits and costs table.", "ask": "Where does your product sit between integral and modular?", "why": "Clear principle with a crisp line."}</script></div>
+</div></section>
+
+<section class="band" id="s-propagation" data-t="Change propagation"><div class="wrap col">
+  <div class="time">35 min</div>
+  <h2>How far a change travels</h2>
+  <p>A change propagates when one part's change forces changes in others. Give each dependency a <b>likelihood</b> (how often a change crosses it) and you can estimate how likely each part is to be affected. The figure uses a simple rule: a part's likelihood of change is one minus the product, over its inputs, of (1 − input likelihood × link likelihood), applied for up to four steps. It assumes paths are independent, which overestimates a little when paths share links.</p>
+  <table class="stack"><thead><tr><th>Payload box changes</th><th>As drawn</th><th>With a standard landing interface</th></tr></thead><tbody>
+    <tr><td>Propulsion</td><td>0.80</td><td>0.80</td></tr>
+    <tr><td>Landing station (every hospital)</td><td>0.69</td><td>0.15</td></tr>
+    <tr><td>Airframe</td><td>0.66</td><td>0.66</td></tr>
+    <tr><td>Battery</td><td>0.47</td><td>0.47</td></tr>
+    <tr><td>Dispatch software</td><td>0.25</td><td>0.15</td></tr>
+  </tbody></table>
+  <p>The vehicle parts still change: a heavier payload needs more thrust and energy, which is physics. But the hospital stations, which are expensive to change because there are many of them and they belong to someone else, are now shielded. That is the architect's lever: put standard interfaces where changes would otherwise cross into expensive, numerous or external parts.</p>
+  <p>Changes also have <b>multipliers</b> (parts that pass on more change than they receive, like propulsion here) and <b>absorbers</b> (parts with margin that soak changes up). Margins in the propulsion and battery would turn them from multipliers into absorbers, at the cost of mass.</p>
+  <div data-post><script type="application/json">{"title": "Put standard interfaces where change is expensive", "format": "Article (600 words)", "hook": "A change-propagation estimate on my drone network showed where a standard interface pays off: between the aircraft and the many hospital stations, not inside the aircraft.", "angle": "Use propagation to decide where to standardise and where to add margin.", "show": "The before-and-after table and the DSM.", "ask": "Where did a standard interface save your project from a ripple?", "why": "Quantified, practical architecture insight."}</script></div>
+</div></section>
+
+<section class="band" id="s-check" data-t="Check yourself"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Check yourself</h2>
+  <div data-check><script type="application/json">{"q": "The landing station row has marks from three modules. What does that tell you and what would you do?", "a": "It is an integrative element coupled to the vehicle, the ground system and dispatch. Define a standard interface (mechanical, electrical, data) for landing and payload hand-over, so the station depends on the interface, not on the current airframe or box."}</script></div>
+  <div data-check><script type="application/json">{"q": "Why does the propagation rule overestimate when two paths share a link?", "a": "It treats the paths as independent, so the shared link's likelihood is counted on both paths. In reality, if the shared link does not transmit the change, neither path does."}</script></div>
+  <div data-post><script type="application/json">{"title": "Multipliers and absorbers", "format": "LinkedIn post", "hook": "Some parts pass on more change than they receive (multipliers), others soak it up (absorbers). Margins are how you turn one into the other.", "angle": "Design margins are change-management tools.", "show": "The propulsion example in two sentences.", "ask": "Where do you deliberately keep margin to absorb change?", "why": "A useful concept many engineers lack words for."}</script></div>
+</div></section>
+
+<section class="band" id="s-ai" data-t="AI lens"><div class="wrap col">
+  <div class="time">15 min</div>
+  <h2>AI lens: let the AI propose dependencies, then justify each</h2>
+  <p>An AI can draft a DSM quickly from a component list. It will also invent dependencies that sound plausible. Accept a mark only if you can write the mechanism in one line (mass, power, data, geometry, procedure).</p>
+  <div data-prompts><script type="application/json">[{"title": "Draft dependencies", "text": "Here is the component list of a hospital drone delivery network (below). For each ordered pair where a change in the first likely forces a change in the second, give: from, to, mechanism (mass, power, data, geometry or procedure), and a likelihood 0.1-0.9 with one-line reason. Only list pairs with a real mechanism.\n\n[paste component list]"}]</script></div>
+  <p><b>Verify:</b> every accepted mark has a mechanism. Compare the AI's likelihoods with yours and log where you differ by more than 0.3.</p>
+  <div data-post><script type="application/json">{"title": "Every DSM mark needs a mechanism", "format": "LinkedIn post", "hook": "An AI drafted my drone network's DSM in seconds. I kept only the dependencies where I could name the mechanism: mass, power, data, geometry or procedure.", "angle": "AI drafts; the mechanism test filters.", "show": "A few accepted and rejected marks with their mechanisms.", "ask": "How do you validate AI-drafted engineering models?", "why": "On-theme and practical."}</script></div>
+</div></section>
+
+<section class="band" id="s-read" data-t="Go deeper"><div class="wrap col">
+  <div class="time">10 min</div>
+  <h2>Go deeper</h2>
+  <div data-cards><script type="application/json">[{"title": "MIT OCW 16.842 Fundamentals of Systems Engineering", "note": "Free lectures · DSM and modularity appear in the architecture sessions", "url": "https://ocw.mit.edu/courses/16-842-fundamentals-of-systems-engineering-fall-2015/"}, {"title": "NetworkX: greedy modularity communities", "note": "Documentation for the clustering function used in the lab", "url": "https://networkx.org/documentation/networkx-2.7.1/reference/algorithms/generated/networkx.algorithms.community.modularity_max.greedy_modularity_communities.html"}]</script></div>
+  <div data-post><script type="application/json">{"title": "Learning DSMs from free sources", "format": "LinkedIn post", "hook": "This week: design structure matrices, clustering and change propagation, from DSMweb and MIT's free systems engineering lectures.", "angle": "Share good free sources.", "show": "One sentence on what a DSM showed you.", "ask": "Any DSM tools you recommend?", "why": "Keeps the rhythm; helpful."}</script></div>
+</div></section>
+

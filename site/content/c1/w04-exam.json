@@ -1,0 +1,198 @@
+{
+ "id": "c1-w04-exam",
+ "title": "Week 4 exam: feedback, delays and leverage",
+ "minutes": 60,
+ "pass": 70,
+ "intro": "Ten items on systems thinking for the drone network: certainty-marked multiple choice, a calculation, an ordering task, an open answer, a critique of an AI-drawn diagram, and a design review where a chief engineer changes the situation late.",
+ "items": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "thinking"
+   ],
+   "stem": "A loop has these link polarities: +, −, +, −, −. What kind of loop is it?",
+   "options": [
+    "Reinforcing: more plus signs than minus signs",
+    "Balancing: an odd number of minus signs",
+    "Reinforcing: an odd number of links",
+    "Cannot tell without the variable names"
+   ],
+   "answer": 1,
+   "why": "Three minus signs is odd, so a change comes back reversed: balancing. Only the count of minus signs matters."
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "thinking",
+    "rel"
+   ],
+   "stem": "Which drone-network property is NOT emergent?",
+   "options": [
+    "95th-percentile delivery time",
+    "Risk to people on the ground",
+    "The rated capacity of one battery pack",
+    "Community acceptance"
+   ],
+   "answer": 2,
+   "why": "A battery's rated capacity is a property of a part, testable on a bench. The others only exist when parts, operations and people interact."
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "thinking"
+   ],
+   "stem": "In a CLD, the link 'delivery time → attractiveness to hospitals' should be:",
+   "options": [
+    "+ because both are about hospitals",
+    "− because a longer delivery time makes the service less attractive",
+    "+ because attractiveness depends on delivery time",
+    "Unsigned, because attractiveness cannot be measured"
+   ],
+   "answer": 1,
+   "why": "If delivery time rises, attractiveness ends up lower than it would have been: opposite direction, so −. Hard-to-measure variables still get a polarity."
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "points": 1,
+   "skills": [
+    "thinking",
+    "decide"
+   ],
+   "stem": "Hospitals react to service quality 6 months late, and deliveries oscillate between fast and slow. Which intervention sits highest on Meadows' list?",
+   "options": [
+    "Buy faster drones",
+    "Cut battery swap time by a minute",
+    "Publish delivery-time data to hospitals every week",
+    "Add one more drone"
+   ],
+   "answer": 2,
+   "why": "Shortening a delay and improving an information flow act on structure. The other three are parameters, the weakest kind of leverage."
+  },
+  {
+   "id": "q5",
+   "type": "multi",
+   "points": 2,
+   "skills": [
+    "thinking",
+    "sim"
+   ],
+   "stem": "Which statements about stocks are true? Select all that apply.",
+   "options": [
+    "A stock changes only through its flows",
+    "Stocks are where delays and inertia come from",
+    "Delivery time computed each month from utilisation is a stock",
+    "A perceived value that adjusts slowly toward the truth is a stock",
+    "A flow can be measured at a single instant without a time unit"
+   ],
+   "answers": [
+    0,
+    1,
+    3
+   ],
+   "why": "Stocks accumulate flows, which makes them slow and creates delay. A value recomputed each step is an auxiliary variable. Flows always carry 'per time'."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "points": 2,
+   "skills": [
+    "sim"
+   ],
+   "stem": "In the loop model, 6 hospitals each send 1.2 requests per hour. Noise rules cut operating hours to 75 % of the day (h = 0.75), so the same daily demand arrives in fewer hours. With 5 drones and 26-minute missions, what is the utilisation during operating hours? (2 decimals)",
+   "answer": 0.83,
+   "tol": 0.01,
+   "unit": "",
+   "why": "λ = 7.2/h; in operating hours 7.2 / 0.75 = 9.6/h. ρ = 9.6 × 26 / (60 × 5) = 0.832. Above the knee: restrictions turned a comfortable 0.62 into congestion."
+  },
+  {
+   "id": "q7",
+   "type": "order",
+   "points": 2,
+   "skills": [
+    "thinking"
+   ],
+   "stem": "Put the steps for building a causal loop diagram in order.",
+   "items": [
+    "Draw the boundary: inside, environment, outside",
+    "List the variables as nouns that can rise or fall",
+    "Draw the causal links and give each a polarity",
+    "Find the closed loops and name them R or B by counting minus signs",
+    "Mark the important delays",
+    "Check each loop against evidence or label it an assumption"
+   ],
+   "why": "Boundary first, so you know what belongs; then variables, links, loops, delays, and finally evidence."
+  },
+  {
+   "id": "q8",
+   "type": "open",
+   "points": 3,
+   "skills": [
+    "thinking",
+    "lead"
+   ],
+   "stem": "In 100–160 words, explain to the health-system executive why adding drones on a fixed schedule did not keep deliveries fast in your model, and what you would do instead.",
+   "rubric": [
+    "Explains the reinforcing adoption loop and the balancing congestion loop",
+    "Names the delay (hospitals or procurement react late) as the cause of overshoot",
+    "Proposes a policy or structural change (a utilisation rule, a shorter lead time, better information) rather than only 'more drones'",
+    "Labels the numbers as simulated and says what data would confirm it",
+    "Plain language with no unexplained jargon"
+   ],
+   "model": "Our model shows a cycle, not a shortage. When deliveries are fast, more hospitals join; their requests fill the drones, and deliveries slow down. Hospitals notice a couple of months later, by which time the next drones have arrived, so the cycle repeats. Adding drones on a calendar always arrives either too early or too late. I recommend a rule instead: order capacity whenever drones are busy more than 70 % of the time, and shorten how long new capacity takes to arrive, for example by leasing. Publishing delivery times to hospitals monthly also shortens the delay. These results come from a simulation with assumed numbers; three months of real request data would let us confirm them."
+  },
+  {
+   "id": "q9",
+   "type": "critique",
+   "points": 3,
+   "skills": [
+    "aieval",
+    "thinking"
+   ],
+   "stem": "An AI drew this causal loop diagram of the drone network. Find what is wrong, why it matters, and how you would fix it.",
+   "artifact": "flowchart LR\n  A[Hospitals using service] -->|+| D[Requests per hour]\n  D -->|−| U[Fleet utilisation]\n  U -->|+| T[Slow deliveries]\n  T -->|+| X[Attractiveness]\n  X -->|+| A\n  F[Fleet size] -->|+| U\nLoop A-D-U-T-X-A: labelled R1 (reinforcing)",
+   "flaws": [
+    "Requests → utilisation should be + (more requests, busier drones)",
+    "Fleet size → utilisation should be − (more drones, each less busy)",
+    "'Slow deliveries' is not a neutral variable; use 'delivery time'",
+    "Delivery time → attractiveness should be −",
+    "With the signs corrected the main loop has one minus sign and is balancing (B1), not reinforcing"
+   ],
+   "model": "1) D → U is wrong: more requests raise utilisation (+). 2) Fleet → U should be −. 3) 'Slow deliveries' bakes a direction into the name; use 'delivery time' so the variable can rise or fall. 4) Delivery time → attractiveness is −. 5) With correct signs the loop has one minus sign and is balancing (congestion), so the label R1 is wrong. The AI's errors cancelled out to the wrong loop type, which is why you check every link, not just the conclusion."
+  },
+  {
+   "id": "q10",
+   "type": "board",
+   "points": 4,
+   "skills": [
+    "thinking",
+    "decide",
+    "lead"
+   ],
+   "topic": "Design review: your fleet growth policy (Studio 4)",
+   "bring": "Your loops-wk04.md: the executive answer and the policy table.",
+   "stem": "Chief engineer: You propose a fleet growth policy for the first three years. State the policy, the loop it acts on, and the delay that worries you most.",
+   "turns": 4,
+   "inject_at": 1,
+   "changes": [
+    "The drone supplier's lead time has just gone from 2 months to 9 months.",
+    "A neighbourhood group won a rule limiting flights to 07:00–19:00 on your busiest route.",
+    "Two large hospitals want to join next month, doubling demand at once.",
+    "The regional health authority will publish delivery times for every hospital monthly, starting now."
+   ],
+   "rubric": [
+    "States the policy precisely (trigger, size, lead time), not 'add drones as needed'",
+    "Traces the late change through the loops: which loop gets stronger or weaker, and which delay changes",
+    "Says what breaks first and roughly when, with model numbers labelled SIMULATED",
+    "Proposes a structural response (lease, redeploy, priority rules, information) with its trade-off",
+    "Says what to re-run or measure to confirm the response"
+   ]
+  }
+ ]
+}
